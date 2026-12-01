@@ -9,3 +9,5 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 Schedule::command('registrations:check-expiry')->dailyAt('01:00');
+Schedule::command('chain:sync')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('trust:recalculate')->dailyAt('01:30');

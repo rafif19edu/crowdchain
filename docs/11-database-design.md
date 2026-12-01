@@ -190,6 +190,7 @@ Indexes: `(documentable_type, documentable_id, type)`.
 | description | text | |
 | category | varchar(30) | `food_daily_needs`, `education`, `healthcare`, `facilities_maintenance`, `emergency`, `others` |
 | status | varchar(20) | see §3 |
+| status_before_review | varchar(20) null | restored by the admin after `under_review` |
 | rejection_reason | text null | |
 | goal_myr | numeric(12,2) | entered by the fundraiser. For weekly = weekly_amount × weeks |
 | duration_days | smallint null | project only, 7–90 |
@@ -204,7 +205,7 @@ Indexes: `(documentable_type, documentable_id, type)`.
 | refund_pool_wei 🔗 | numeric(78,0) default 0 | |
 | deadline_at 🔗 | timestamptz null | project: approval + duration. weekly: last scheduled date |
 | extension_used | boolean default false | |
-| docs_hash 🔗 | char(64) null | hash of the approved campaign documents |
+| docs_hash 🔗 | char(66) null | `0x` + sha256 over the sorted supporting-document hashes (Q73) |
 | create_tx_hash 🔗 | char(66) null UK | |
 | trust_score | smallint null | 0–100 |
 | risk_level | varchar(6) null | `low`, `medium`, `high` |
@@ -229,11 +230,13 @@ keyword search with `ILIKE`.
 | amount_myr | numeric(12,2) | |
 | amount_wei 🔗 | numeric(78,0) null | |
 | due_date | date | project: expected date; weekly: scheduled release date |
+| release_at | timestamptz null | weekly: unlock time sent to the contract (00:00 Malaysia time, Q74) |
 | status | varchar(20) | `pending`, `release_requested`, `released`, `unfunded`, `cancelled` |
 | release_requested_at | timestamptz null | |
 | released_at 🔗 | timestamptz null | |
 | release_tx_hash 🔗 | char(66) null UK | |
-| proof_hash 🔗 | char(64) null | set when the approved proof is recorded on-chain |
+| proof_hash 🔗 | char(66) null | set when the approved proof is recorded on-chain |
+| proof_recorded_at | timestamptz null | used by the Trust Score's on-time check |
 | proof_due_at | timestamptz null | `released_at` + 30 days, used for the Proof Overdue check |
 
 Unique: `(campaign_id, sequence)`.
@@ -342,7 +345,8 @@ Indexes: `(auditable_type, auditable_id)`, `(action, created_at)`.
 | event_name | varchar(40) | |
 | campaign_id | bigint null | |
 | payload | jsonb | decoded arguments |
-| processed_at | timestamptz | |
+| block_time | timestamptz | |
+| applied_at | timestamptz null | null = recorded but not handled by this version yet; `chain:sync` retries |
 
 Unique: `(tx_hash, log_index)` (§5.2 of the architecture document).
 

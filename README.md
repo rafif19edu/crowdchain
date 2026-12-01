@@ -84,6 +84,37 @@ php artisan serve
 `php artisan registrations:check-expiry` expires organisations whose certificate has expired and
 sends 30-day reminders. Run `php artisan schedule:work` to run it on schedule locally.
 
+### Local blockchain (Hardhat node)
+
+Development uses a local Hardhat node instead of Sepolia (Q71). In a separate terminal:
+
+```bash
+cd contracts
+```
+
+```bash
+npx hardhat node
+```
+
+It prints 20 test accounts with 10,000 test ETH each. In another terminal, deploy the contract:
+
+```bash
+cd contracts
+```
+
+```bash
+npm run deploy:local
+```
+
+Copy the printed `CONTRACT_ADDRESS` and `CONTRACT_DEPLOY_BLOCK` into `.env`, together with
+`CHAIN_ID=31337` and `CHAIN_RPC_URL=http://127.0.0.1:8545`. Add Hardhat account #0 as
+`ADMIN_WALLET_ADDRESS` (it owns the contract). Restarting the node wipes the chain, so redeploy
+and run `php artisan migrate:fresh --seed` afterwards.
+
+`RATE_FIXED_MYR_PER_ETH=10800` keeps the ETH/RM rate fixed during development (Q72).
+
+`php artisan chain:sync` reads contract events the app has not seen yet.
+
 ## Running the tests
 
 Backend (Pest):

@@ -1,7 +1,14 @@
 <?php
 
+use App\Enums\CampaignStatus;
+use App\Models\Campaign;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /*
@@ -30,4 +37,68 @@ function fundraiser(array $attributes = []): User
 function admin(array $attributes = []): User
 {
     return User::factory()->admin()->create($attributes);
+}
+
+/** Real receipts and blocks produced by contracts/scripts/s2-fixtures.ts. */
+function chainFixture(): array
+{
+    return json_decode(file_get_contents(__DIR__.'/Fixtures/chain/s2.json'), true);
+}
+
+/**
+ * Points the app at a fake JSON-RPC node that answers from the fixture file.
+ *
+ * @param  array<int, array<string, mixed>>  $logs  logs returned by eth_getLogs
+ */
+function fakeChain(array $logs = [], int $latestBlock = 100, bool $failLogs = false): array
+{
+    $f = chainFixture();
+    config([
+        'crowdchain.chain.rpc_url' => 'http://rpc.test',
+        'crowdchain.chain.contract_address' => $f['contract'],
+        'crowdchain.chain.confirmations' => 0,
+        'crowdchain.rates.fixed_myr_per_eth' => '10000',
+    ]);
+
+    $receipts = [];
+    $blocks = [];
+    foreach ($f as $entry) {
+        if (is_array($entry) && isset($entry['receipt'])) {
+            $receipts[strtolower($entry['hash'])] = $entry['receipt'];
+            $blocks[$entry['block']['number']] = $entry['block'];
+        }
+    }
+
+    Http::fake(['rpc.test' => function (Request $request) use ($receipts, $blocks, $logs, $latestBlock, $failLogs) {
+        $p = $request['params'];
+        $result = match ($request['method']) {
+            'eth_getTransactionReceipt' => $receipts[strtolower($p[0])] ?? null,
+            'eth_getBlockByNumber' => $blocks[$p[0]] ?? ['number' => $p[0], 'timestamp' => '0x6000000'],
+            'eth_blockNumber' => '0x'.dechex($latestBlock),
+            'eth_getLogs' => $failLogs ? throw new RuntimeException('down') : $logs,
+        };
+
+        return Http::response(['jsonrpc' => '2.0', 'id' => 1, 'result' => $result]);
+    }]);
+
+    return $f;
+}
+
+/** A pending-review campaign whose stored values match the fixture's createProject call. */
+function fixtureCampaign(array $f, int $id = 1): Campaign
+{
+    $fundraiser = User::factory()->fundraiser()->withWallet($f['fundraiser'])->create();
+    $organization = Organization::factory()->verified()->for($fundraiser)->create();
+
+    Campaign::factory()->for($organization)->status(CampaignStatus::PendingReview)->create([
+        'id' => $id,
+        'goal_wei' => '1000000000000000000',
+        'deadline_at' => Carbon::createFromTimestampUTC($f['createProject']['deadline']),
+        'docs_hash' => '0x'.str_repeat('ab', 32),
+        'rate_myr_per_eth' => '10000.00',
+    ]);
+    // Keep the id sequence ahead of the explicit id.
+    DB::statement("SELECT setval(pg_get_serial_sequence('campaigns', 'id'), (SELECT MAX(id) FROM campaigns))");
+
+    return Campaign::find($id);
 }

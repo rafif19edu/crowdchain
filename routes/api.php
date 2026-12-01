@@ -1,16 +1,22 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\CampaignController as AdminCampaignController;
 use App\Http\Controllers\Api\V1\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\DonationController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MetaController;
+use App\Http\Controllers\Api\V1\My\CampaignController as MyCampaignController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\RateController;
 use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +33,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // --- Public -----------------------------------------------------------
     Route::get('organizations/{organization}', [OrganizationController::class, 'show'])->name('organizations.show');
     Route::get('documents/{document}/url', [DocumentController::class, 'url'])->name('documents.url');
+    Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('campaigns/{campaign}/donations', [CampaignController::class, 'donations'])->name('campaigns.donations');
+    Route::get('rates/eth-myr', RateController::class)->middleware('throttle:60,1')->name('rates.eth-myr');
+    Route::get('meta/options', MetaController::class)->name('meta.options');
     Route::get('auth/email/verify/{user}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 
@@ -57,6 +68,23 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::get('organization', [OrganizationController::class, 'mine'])->name('organization.mine');
                 Route::post('organization', [OrganizationController::class, 'submit'])->name('organization.submit');
                 Route::post('organization/renewal', [OrganizationController::class, 'renew'])->name('organization.renew');
+
+                Route::prefix('my/campaigns')->name('my.campaigns.')->group(function () {
+                    Route::get('/', [MyCampaignController::class, 'index'])->name('index');
+                    Route::post('/', [MyCampaignController::class, 'store'])->name('store');
+                    Route::get('{campaign}', [MyCampaignController::class, 'show'])->name('show');
+                    Route::patch('{campaign}', [MyCampaignController::class, 'update'])->name('update');
+                    Route::delete('{campaign}', [MyCampaignController::class, 'destroy'])->name('destroy');
+                    Route::post('{campaign}/documents', [MyCampaignController::class, 'uploadDocument'])->name('documents');
+                    Route::post('{campaign}/submit', [MyCampaignController::class, 'submit'])->name('submit');
+                    Route::post('{campaign}/extension', [MyCampaignController::class, 'requestExtension'])->name('extension');
+                });
+            });
+
+            Route::middleware('role:donor')->group(function () {
+                Route::post('campaigns/{campaign}/donations/confirm', [DonationController::class, 'confirm'])
+                    ->middleware('throttle:30,1')->name('donations.confirm');
+                Route::get('my/donations', [DonationController::class, 'mine'])->name('my.donations');
             });
         });
 
@@ -73,6 +101,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('organizations/{organization}/reject', [AdminOrganizationController::class, 'reject'])->name('organizations.reject');
 
             Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+            Route::get('campaigns', [AdminCampaignController::class, 'index'])->name('campaigns.index');
+            Route::get('campaigns/{campaign}', [AdminCampaignController::class, 'show'])->name('campaigns.show');
+            Route::post('campaigns/{campaign}/reject', [AdminCampaignController::class, 'reject'])->name('campaigns.reject');
+            Route::get('campaigns/{campaign}/chain-params/create', [AdminCampaignController::class, 'creationParams'])->name('campaigns.create-params');
+            Route::post('campaigns/{campaign}/confirm-create', [AdminCampaignController::class, 'confirmCreation'])->name('campaigns.confirm-create');
+            Route::post('campaigns/{campaign}/extension/reject', [AdminCampaignController::class, 'rejectExtension'])->name('campaigns.extension.reject');
+            Route::post('campaigns/{campaign}/extension/confirm', [AdminCampaignController::class, 'confirmExtension'])->name('campaigns.extension.confirm');
+            Route::post('campaigns/{campaign}/restore', [AdminCampaignController::class, 'restore'])->name('campaigns.restore');
         });
     });
 });
