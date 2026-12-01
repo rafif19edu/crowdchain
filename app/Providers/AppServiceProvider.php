@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Campaign;
+use App\Models\CampaignStage;
 use App\Models\Document;
+use App\Models\Donation;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\Auth\Guards\ActiveCampaignWalletGuard;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -15,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Checks run before a user may replace their linked wallet (FR-UM-14).
+        $this->app->tag([ActiveCampaignWalletGuard::class], 'wallet.replacement_guards');
     }
 
     public function boot(): void
@@ -26,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'organization' => Organization::class,
             'document' => Document::class,
+            'campaign' => Campaign::class,
+            'campaign_stage' => CampaignStage::class,
+            'donation' => Donation::class,
         ]);
 
         // The verification link in the email points to our API route (by ULID, signed).

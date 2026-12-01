@@ -6,6 +6,7 @@ use App\Enums\OrganizationStatus;
 use App\Models\Organization;
 use App\Notifications\RegistrationExpiring;
 use App\Services\Audit\AuditLogger;
+use App\Services\Campaign\CampaignService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -14,13 +15,13 @@ use Illuminate\Console\Command;
  * Daily (FR-UM-10, D-16):
  *  - verified organisations past their expiry date become "expired";
  *  - those expiring within 30 days get one reminder.
- * Pausing their campaigns is added in stage S2.
+ *  - their live campaigns are placed under review.
  */
 #[Signature('registrations:check-expiry')]
 #[Description('Expire organisations with an expired certificate and remind those expiring soon')]
 class CheckRegistrationExpiry extends Command
 {
-    public function handle(AuditLogger $audit): int
+    public function handle(AuditLogger $audit, CampaignService $campaigns): int
     {
         $today = now()->startOfDay();
         $expired = 0;
@@ -30,9 +31,10 @@ class CheckRegistrationExpiry extends Command
             ->where('status', OrganizationStatus::Verified)
             ->whereDate('expiry_date', '<', $today)
             ->with('user')
-            ->each(function (Organization $organization) use ($audit, &$expired) {
+            ->each(function (Organization $organization) use ($audit, $campaigns, &$expired) {
                 $organization->forceFill(['status' => OrganizationStatus::Expired])->save();
                 $audit->record(null, 'organization.expired', $organization);
+                $campaigns->placeUnderReview($organization, null, 'Registration expired');
                 $organization->user->notify(new RegistrationExpiring($organization, expired: true));
                 $expired++;
             });

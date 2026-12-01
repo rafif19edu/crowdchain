@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\ReasonRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Campaign\CampaignService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,6 +64,10 @@ class UserController extends Controller
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
         $this->audit->record($request->user(), 'user.suspended', $user, $request->validated('reason'));
+
+        if ($user->organization) {
+            app(CampaignService::class)->placeUnderReview($user->organization, $request->user(), 'Fundraiser suspended');
+        }
 
         return ApiResponse::success(new UserResource($user), 'User suspended.');
     }
