@@ -152,6 +152,39 @@ Frontend (Vitest + React Testing Library):
 npm test
 ```
 
+Browser tests (Playwright, real Laravel + its own test database `crowdchain_e2e`). One-time setup:
+
+1. Create the test database. New Docker volumes create it automatically; on an existing volume run:
+
+```bash
+docker compose exec postgres createdb -U crowdchain crowdchain_e2e
+```
+
+2. Create `.env.e2e` from the example and set `DB_PORT` and `DB_PASSWORD` to the same values as `.env`:
+
+```bash
+copy .env.e2e.example .env.e2e
+```
+
+```bash
+php artisan key:generate --env=e2e
+```
+
+3. Download the test browser:
+
+```bash
+npx playwright install chromium
+```
+
+Then run the tests (Playwright wipes and reseeds `crowdchain_e2e`, builds the frontend and starts Laravel on port 8001):
+
+```bash
+npx playwright test
+```
+
+`npx playwright show-report` opens the results. Flows that open a real MetaMask window are checked by hand
+with [`docs/22-uat-checklist.md`](docs/22-uat-checklist.md).
+
 Frontend type check (TypeScript strict):
 
 ```bash

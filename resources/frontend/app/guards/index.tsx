@@ -1,8 +1,8 @@
 import type * as React from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation, useSearchParams } from 'react-router';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
-import { useMe } from '@/features/auth/hooks';
+import { safeRedirect, useMe } from '@/features/auth/hooks';
 import type { Role } from '@/types/api';
 
 /**
@@ -40,12 +40,21 @@ export function RequireRole({ roles, children }: { roles: Role[]; children: Reac
     return children;
 }
 
-/** Login/register pages: a logged-in user goes straight to their home. */
+/**
+ * Login/register pages. As soon as the user is known (already logged in, or
+ * just logged in or registered on this page) this guard sends them on: to the
+ * safe ?redirect= target, to /verify-email if the email is unverified, or home.
+ * Doing it here, in one place, avoids two navigations racing each other.
+ */
 export function GuestOnly({ children }: { children: React.ReactNode }) {
     const me = useMe();
+    const [params] = useSearchParams();
 
     if (me.isPending) return <Checking />;
-    if (me.data) return <Navigate to={homePathFor(me.data.role)} replace />;
+    if (me.data) {
+        const target = safeRedirect(params.get('redirect')) ?? (me.data.email_verified ? homePathFor(me.data.role) : '/verify-email');
+        return <Navigate to={target} replace />;
+    }
     return children;
 }
 

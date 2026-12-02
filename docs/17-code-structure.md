@@ -139,6 +139,13 @@ reachable from the build container; `components.json` is configured, so `npx sha
 works on a normal network. Routes whose screens belong to a later stage show `PlannedPage`, a
 placeholder with no data, until that stage replaces it.
 
+**Implemented in F1:** `features/{auth, wallet, profile, dashboard, organization, admin}`,
+`lib/web3/{provider, network, errors, useWallet}.ts`, `lib/forms.ts` (422 → form fields),
+`components/ui/{input, textarea, native-select, label, checkbox, radio-group, dialog, table, alert}`,
+`components/common/{Field, Stepper, FileUpload, Pagination, DataTable, ActionDialogs}`.
+Real pages load lazily through the route table (`lazy`), so each page's code downloads on first use.
+Browser tests live in `e2e/` (Playwright, see README); the MetaMask UAT checklist is `docs/22-uat-checklist.md`.
+
 ### 3.1 Frontend route map
 
 | Path | Page | Access |

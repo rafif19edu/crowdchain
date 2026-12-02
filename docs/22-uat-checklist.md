@@ -1,0 +1,35 @@
+# Manual UAT Checklist — MetaMask flows
+
+MetaMask itself cannot be automated reliably (D-52), so the flows that open a
+real MetaMask window are checked by hand (D-78). Automated tests already cover
+the same screens with a stand-in wallet: Vitest (`resources/frontend/**/wallet.test.tsx`)
+and Playwright (`e2e/wallet.spec.ts`, which signs with a public Hardhat test key
+and lets the PHP server verify the signature).
+
+Record each run: date, tester, browser + MetaMask version, network, result (Pass/Fail) and notes.
+
+## Setup
+
+1. `cd contracts` → `npx hardhat node` (keep it running).
+2. In MetaMask: import Hardhat account #1 or #2 using the private key the node prints
+   (test keys only, never for real funds).
+3. Laravel and Vite running (`php artisan serve`, `npm run dev`), open http://localhost:8000.
+
+## F1 — Link wallet (S06, FR-UM-13, FR-UM-14)
+
+| # | Step | Expected result | Pass/Fail |
+|---|---|---|---|
+| W1 | Open Profile & wallet in a browser **without** MetaMask | Step 1 shows "Get MetaMask" and the guide link; "Sign to link" is disabled | |
+| W2 | With MetaMask installed, press **Connect MetaMask** | MetaMask asks to connect; after approving, step 2 shows the short address | |
+| W3 | Reject the connect request | Red message: "You cancelled the request in MetaMask. Nothing was changed." | |
+| W4 | Put MetaMask on another network (e.g. Ethereum Mainnet) | Step 3 says "MetaMask is on …" and shows **Switch network** | |
+| W5 | Press **Switch network** (Hardhat Local not yet added) | MetaMask offers to add "Hardhat Local" (chain 31337), then switches | |
+| W6 | Press **Sign to link** | MetaMask shows the CrowdChain message with a nonce; no gas fee | |
+| W7 | Reject the signature | Plain-English "cancelled" message; wallet not linked | |
+| W8 | Sign | "Wallet linked." toast; card shows the linked address and date | |
+| W9 | Switch to another MetaMask account and link it as a different CrowdChain user | Refused: the wallet is already linked to another account | |
+| W10 | Fundraiser account: open Profile & wallet | Yellow warning that releases go to this wallet | |
+| W11 | **Unlink** → confirm | Wallet removed; Overview shows "Link your MetaMask wallet" again | |
+| W12 | Wait 5 minutes after pressing Sign (leave MetaMask open), then sign | Refused: "This signing request has expired. Please try again." | |
+
+Later stages (F2–F4) add donate, admin signing, release and refund rows to this checklist.
