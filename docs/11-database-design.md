@@ -285,6 +285,7 @@ Unique: `(tx_hash, log_index)`. Indexes: `(campaign_id, confirmed_at)`, `(donor_
 |---|---|---|
 | id, ulid | | |
 | campaign_stage_id | bigint FK → campaign_stages | several rows are possible (rejected, then resubmitted) |
+| submitted_by | bigint FK → users | the fundraiser |
 | amount_spent_myr | numeric(12,2) | |
 | description | text | |
 | proof_hash | char(64) | `sha256(invoice ‖ slip [‖ exchange])` (T8) |
@@ -294,7 +295,7 @@ Unique: `(tx_hash, log_index)`. Indexes: `(campaign_id, confirmed_at)`, `(donor_
 | reviewed_at | timestamptz null | |
 | record_tx_hash 🔗 | char(66) null UK | `recordProof` transaction |
 
-Partial unique index: one `approved` proof per stage.
+Partial unique indexes: at most one `approved` and one `pending` proof per stage. Files stay private until the proof is approved, then become public (Q76).
 
 ### 2.11 `progress_updates`
 | Column | Type | Notes |
@@ -302,6 +303,7 @@ Partial unique index: one `approved` proof per stage.
 | id, ulid | | |
 | campaign_id | bigint FK | |
 | campaign_stage_id | bigint FK null | optional link |
+| posted_by | bigint FK → users | |
 | body | text | |
 | timestamps | | images live in `documents` (max 5) |
 
