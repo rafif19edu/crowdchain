@@ -3,6 +3,9 @@
 namespace App\Services\Chain;
 
 use App\Enums\CampaignStatus;
+use App\Enums\DocumentVisibility;
+use App\Enums\ProofStatus;
+use App\Enums\StageStatus;
 use App\Models\Campaign;
 use App\Models\ChainEvent;
 use App\Models\Donation;
@@ -40,6 +43,8 @@ class EventApplier
             'DonationReceived' => $this->donation($campaign, $event, $args),
             'CampaignFunded' => $this->funded($campaign, $event->block_time),
             'DeadlineExtended' => $this->extended($campaign, $args, $event),
+            'StageReleased' => $this->released($campaign, $args, $event),
+            'ProofRecorded' => $this->proofRecorded($campaign, $args, $event),
             default => false,
         };
 
@@ -93,6 +98,51 @@ class EventApplier
         } elseif ($campaign->status === CampaignStatus::UnderReview) {
             $campaign->forceFill(['status_before_review' => CampaignStatus::Funded, 'funded_at' => $at])->save();
         }
+
+        return true;
+    }
+
+    private function released(Campaign $campaign, array $args, ChainEvent $event): bool
+    {
+        $stage = $campaign->stages()->where('sequence', (int) $args['stage'])->first();
+
+        if (! $stage) {
+            return false;
+        }
+
+        $stage->forceFill([
+            'status' => StageStatus::Released,
+            'amount_wei' => $args['amount'],
+            'released_at' => $event->block_time,
+            'release_tx_hash' => $event->tx_hash,
+            'proof_due_at' => $event->block_time->copy()->addDays(config('crowdchain.limits.proof_due_days')),
+        ])->save();
+
+        $released = $campaign->stages()->where('status', StageStatus::Released)->pluck('amount_wei')->map(fn ($v) => (string) $v)->all();
+        $campaign->forceFill(['released_wei' => $released ? Wei::add(...$released) : '0'])->save();
+
+        return true;
+    }
+
+    /** The on-chain hash approves the matching pending proof and publishes its files (Q76). */
+    private function proofRecorded(Campaign $campaign, array $args, ChainEvent $event): bool
+    {
+        $stage = $campaign->stages()->where('sequence', (int) $args['stage'])->first();
+
+        if (! $stage) {
+            return false;
+        }
+
+        $stage->forceFill(['proof_hash' => strtolower($args['proofHash']), 'proof_recorded_at' => $event->block_time])->save();
+
+        $proof = $stage->proofs()->where('status', ProofStatus::Pending)->where('proof_hash', strtolower($args['proofHash']))->first();
+        if ($proof) {
+            $proof->forceFill(['status' => ProofStatus::Approved, 'record_tx_hash' => $event->tx_hash])->save();
+            $proof->documents()->update(['visibility' => DocumentVisibility::Public->value]);
+        }
+
+        $overdue = $campaign->stages()->where('status', StageStatus::Released)->whereNull('proof_recorded_at')->where('proof_due_at', '<', now())->exists();
+        $campaign->forceFill(['proof_overdue' => $overdue])->save();
 
         return true;
     }

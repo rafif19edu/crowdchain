@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CampaignController as AdminCampaignController;
 use App\Http\Controllers\Api\V1\Admin\OrganizationController as AdminOrganizationController;
+use App\Http\Controllers\Api\V1\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Api\V1\DonationController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MetaController;
 use App\Http\Controllers\Api\V1\My\CampaignController as MyCampaignController;
+use App\Http\Controllers\Api\V1\My\ProgressController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RateController;
@@ -36,6 +38,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::get('campaigns/{campaign}/donations', [CampaignController::class, 'donations'])->name('campaigns.donations');
+    Route::get('campaigns/{campaign}/timeline', [CampaignController::class, 'timeline'])->name('campaigns.timeline');
+    Route::get('campaigns/{campaign}/updates', [CampaignController::class, 'updates'])->name('campaigns.updates');
+    Route::get('campaigns/{campaign}/proofs', [CampaignController::class, 'proofs'])->name('campaigns.proofs');
     Route::get('rates/eth-myr', RateController::class)->middleware('throttle:60,1')->name('rates.eth-myr');
     Route::get('meta/options', MetaController::class)->name('meta.options');
     Route::get('auth/email/verify/{user}/{hash}', [EmailVerificationController::class, 'verify'])
@@ -78,6 +83,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::post('{campaign}/documents', [MyCampaignController::class, 'uploadDocument'])->name('documents');
                     Route::post('{campaign}/submit', [MyCampaignController::class, 'submit'])->name('submit');
                     Route::post('{campaign}/extension', [MyCampaignController::class, 'requestExtension'])->name('extension');
+                    Route::post('{campaign}/stages/{sequence}/proofs', [ProgressController::class, 'submitProof'])->whereNumber('sequence')->name('proofs.store');
+                    Route::get('{campaign}/proofs', [ProgressController::class, 'proofs'])->name('proofs.index');
+                    Route::post('{campaign}/updates', [ProgressController::class, 'postUpdate'])->name('updates.store');
                 });
             });
 
@@ -110,6 +118,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('campaigns/{campaign}/extension/reject', [AdminCampaignController::class, 'rejectExtension'])->name('campaigns.extension.reject');
             Route::post('campaigns/{campaign}/extension/confirm', [AdminCampaignController::class, 'confirmExtension'])->name('campaigns.extension.confirm');
             Route::post('campaigns/{campaign}/restore', [AdminCampaignController::class, 'restore'])->name('campaigns.restore');
+
+            Route::get('proofs', [AdminProofController::class, 'index'])->name('proofs.index');
+            Route::get('proofs/{proof}', [AdminProofController::class, 'show'])->name('proofs.show');
+            Route::post('proofs/{proof}/reject', [AdminProofController::class, 'reject'])->name('proofs.reject');
+            Route::get('proofs/{proof}/chain-params', [AdminProofController::class, 'params'])->name('proofs.params');
+            Route::post('proofs/{proof}/confirm', [AdminProofController::class, 'confirm'])->name('proofs.confirm');
         });
     });
 });

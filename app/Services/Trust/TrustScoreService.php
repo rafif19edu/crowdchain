@@ -23,9 +23,8 @@ class TrustScoreService
         return $campaign;
     }
 
-    /** Progress updates arrive in stage S3; until then the count is zero. */
     protected function updateCount(Campaign $campaign): int
     {
-        return method_exists($campaign, 'updates') ? $campaign->updates()->count() : 0;
+        return $campaign->updates()->count();
     }
 }

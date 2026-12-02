@@ -7,6 +7,8 @@ use App\Models\CampaignStage;
 use App\Models\Document;
 use App\Models\Donation;
 use App\Models\Organization;
+use App\Models\ProgressUpdate;
+use App\Models\Proof;
 use App\Models\User;
 use App\Services\Auth\Guards\ActiveCampaignWalletGuard;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -34,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
             'campaign' => Campaign::class,
             'campaign_stage' => CampaignStage::class,
             'donation' => Donation::class,
+            'proof' => Proof::class,
+            'progress_update' => ProgressUpdate::class,
         ]);
 
         // The verification link in the email points to our API route (by ULID, signed).

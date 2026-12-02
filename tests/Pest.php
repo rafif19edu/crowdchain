@@ -40,9 +40,9 @@ function admin(array $attributes = []): User
 }
 
 /** Real receipts and blocks produced by contracts/scripts/s2-fixtures.ts. */
-function chainFixture(): array
+function chainFixture(string $name = 's2'): array
 {
-    return json_decode(file_get_contents(__DIR__.'/Fixtures/chain/s2.json'), true);
+    return json_decode(file_get_contents(__DIR__."/Fixtures/chain/{$name}.json"), true);
 }
 
 /**
@@ -50,9 +50,9 @@ function chainFixture(): array
  *
  * @param  array<int, array<string, mixed>>  $logs  logs returned by eth_getLogs
  */
-function fakeChain(array $logs = [], int $latestBlock = 100, bool $failLogs = false): array
+function fakeChain(array $logs = [], int $latestBlock = 100, bool $failLogs = false, string $fixture = 's2'): array
 {
-    $f = chainFixture();
+    $f = chainFixture($fixture);
     config([
         'crowdchain.chain.rpc_url' => 'http://rpc.test',
         'crowdchain.chain.contract_address' => $f['contract'],

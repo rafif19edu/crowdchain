@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\StageStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A milestone (project) or a week (weekly). sequence = on-chain stage index. */
 class CampaignStage extends Model
@@ -25,6 +26,11 @@ class CampaignStage extends Model
             'proof_due_at' => 'datetime',
             'sequence' => 'integer',
         ];
+    }
+
+    public function proofs(): HasMany
+    {
+        return $this->hasMany(Proof::class);
     }
 
     public function campaign(): BelongsTo

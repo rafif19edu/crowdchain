@@ -6,11 +6,16 @@ use App\Enums\CampaignCategory;
 use App\Enums\CampaignStatus;
 use App\Enums\CampaignType;
 use App\Enums\InstitutionCategory;
+use App\Enums\ProofStatus;
 use App\Enums\RiskLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CampaignResource;
 use App\Http\Resources\DonationResource;
+use App\Http\Resources\ProgressUpdateResource;
+use App\Http\Resources\ProofResource;
 use App\Models\Campaign;
+use App\Models\Proof;
+use App\Services\Progress\TimelineService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,6 +66,41 @@ class CampaignController extends Controller
         return ApiResponse::success(new CampaignResource(
             $campaign->load(['organization.documents', 'stages', 'items', 'documents', 'extensionRequest'])
         ));
+    }
+
+    /** GET /campaigns/{campaign}/timeline (FR-PP-07) */
+    public function timeline(Request $request, Campaign $campaign, TimelineService $timeline): JsonResponse
+    {
+        abort_unless(Gate::forUser($request->user('sanctum'))->allows('view', $campaign), 404);
+        $page = $timeline->for($campaign, max(1, (int) $request->query('page', 1)));
+
+        return ApiResponse::success($page->items(), meta: [
+            'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage(),
+        ]);
+    }
+
+    /** GET /campaigns/{campaign}/updates (FR-PP-01) */
+    public function updates(Request $request, Campaign $campaign): JsonResponse
+    {
+        abort_unless(Gate::forUser($request->user('sanctum'))->allows('view', $campaign), 404);
+
+        return ApiResponse::paginated($campaign->updates()->with(['documents', 'stage'])->latest()->paginate(10), ProgressUpdateResource::class);
+    }
+
+    /** GET /campaigns/{campaign}/proofs — approved proofs with their public files (FR-PP-08). */
+    public function proofs(Request $request, Campaign $campaign): JsonResponse
+    {
+        abort_unless(Gate::forUser($request->user('sanctum'))->allows('view', $campaign), 404);
+
+        $proofs = Proof::query()
+            ->whereIn('campaign_stage_id', $campaign->stages()->select('id'))
+            ->where('status', ProofStatus::Approved)
+            ->with(['stage', 'documents'])
+            ->get()
+            ->sortBy('stage.sequence')
+            ->values();
+
+        return ApiResponse::success(ProofResource::collection($proofs));
     }
 
     /** GET /campaigns/{campaign}/donations — public feed. */
