@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as browser from '@/lib/browser';
 import { api, envelope, loginAs, makeUser, meta, server } from '@/test/server';
 import { renderRoute } from '@/test/render';
 
@@ -56,7 +57,8 @@ describe('routing and guards', () => {
         expect(screen.getByRole('link', { name: 'My campaigns' })).toBeInTheDocument();
     });
 
-    it('logs out through the API and returns to the home page', async () => {
+    it('logs out through the API and reloads the home page', async () => {
+        const hardNavigate = vi.spyOn(browser, 'hardNavigate').mockImplementation(() => {});
         loginAs(makeUser({ role: 'donor' }));
         document.cookie = 'XSRF-TOKEN=t; path=/';
         let loggedOut = false;
@@ -66,12 +68,22 @@ describe('routing and guards', () => {
                 return envelope(null, 'Logged out.');
             }),
         );
+        renderRoute('/dashboard');
+        await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+        await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith('/'));
+        expect(loggedOut).toBe(true);
+    });
+
+    it('stays logged in and explains when logout fails', async () => {
+        const hardNavigate = vi.spyOn(browser, 'hardNavigate').mockImplementation(() => {});
+        loginAs(makeUser({ role: 'donor' }));
+        document.cookie = 'XSRF-TOKEN=t; path=/';
+        server.use(http.post(api('auth/logout'), () => HttpResponse.error()));
         const { router } = renderRoute('/dashboard');
         await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
-        await screen.findByRole('heading', { name: 'Home' });
-        expect(loggedOut).toBe(true);
-        expect(router.state.location.pathname).toBe('/');
-        expect(screen.getAllByRole('link', { name: 'Log in' }).length).toBeGreaterThan(0);
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled());
+        expect(hardNavigate).not.toHaveBeenCalled();
+        expect(router.state.location.pathname).toBe('/dashboard');
     });
 
     it('shows a retryable error when the session check fails', async () => {

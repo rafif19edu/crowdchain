@@ -1,5 +1,4 @@
 import { LogOut } from 'lucide-react';
-import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useLogout, useMe } from '@/features/auth/hooks';
@@ -10,21 +9,10 @@ import { cn } from '@/lib/utils';
 export function UserMenu({ tone = 'light', className }: { tone?: 'light' | 'dark'; className?: string }) {
     const { data: user } = useMe();
     const logout = useLogout();
-    const navigate = useNavigate();
 
     if (!user) return null;
 
-    const onLogout = async () => {
-        try {
-            await logout.mutateAsync();
-        } catch (error) {
-            toast.error(toApiError(error).message);
-            return;
-        }
-        await navigate('/', { replace: true });
-        logout.clearSession();
-        toast.success('You have logged out.');
-    };
+    const onLogout = () => logout.mutate(undefined, { onError: (error) => toast.error(toApiError(error).message) });
 
     return (
         <div className={cn('flex items-center gap-3', className)}>
@@ -35,7 +23,7 @@ export function UserMenu({ tone = 'light', className }: { tone?: 'light' | 'dark
             <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => void onLogout()}
+                onClick={onLogout}
                 disabled={logout.isPending}
                 aria-label="Log out"
                 className={cn(tone === 'dark' && 'text-admin-sidebar-foreground hover:bg-white/10 hover:text-white')}

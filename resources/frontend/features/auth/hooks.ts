@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api/errors';
 import { apiGet, apiSend } from '@/lib/api/client';
+import { hardNavigate } from '@/lib/browser';
 import { queryKeys } from '@/lib/query-keys';
 import type { User } from '@/types/user';
 
@@ -24,18 +25,13 @@ export function useMe() {
 }
 
 /**
- * POST /auth/logout. The caller moves to a public page first and then calls
- * clearSession(), so the dashboard guards never see a half-logged-out user.
+ * POST /auth/logout, then a full page load to the home page. Reloading (instead
+ * of clearing the cache in place) clears every query of the previous user and
+ * avoids the dashboard guards reacting to a half-logged-out state.
  */
 export function useLogout() {
-    const queryClient = useQueryClient();
-    const mutation = useMutation({ mutationFn: () => apiSend<null>('post', 'auth/logout') });
-
-    const clearSession = () => {
-        queryClient.setQueryData(queryKeys.me, null);
-        // Everything else cached belonged to the previous user.
-        queryClient.removeQueries({ predicate: (q) => !['auth', 'meta', 'rates'].includes(String(q.queryKey[0])) });
-    };
-
-    return { ...mutation, clearSession };
+    return useMutation({
+        mutationFn: () => apiSend<null>('post', 'auth/logout'),
+        onSuccess: () => hardNavigate('/'),
+    });
 }
