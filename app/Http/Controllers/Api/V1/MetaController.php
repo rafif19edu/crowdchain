@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\CampaignCategory;
 use App\Enums\InstitutionCategory;
 use App\Http\Controllers\Controller;
+use App\Services\Release\FundReleaseService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
@@ -24,6 +25,7 @@ class MetaController extends Controller
                 'contract_address' => config('crowdchain.chain.contract_address'),
                 'admin_wallet' => config('crowdchain.chain.admin_wallet'),
                 'explorer_url' => config('crowdchain.chain.explorer_url'),
+                'paused' => app(FundReleaseService::class)->isPaused(),
             ],
         ]);
     }

@@ -121,3 +121,22 @@ during evaluation and viva.
 | D-58 | Each approved proof is recorded on-chain in **its own admin transaction** (`recordProof`), separate from `releaseStage`. Each stage therefore needs two admin transactions. | Every proof hash appears on-chain as soon as it is approved and can be verified independently on Etherscan. This also covers the final stage, which has no following release. Approved after Phase 1 review. |
 | D-59 | The **30-day deadline extension applies to Project campaigns only**. | A Weekly Operational campaign has no fundraising deadline in the same sense: donations stay open until the last week. Confirmed in Phase 2 review. |
 | D-60 | **UI design direction: Option A · Light Purple** (shadcn/ui, light app, purple `#6D28D9`, deep-purple landing hero, Plus Jakarta Sans + Inter). Option B · Public Ledger was explored on the same canvas and not chosen. | Familiar and friendly for general donors, matches the proposal slides, and all 14 screens were already designed. Option B stays on the canvas as a record of the alternative considered. |
+
+## 10. Implementation decisions (Phase 4)
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-61 | The smart contract is built and fully tested in stage **S0**, before the Laravel modules (Q64). | Campaign creation (S2) already needs `createCampaign` and `donate`; every module depends on the contract. |
+| D-62 | Wallet signatures are verified in PHP with `simplito/elliptic-php`, which needs the **gmp** extension (Q67). | Standard secp256k1 recovery; verified against a real ethers.js signature in the tests. |
+| D-63 | The single admin is created by `AdminSeeder` from `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env`; no default password, minimum 12 characters (Q68). | No credentials in source code (NFR-SEC-07). |
+| D-64 | Development stores uploads on the private local disk; production uses Cloudflare R2 via `DOCUMENTS_DISK` (Q69). Development email uses the `log` mailer (Q70). | No cloud accounts needed to develop. |
+| D-65 | Development uses a **local Hardhat node** (chain id 31337) and a fixed ETH/MYR rate `RATE_FIXED_MYR_PER_ETH`; Sepolia and CoinGecko from Phase 7 (Q71, Q72). | Free, instant blocks, no internet dependency for demos. |
+| D-66 | Campaign supporting documents are **private**; their combined SHA-256 is public and recorded on-chain as `docsHash` (Q73). | They may contain beneficiaries' personal data (PDPA). |
+| D-67 | Weekly stages unlock at **00:00 Malaysia time** on the release day; the database stores UTC (Q74). | The admin can release any time that day. |
+| D-68 | Proof files are **private until the admin approves**, then public; the fundraiser must confirm personal data is covered (Q76). | Transparency of spending (P1, P3) without leaking unreviewed files. |
+| D-69 | `proof_hash = 0x + sha256(invoice_sha256 ‖ slip_sha256 [‖ exchange_sha256])` using lower-case hex (Q77). | Anyone can recompute it from the downloaded files. |
+| D-70 | Spending more or less than the released amount is allowed and shown as a difference (Q78). Progress updates are plain text only (Q79). | NGOs may top up from their own funds; plain text prevents XSS. |
+| D-71 | Weekly releases due appear in Pending Actions, computed on request (Q80). Project milestones are released only after the fundraiser requests them (Q81). | No extra scheduled job; the NGO confirms it is ready. |
+| D-72 | Cancellation needs a category (`fraud`, `stage_late`, `organisation_request`, `other`) and a reason. Only **fraud** zeroes the history component of later Trust Scores (Q82). Refines D-39. | Fair to organisations that cancel for legitimate reasons. |
+| D-73 | Release notifications: fundraiser email + in-app, donors in-app only; refund available: email + in-app; completion: in-app (Q83). | Avoids repetitive emails to donors. |
+| D-74 | Ended projects appear in Pending Actions as "Settle ended campaign"; the admin signs `finalize()` (Q84). | The database status does not depend on a donor happening to claim. |

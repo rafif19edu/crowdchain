@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CampaignCategory;
 use App\Enums\CampaignStatus;
 use App\Enums\CampaignType;
+use App\Enums\CancelCategory;
 use App\Enums\DocumentType;
 use App\Enums\RiskLevel;
 use App\Models\Concerns\HasPublicUlid;
@@ -47,6 +48,7 @@ class Campaign extends Model
             'status_before_review' => CampaignStatus::class,
             'category' => CampaignCategory::class,
             'risk_level' => RiskLevel::class,
+            'cancel_category' => CancelCategory::class,
             'start_date' => 'date',
             'deadline_at' => 'datetime',
             'submitted_at' => 'datetime',
@@ -85,6 +87,11 @@ class Campaign extends Model
     public function donations(): HasMany
     {
         return $this->hasMany(Donation::class);
+    }
+
+    public function refundClaims(): HasMany
+    {
+        return $this->hasMany(RefundClaim::class);
     }
 
     public function updates(): HasMany
