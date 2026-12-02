@@ -62,3 +62,17 @@ export function percentOf(part: string | bigint, whole: string | bigint): number
     const pct = Number((toBigInt(part) * 100n) / w);
     return Math.max(0, Math.min(100, pct));
 }
+
+/** "2700.5" → "2,700.50" (an RM amount the server already computed). */
+export function formatMyr(value: string): string {
+    const [intPart = '0', frac = ''] = value.trim().split('.');
+    return `${groupThousands(intPart.replace(/^0+(?=\d)/, ''))}.${frac.padEnd(2, '0').slice(0, 2)}`;
+}
+
+/** RM typed by a donor → wei at the given rate, rounded down so the donor never sends more than they typed. */
+export function myrToWei(myr: string, myrPerEth: string): string {
+    const [myrNum, myrDen] = parseDecimal(myr);
+    const [rateNum, rateDen] = parseDecimal(myrPerEth);
+    if (rateNum === 0n) throw new Error('The exchange rate cannot be zero.');
+    return ((myrNum * rateDen * WEI_PER_ETH) / (myrDen * rateNum)).toString();
+}

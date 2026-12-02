@@ -22,11 +22,21 @@ export default defineConfig({
         screenshot: 'only-on-failure',
     },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-    webServer: {
-        command: `php artisan serve --port=${PORT}`,
-        url: `http://localhost:${PORT}/api/v1/health`,
-        env: { APP_ENV: 'e2e' },
-        reuseExistingServer: !process.env.CI,
-        timeout: 60_000,
-    },
+    webServer: [
+        {
+            // A fresh blockchain on every run, on its own port so a dev node on 8545 is untouched.
+            command: 'npx hardhat node --port 8546',
+            cwd: 'contracts',
+            port: 8546,
+            reuseExistingServer: false,
+            timeout: 120_000,
+        },
+        {
+            command: `php artisan serve --port=${PORT}`,
+            url: `http://localhost:${PORT}/api/v1/health`,
+            env: { APP_ENV: 'e2e' },
+            reuseExistingServer: !process.env.CI,
+            timeout: 60_000,
+        },
+    ],
 });

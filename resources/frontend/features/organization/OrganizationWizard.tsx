@@ -123,7 +123,17 @@ export function OrganizationWizard({ existing, onDone, onCancel }: WizardProps) 
             control={form.control}
             name={name}
             render={({ field }) => (
-                <FileUpload label={label} files={field.value} onChange={field.onChange} rules={rules} error={err(name)} hint={hint} required={isNew} existing={existingDocs(docType)} />
+                <FileUpload
+                    label={label}
+                    files={field.value}
+                    onChange={field.onChange}
+                    rules={rules}
+                    error={err(name)}
+                    hint={hint}
+                    required={isNew}
+                    existing={existingDocs(docType)}
+                    visibility={name === 'premises_photos' ? 'public' : 'private'}
+                />
             )}
         />
     );
@@ -224,7 +234,7 @@ export function OrganizationWizard({ existing, onDone, onCancel }: WizardProps) 
                                     {text('beneficiaries_count', 'Number of beneficiaries', { inputMode: 'numeric' })}
                                 </div>
                                 {fileField('registration_certificate', 'Registration certificate', docRules, 'registration_certificate')}
-                                {fileField('premises_photos', 'Photos of the premises (1–3)', photoRules, 'premises_photo', 'The admin uses them to confirm the premises exist.')}
+                                {fileField('premises_photos', 'Photos of the premises (1–3)', photoRules, 'premises_photo', 'Shown on your public organisation profile; the admin also uses them to confirm the premises exist.')}
                             </section>
                         )}
 
@@ -339,7 +349,7 @@ export function OrganizationWizard({ existing, onDone, onCancel }: WizardProps) 
                 <Card className="gap-3 py-5">
                     <CardContent className="grid gap-2">
                         <h2 className="font-semibold">Your privacy</h2>
-                        <p className="text-muted-foreground">Documents, the IC number and the bank account are visible only to you and the CrowdChain admin. Nothing personal is written to the blockchain.</p>
+                        <p className="text-muted-foreground">Documents, the IC number and the bank account are visible only to you and the CrowdChain admin. Only the premises photos appear on your public profile. Nothing personal is written to the blockchain.</p>
                     </CardContent>
                 </Card>
             </aside>

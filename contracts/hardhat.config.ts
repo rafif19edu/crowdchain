@@ -28,6 +28,8 @@ const config: HardhatUserConfig = {
   networks: {
     hardhat: {},
     localhost: { url: "http://127.0.0.1:8545" },
+    // Separate node for the Playwright browser tests (Q94), so a dev node on 8545 is never touched.
+    e2e: { url: "http://127.0.0.1:8546" },
     ...(SEPOLIA_RPC_URL && DEPLOYER_PRIVATE_KEY
       ? { sepolia: { url: SEPOLIA_RPC_URL, accounts: [DEPLOYER_PRIVATE_KEY], chainId: 11155111 } }
       : {}),

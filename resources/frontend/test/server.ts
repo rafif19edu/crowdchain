@@ -44,8 +44,9 @@ export const envelope = <T,>(data: T, message: string | null = null) => HttpResp
 export const handlers = [
     http.get(api('auth/me'), () => HttpResponse.json({ message: 'Unauthenticated.', errors: null }, { status: 401 })),
     http.get(api('meta/options'), () => envelope(meta)),
+    http.get(api('campaigns'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, per_page: 12, total: 0, last_page: 1 } })),
     http.get(api('rates/eth-myr'), () =>
-        envelope({ myr_per_eth: '10800.00', fetched_at: '2026-12-02T00:00:00+08:00', source: 'fixed', is_stale: false }),
+        envelope({ myr_per_eth: '10800.00', fetched_at: new Date().toISOString(), source: 'fixed', is_stale: false }),
     ),
 ];
 

@@ -25,10 +25,10 @@ export const routes: RouteObject[] = [
             {
                 element: <PublicLayout />,
                 children: [
-                    { index: true, element: <PlannedPage title="Home" stage="F2" /> },
-                    { path: 'campaigns', element: <PlannedPage title="Campaigns" stage="F2" /> },
-                    { path: 'campaigns/:id/:slug?', element: <PlannedPage title="Campaign" stage="F2" /> },
-                    { path: 'organizations/:id', element: <PlannedPage title="Organisation" stage="F2" /> },
+                    { index: true, ...page(() => import('@/features/campaigns/HomePage'), (m) => m.HomePage) },
+                    { path: 'campaigns', ...page(() => import('@/features/campaigns/CampaignListPage'), (m) => m.CampaignListPage) },
+                    { path: 'campaigns/:id/:slug?', ...page(() => import('@/features/campaigns/CampaignDetailPage'), (m) => m.CampaignDetailPage) },
+                    { path: 'organizations/:id', ...page(() => import('@/features/campaigns/OrganizationProfilePage'), (m) => m.OrganizationProfilePage) },
                     { path: 'guide/metamask', ...page(() => import('@/features/wallet/MetaMaskGuidePage'), (m) => m.MetaMaskGuidePage) },
                     {
                         element: (
@@ -71,9 +71,10 @@ export const routes: RouteObject[] = [
                         path: 'donations',
                         element: (
                             <RequireRole roles={['donor']}>
-                                <PlannedPage title="My donations" stage="F2" />
+                                <Outlet />
                             </RequireRole>
                         ),
+                        children: [{ index: true, ...page(() => import('@/features/donations/MyDonationsPage'), (m) => m.MyDonationsPage) }],
                     },
                     {
                         element: (
@@ -104,7 +105,7 @@ export const routes: RouteObject[] = [
                     { path: 'pending', element: <PlannedPage title="Pending actions" stage="F4" /> },
                     { path: 'organizations', ...page(() => import('@/features/admin/OrganizationsPage'), (m) => m.OrganizationsPage) },
                     { path: 'organizations/:id', ...page(() => import('@/features/admin/OrganizationReviewPage'), (m) => m.OrganizationReviewPage) },
-                    { path: 'campaigns', element: <PlannedPage title="Campaigns" stage="F2" /> },
+                    { path: 'campaigns', ...page(() => import('@/features/campaigns/CampaignListPage'), (m) => m.CampaignListPage) },
                     { path: 'campaigns/:id', element: <PlannedPage title="Review campaign" stage="F2" /> },
                     { path: 'proofs/:id', element: <PlannedPage title="Review proof" stage="F3" /> },
                     { path: 'users', ...page(() => import('@/features/admin/UsersPage'), (m) => m.UsersPage) },
