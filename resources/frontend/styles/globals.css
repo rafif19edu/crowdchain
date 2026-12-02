@@ -1,0 +1,123 @@
+/* CrowdChain theme: Option A "Light Purple" (docs/20-design-system.md). */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+
+@source '../';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+    --radius: 0.5rem;
+
+    --background: #ffffff;
+    --foreground: #17141f;
+    --card: #ffffff;
+    --card-foreground: #17141f;
+    --popover: #ffffff;
+    --popover-foreground: #17141f;
+
+    --primary: #6d28d9;
+    --primary-hover: #5b21b6;
+    --primary-foreground: #ffffff;
+    --secondary: #ffffff;
+    --secondary-foreground: #17141f;
+    --accent: #f3eeff;
+    --accent-foreground: #5b21b6;
+    --muted: #f8f7fb;
+    --muted-foreground: #5c5768;
+    --border: #e6e3ee;
+    --input: #e6e3ee;
+    --ring: #6d28d9;
+
+    --success: #15803d;
+    --success-soft: #ecfdf3;
+    --warning: #b45309;
+    --warning-soft: #fff7ed;
+    --destructive: #b91c1c;
+    --destructive-soft: #fef2f2;
+    --destructive-foreground: #ffffff;
+    --info: #1d4ed8;
+    --info-soft: #eff6ff;
+
+    --brand-night: #1b0b33;
+    --admin-sidebar: #17141f;
+    --admin-sidebar-foreground: #c9c2d9;
+
+    --shadow-raised: 0 8px 24px rgba(23, 20, 31, 0.08);
+}
+
+@theme inline {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-sm: calc(var(--radius) - 2px);
+    --radius-md: var(--radius);
+    --radius-lg: 0.75rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1rem;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-destructive: var(--destructive);
+    --color-destructive-soft: var(--destructive-soft);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+    --color-brand-night: var(--brand-night);
+    --color-admin-sidebar: var(--admin-sidebar);
+    --color-admin-sidebar-foreground: var(--admin-sidebar-foreground);
+
+    --shadow-raised: var(--shadow-raised);
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h1,
+    h2 {
+        @apply font-display;
+    }
+
+    /* Visible focus ring for keyboard users (docs/20 §7). */
+    :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+}

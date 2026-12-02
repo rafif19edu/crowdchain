@@ -33,7 +33,8 @@ crowdchain/
 ├── Procfile                  web: heroku-php-apache2 public/
 ├── composer.json
 ├── package.json              Vite + React + test scripts
-├── vite.config.ts
+├── vite.config.ts            Laravel + React + Tailwind plugins, @ → resources/frontend
+├── vitest.config.ts          jsdom, MSW setup
 └── tsconfig.json
 ```
 
@@ -125,6 +126,18 @@ resources/frontend/
 ├── types/                    API resource types (one file per resource)
 └── styles/globals.css        Tailwind v4 + shadcn theme tokens (purple brand)
 ```
+
+**Implemented in F0** (Phase 5): `main.tsx`, `app/{router.tsx, navigation.ts, guards/, layouts/, pages/}`,
+`components/ui/{button, card, badge, skeleton, separator, sheet, sonner}`,
+`components/common/{PageHeader, EmptyState, ErrorState, LoadingSkeleton, MoneyDisplay, StatusBadge, TxLink, TrustScoreBadge}`,
+`features/{auth, meta}/hooks.ts`, `lib/{api/client.ts, api/errors.ts, money.ts, utils.ts, query-client.ts, query-keys.ts}`,
+`types/{api, user, meta}.ts`, `styles/globals.css`, and `test/` (Vitest setup, MSW server, render helpers).
+Tests sit next to the code they test (`*.test.ts(x)`).
+
+The shadcn/ui files were written from the official new-york v4 sources because the registry was not
+reachable from the build container; `components.json` is configured, so `npx shadcn add <name>`
+works on a normal network. Routes whose screens belong to a later stage show `PlannedPage`, a
+placeholder with no data, until that stage replaces it.
 
 ### 3.1 Frontend route map
 

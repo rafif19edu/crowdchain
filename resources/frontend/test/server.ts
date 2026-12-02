@@ -1,0 +1,57 @@
+import { http, HttpResponse } from 'msw/http';
+import { setupServer } from 'msw/node';
+import type { MetaOptions } from '@/types/meta';
+import type { User } from '@/types/user';
+
+/** Test-only API fakes. Nothing here is used by the application build. */
+
+export const meta: MetaOptions = {
+    campaign_categories: ['education', 'welfare'],
+    institution_categories: ['tahfiz', 'care_centre'],
+    states: ['Perak', 'Selangor'],
+    limits: {},
+    uploads: { max_kb: 5120, mimes: ['pdf', 'jpg', 'jpeg', 'png'] },
+    chain: {
+        chain_id: 11155111,
+        contract_address: '0x5fbdb2315678afecb367f032d93f642f64180aa3',
+        admin_wallet: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266',
+        explorer_url: 'https://sepolia.etherscan.io',
+        paused: false,
+    },
+};
+
+export function makeUser(overrides: Partial<User> = {}): User {
+    return {
+        id: '01JTESTUSER0000000000000000',
+        name: 'Aisyah Rahman',
+        email: 'aisyah@example.test',
+        phone: null,
+        role: 'donor',
+        status: 'active',
+        email_verified: true,
+        wallet_address: null,
+        wallet_linked_at: null,
+        created_at: '2026-11-01T00:00:00+08:00',
+        ...overrides,
+    };
+}
+
+export const api = (path: string) => `*/api/v1/${path}`;
+
+export const envelope = <T,>(data: T, message: string | null = null) => HttpResponse.json({ data, message });
+
+/** Default answers: a guest, the options above and a fixed rate of RM 10,800 per ETH. */
+export const handlers = [
+    http.get(api('auth/me'), () => HttpResponse.json({ message: 'Unauthenticated.', errors: null }, { status: 401 })),
+    http.get(api('meta/options'), () => envelope(meta)),
+    http.get(api('rates/eth-myr'), () =>
+        envelope({ myr_per_eth: '10800.00', fetched_at: '2026-12-02T00:00:00+08:00', source: 'fixed', is_stale: false }),
+    ),
+];
+
+export const server = setupServer(...handlers);
+
+/** Answer /auth/me with this user for the current test. */
+export function loginAs(user: User) {
+    server.use(http.get(api('auth/me'), () => envelope(user)));
+}
