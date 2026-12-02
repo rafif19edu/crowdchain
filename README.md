@@ -74,6 +74,29 @@ php artisan serve
 
 8. Check it works: open http://127.0.0.1:8000/api/v1/health — you should see `"status": "ok"`.
 
+### Frontend (React)
+
+Install the Node packages once (in the project folder, not `contracts/`):
+
+```bash
+npm install
+```
+
+While developing, keep **two terminals** open: `php artisan serve` (step 7) and the Vite dev server:
+
+```bash
+npm run dev
+```
+
+Then open **http://localhost:8000** (not the Vite port). Laravel serves the page and Vite hot-reloads your
+changes. Add `localhost:8000` to `SANCTUM_STATEFUL_DOMAINS` if you changed it.
+
+To build the production files into `public/build` instead (no `npm run dev` needed afterwards):
+
+```bash
+npm run build
+```
+
 ### Emails during development
 
 `MAIL_MAILER=log` writes every email (verification links, password resets) to
@@ -121,6 +144,18 @@ Backend (Pest):
 
 ```bash
 vendor/bin/pest
+```
+
+Frontend (Vitest + React Testing Library):
+
+```bash
+npm test
+```
+
+Frontend type check (TypeScript strict):
+
+```bash
+npm run typecheck
 ```
 
 Code style (Laravel Pint):

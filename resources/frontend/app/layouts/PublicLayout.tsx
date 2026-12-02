@@ -1,0 +1,90 @@
+import { Menu } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router';
+import { PUBLIC_NAV } from '@/app/navigation';
+import { homePathFor } from '@/app/guards';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useMe } from '@/features/auth/hooks';
+import { cn } from '@/lib/utils';
+import { Brand } from './Brand';
+import { PausedBanner } from './PausedBanner';
+
+/** Public pages: top navigation bar + max-width content (docs/20 §6). */
+export function PublicLayout() {
+    const { data: user } = useMe();
+    const [open, setOpen] = useState(false);
+
+    const accountLinks = user ? (
+        <Button asChild>
+            <Link to={homePathFor(user.role)}>My dashboard</Link>
+        </Button>
+    ) : (
+        <>
+            <Button variant="ghost" asChild>
+                <Link to="/login">Log in</Link>
+            </Button>
+            <Button asChild>
+                <Link to="/register">Sign up</Link>
+            </Button>
+        </>
+    );
+
+    return (
+        <div className="flex min-h-dvh flex-col">
+            <PausedBanner />
+            <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+                <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 sm:px-6">
+                    <Brand />
+                    <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
+                        {PUBLIC_NAV.map((item) => (
+                            <NavLink
+                                key={item.to}
+                                to={item.to}
+                                className={({ isActive }) =>
+                                    cn('rounded-md px-3 py-2 text-sm font-medium hover:bg-muted', isActive ? 'text-primary' : 'text-muted-foreground')
+                                }
+                            >
+                                {item.label}
+                            </NavLink>
+                        ))}
+                    </nav>
+                    <div className="ml-auto hidden items-center gap-2 md:flex">{accountLinks}</div>
+
+                    <Sheet open={open} onOpenChange={setOpen}>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Open menu">
+                                <Menu />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right">
+                            <SheetHeader>
+                                <SheetTitle>Menu</SheetTitle>
+                                <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                            </SheetHeader>
+                            <nav aria-label="Mobile" className="flex flex-col gap-1 px-4" onClick={() => setOpen(false)}>
+                                {PUBLIC_NAV.map((item) => (
+                                    <NavLink key={item.to} to={item.to} className="rounded-md px-3 py-3 font-medium hover:bg-muted">
+                                        {item.label}
+                                    </NavLink>
+                                ))}
+                                <div className="mt-4 flex flex-col gap-2">{accountLinks}</div>
+                            </nav>
+                        </SheetContent>
+                    </Sheet>
+                </div>
+            </header>
+
+            <main id="main" className="flex-1">
+                <Outlet />
+            </main>
+
+            <footer className="border-t bg-muted">
+                <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
+                    <p>CrowdChain · Final Year Project, UPSI</p>
+                    <p>Runs on the Ethereum Sepolia testnet. No real money is involved.</p>
+                </div>
+            </footer>
+        </div>
+    );
+}
