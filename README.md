@@ -138,6 +138,12 @@ and run `php artisan migrate:fresh --seed` afterwards.
 
 `php artisan chain:sync` reads contract events the app has not seen yet.
 
+After changing the contract, copy its ABI to the frontend:
+
+```bash
+npm run abi:sync
+```
+
 ## Running the tests
 
 Backend (Pest):
@@ -170,13 +176,20 @@ copy .env.e2e.example .env.e2e
 php artisan key:generate --env=e2e
 ```
 
-3. Download the test browser:
+3. Install the contract tools (Playwright starts its own Hardhat node on port 8546 and deploys the contract there):
+
+```bash
+npm ci --prefix contracts
+```
+
+4. Download the test browser:
 
 ```bash
 npx playwright install chromium
 ```
 
-Then run the tests (Playwright wipes and reseeds `crowdchain_e2e`, builds the frontend and starts Laravel on port 8001):
+Then run the tests. Playwright starts a fresh Hardhat node (port 8546) and Laravel (port 8001), wipes and
+reseeds `crowdchain_e2e`, deploys the contract, creates the test campaign on-chain and builds the frontend:
 
 ```bash
 npx playwright test

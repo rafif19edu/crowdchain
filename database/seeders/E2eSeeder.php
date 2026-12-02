@@ -2,29 +2,49 @@
 
 namespace Database\Seeders;
 
+use App\Enums\DocumentType;
 use App\Enums\Role;
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Services\Campaign\CampaignService;
+use App\Services\Organization\OrganizationService;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
 /**
- * Known accounts for the Playwright browser tests (Q94).
+ * Known accounts and one campaign for the Playwright browser tests (Q94).
  *
  * It refuses to run unless APP_ENV is "e2e", so these test-only passwords can
  * never reach a development or production database. Playwright runs
  * `migrate:fresh --seeder=E2eSeeder` against crowdchain_e2e before each run.
+ *
+ * The campaign is built through the real services (organisation submit and
+ * approve, draft, documents, submit, prepareCreation). The createCampaign
+ * parameters are written to CAMPAIGN_PARAMS so contracts/scripts/e2e-setup.ts
+ * can create it on the e2e Hardhat node; chain:sync then makes it active.
  */
 class E2eSeeder extends Seeder
 {
     /** Test-only password shared with e2e/support.ts. Useless outside the e2e database. */
     public const PASSWORD = 'E2e-Test-Password-1';
 
-    /** @var array<string, array{name: string, role: Role}> */
+    /** Hardhat's public test accounts #0–#2 (well known, hold nothing of value). */
+    public const ADMIN_WALLET = '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266';
+
+    public const NGO_WALLET = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8';
+
+    public const PAYER_WALLET = '0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc';
+
+    public const CAMPAIGN_PARAMS = 'app/e2e-create-campaign.json';
+
+    /** @var array<string, array{name: string, role: Role, wallet?: string}> */
     public const USERS = [
-        'admin@e2e.test' => ['name' => 'E2E Admin', 'role' => Role::Admin],
+        'admin@e2e.test' => ['name' => 'E2E Admin', 'role' => Role::Admin, 'wallet' => self::ADMIN_WALLET],
         'donor@e2e.test' => ['name' => 'Dina Donor', 'role' => Role::Donor],
+        'payer@e2e.test' => ['name' => 'Puteri Payer', 'role' => Role::Donor, 'wallet' => self::PAYER_WALLET],
         'fundraiser@e2e.test' => ['name' => 'Farid Fundraiser', 'role' => Role::Fundraiser],
+        'ngo@e2e.test' => ['name' => 'Nora NGO', 'role' => Role::Fundraiser, 'wallet' => self::NGO_WALLET],
         'suspend-me@e2e.test' => ['name' => 'Sam Suspend', 'role' => Role::Donor],
     ];
 
@@ -34,17 +54,79 @@ class E2eSeeder extends Seeder
             throw new RuntimeException('E2eSeeder only runs with APP_ENV=e2e (the Playwright test database).');
         }
 
+        $users = [];
         foreach (self::USERS as $email => $user) {
-            User::query()->forceCreate([
+            $users[$email] = User::query()->forceCreate([
                 'name' => $user['name'],
                 'email' => $email,
                 'password' => self::PASSWORD,
                 'role' => $user['role'],
                 'status' => UserStatus::Active,
                 'email_verified_at' => now(),
+                'wallet_address' => $user['wallet'] ?? null,
+                'wallet_linked_at' => isset($user['wallet']) ? now() : null,
             ]);
         }
 
-        $this->command?->info('E2E accounts ready.');
+        $this->seedCampaign($users['ngo@e2e.test'], $users['admin@e2e.test']);
+
+        $this->command?->info('E2E accounts and campaign ready.');
+    }
+
+    private function seedCampaign(User $fundraiser, User $admin): void
+    {
+        $pdf = fn (string $name) => new UploadedFile(base_path('e2e/fixtures/document.pdf'), $name, 'application/pdf', null, true);
+        $png = fn (string $name) => new UploadedFile(base_path('e2e/fixtures/premises.png'), $name, 'image/png', null, true);
+
+        $organizations = app(OrganizationService::class);
+        $organization = $organizations->submit($fundraiser, [
+            'registration_authority' => 'jkm',
+            'name' => 'Rumah Kasih E2E',
+            'registration_no' => 'JKM-E2E-0001',
+            'registration_date' => now()->subYears(3)->toDateString(),
+            'expiry_date' => now()->addYears(3)->toDateString(),
+            'institution_category' => 'childrens_home',
+            'address' => '12 Jalan Kasih',
+            'postcode' => '30000',
+            'district' => 'Kinta',
+            'state' => 'Perak',
+            'phone' => '05-1234567',
+            'email' => 'office@kasih-e2e.test',
+            'beneficiaries_count' => 40,
+            'bank_name' => 'Maybank',
+            'bank_account_no' => '123456789012',
+            'bank_account_holder' => 'Rumah Kasih E2E',
+            'pic_name' => 'Nora NGO',
+            'pic_ic_no' => '800101-08-1234',
+            'pic_position' => 'Manager',
+            'pic_phone' => '012-3456789',
+            'pic_email' => 'nora@kasih-e2e.test',
+        ], [
+            'registration_certificate' => $pdf('certificate.pdf'),
+            'bank_proof' => $pdf('bank.pdf'),
+            'pic_letter' => $pdf('letter.pdf'),
+            'premises_photos' => [$png('front.png')],
+        ]);
+        $organizations->approve($admin, $organization);
+
+        $campaigns = app(CampaignService::class);
+        $campaign = $campaigns->createDraft($organization->fresh(), [
+            'type' => 'project',
+            'title' => 'New mattresses for Rumah Kasih E2E',
+            'description' => 'Forty children at Rumah Kasih sleep on worn-out mattresses. This campaign buys new mattresses and bed frames.',
+            'category' => 'facilities_maintenance',
+            'goal_myr' => '1080.00',
+            'duration_days' => 30,
+            'stages' => [
+                ['title' => 'Buy 20 mattresses', 'description' => 'Foam mattresses for the boys’ hostel', 'amount_myr' => '540.00', 'expected_date' => now()->addDays(20)->toDateString()],
+                ['title' => 'Buy 20 more mattresses', 'description' => 'For the girls’ hostel', 'amount_myr' => '540.00', 'expected_date' => now()->addDays(40)->toDateString()],
+            ],
+        ]);
+        $campaigns->addDocument($campaign, $fundraiser, DocumentType::CoverImage, $png('cover.png'));
+        $campaigns->addDocument($campaign, $fundraiser, DocumentType::CampaignSupport, $pdf('quotation.pdf'));
+        $campaigns->submit($campaign, $fundraiser->fresh());
+
+        $params = $campaigns->prepareCreation($campaign->fresh());
+        file_put_contents(storage_path(self::CAMPAIGN_PARAMS), json_encode($params, JSON_PRETTY_PRINT));
     }
 }

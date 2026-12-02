@@ -32,4 +32,22 @@ Record each run: date, tester, browser + MetaMask version, network, result (Pass
 | W11 | **Unlink** → confirm | Wallet removed; Overview shows "Link your MetaMask wallet" again | |
 | W12 | Wait 5 minutes after pressing Sign (leave MetaMask open), then sign | Refused: "This signing request has expired. Please try again." | |
 
-Later stages (F2–F4) add donate, admin signing, release and refund rows to this checklist.
+## F2a — Donate (S04, FR-CC-12, FR-CC-13)
+
+Setup: an active campaign (create it with the admin flow in F2b, or run the Playwright suite once and use
+its database), a donor with a linked wallet holding test ETH.
+
+| # | Step | Expected result | Pass/Fail |
+|---|---|---|---|
+| D1 | Open an active campaign as a guest | "Log in to donate"; after logging in you return to the campaign | |
+| D2 | Log in as a fundraiser or admin | "Only donor accounts can donate" | |
+| D3 | Donor, MetaMask on another **account** than the linked wallet | Message naming both addresses; no Continue button | |
+| D4 | MetaMask on another **network** | "Switch to Hardhat Local" (or Sepolia) switches MetaMask | |
+| D5 | Type RM 3, then more than the campaign needs | Minimum RM 5 message; "needs only ≈ RM … more" message; Continue disabled | |
+| D6 | RM 50 → Continue in MetaMask | MetaMask shows **donate**, the contract address and ≈ 0.0046 ETH + gas | |
+| D7 | Reject in MetaMask | "You cancelled the request…"; nothing recorded | |
+| D8 | Confirm in MetaMask | "Waiting for 1 confirmation", then "Thank you"; the feed, the campaign total and My donations update; anonymous donations show "Anonymous" | |
+| D9 | Confirm, then close the tab before "Thank you"; wait for `php artisan chain:sync` | The donation appears in My donations | |
+| D10 | Admin pauses the contract (F4), open the campaign | "Donations are paused…" | |
+
+Later stages (F2b–F4) add admin signing, release and refund rows to this checklist.

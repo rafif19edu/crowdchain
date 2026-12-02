@@ -1,0 +1,80 @@
+import type { Campaign, Stage } from '@/types/campaign';
+
+/** Test-only campaign data shaped like CampaignResource. */
+export function makeStage(overrides: Partial<Stage> = {}): Stage {
+    return {
+        sequence: 1,
+        title: 'Buy new mattresses',
+        description: '40 mattresses for the hostel',
+        amount_myr: '2700.00',
+        amount_wei: '250000000000000000',
+        amount_eth: '0.25',
+        due_date: '2027-01-15',
+        release_at: null,
+        status: 'pending',
+        released_at: null,
+        release_tx_hash: null,
+        proof_hash: null,
+        proof_recorded_at: null,
+        ...overrides,
+    };
+}
+
+export function makeCampaign(overrides: Partial<Campaign> = {}): Campaign {
+    return {
+        id: '01JCAMPAIGN0000000000000000',
+        onchain_id: 7,
+        type: 'project',
+        title: 'New mattresses for Rumah Kasih',
+        slug: 'new-mattresses-for-rumah-kasih',
+        description: 'Our 40 children sleep on old mattresses. This campaign replaces them.',
+        category: 'facilities_maintenance',
+        status: 'active',
+        organization: {
+            id: '01JORG000000000000000000000',
+            name: 'Rumah Kasih Ipoh',
+            registration_authority: 'jkm',
+            main_state: null,
+            registration_no: 'JKM-PRK-001',
+            expiry_date: '2030-12-31',
+            institution_category: 'childrens_home',
+            state: 'Perak',
+            district: 'Kinta',
+            beneficiaries_count: 40,
+            verified: true,
+            premises_photos: [],
+        },
+        goal: { wei: '500000000000000000', eth: '0.5', myr_approx: '5400.00' },
+        raised: { wei: '100000000000000000', eth: '0.1', myr_approx: '1080.00' },
+        released: { wei: '0', eth: '0', myr_approx: '0.00' },
+        rate_myr_per_eth: '10800.00',
+        deadline_at: new Date(Date.now() + 10 * 86_400_000).toISOString(),
+        extension_used: false,
+        weekly: null,
+        trust: {
+            score: 72,
+            risk_level: 'low',
+            breakdown: {
+                registration: { points: 25, max: 25, note: 'Registration valid' },
+                documents: { points: 20, max: 20, note: 'Approved' },
+                stages: { points: 15, max: 30, note: 'No stage due yet' },
+                updates: { points: 5, max: 10, note: '1 update' },
+                history: { points: 7, max: 15, note: 'First campaign' },
+            },
+        },
+        stages: [makeStage(), makeStage({ sequence: 2, title: 'Bed frames', amount_wei: '250000000000000000' })],
+        items: [],
+        cover_image: null,
+        gallery: [],
+        docs_hash: `0x${'d'.repeat(64)}`,
+        refund_pool: { wei: '0', eth: '0', myr_approx: '0.00' },
+        cancel_category: null,
+        cancel_label: null,
+        proof_overdue: false,
+        awaiting_settlement: false,
+        create_tx_hash: `0x${'c'.repeat(64)}`,
+        approved_at: '2026-11-20T10:00:00+08:00',
+        created_at: '2026-11-18T10:00:00+08:00',
+        ...overrides,
+    };
+}

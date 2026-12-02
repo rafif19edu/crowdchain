@@ -1,0 +1,116 @@
+import type { CampaignStatus, StageStatus, Trust } from './api';
+import type { DocumentInfo, InstitutionCategory, RegistrationAuthority } from './organization';
+
+export type CampaignType = 'project' | 'weekly';
+export type CampaignCategory = 'food_daily_needs' | 'education' | 'healthcare' | 'facilities_maintenance' | 'emergency' | 'others';
+
+/** Amounts as the API sends them: exact wei, display ETH and approximate RM. */
+export interface Money {
+    wei: string | null;
+    eth: string | null;
+    myr_approx: string | null;
+}
+
+/** App\Http\Resources\PublicOrganizationResource */
+export interface PublicOrganization {
+    id: string;
+    name: string;
+    registration_authority: RegistrationAuthority;
+    main_state: string | null;
+    registration_no: string;
+    expiry_date: string;
+    institution_category: InstitutionCategory;
+    state: string;
+    district: string;
+    beneficiaries_count: number;
+    verified: boolean;
+    premises_photos: DocumentInfo[];
+}
+
+/** App\Http\Resources\StageResource */
+export interface Stage {
+    sequence: number;
+    title: string;
+    description: string | null;
+    amount_myr: string | null;
+    amount_wei: string | null;
+    amount_eth: string | null;
+    due_date: string;
+    release_at: string | null;
+    status: StageStatus;
+    released_at: string | null;
+    release_tx_hash: string | null;
+    proof_hash: string | null;
+    proof_recorded_at: string | null;
+}
+
+/** App\Http\Resources\CampaignResource (public fields). */
+export interface Campaign {
+    id: string;
+    onchain_id: number | null;
+    type: CampaignType;
+    title: string;
+    slug: string;
+    description: string;
+    category: CampaignCategory;
+    status: CampaignStatus;
+    organization?: PublicOrganization;
+    goal: Money;
+    raised: Money;
+    released: Money;
+    rate_myr_per_eth: string | null;
+    deadline_at: string | null;
+    extension_used: boolean;
+    weekly: { amount_myr: string; weeks: number; release_weekday: number | null; start_date: string | null } | null;
+    trust: Trust | null;
+    stages?: Stage[];
+    items?: { name: string; quantity: string | number; unit: string; est_price_myr: string }[];
+    cover_image?: DocumentInfo | null;
+    gallery?: DocumentInfo[];
+    docs_hash: string | null;
+    refund_pool: Money;
+    cancel_category: string | null;
+    cancel_label: string | null;
+    proof_overdue: boolean;
+    awaiting_settlement: boolean;
+    create_tx_hash: string | null;
+    approved_at: string | null;
+    created_at: string | null;
+}
+
+/** App\Http\Resources\DonationResource */
+export interface Donation {
+    id: string;
+    donor_name: string;
+    wallet_address: string;
+    amount: Money;
+    is_anonymous?: boolean;
+    campaign?: { id: string; title: string; status: CampaignStatus };
+    tx_hash: string;
+    block_number: number;
+    confirmed_at: string;
+}
+
+/** App\Services\Progress\TimelineService entries. */
+export interface TimelineEntry {
+    type: string;
+    at: string | null;
+    title: string;
+    detail: string | null;
+    tx_hash: string | null;
+    stage?: number;
+}
+
+export const CATEGORY_LABELS: Record<CampaignCategory, string> = {
+    food_daily_needs: 'Food & daily needs',
+    education: 'Education',
+    healthcare: 'Healthcare',
+    facilities_maintenance: 'Facilities & maintenance',
+    emergency: 'Emergency',
+    others: 'Others',
+};
+
+export const TYPE_LABELS: Record<CampaignType, string> = {
+    project: 'Project (milestones)',
+    weekly: 'Weekly needs',
+};

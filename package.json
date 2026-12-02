@@ -8,7 +8,8 @@
         "typecheck": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json",
         "test": "vitest run",
         "test:watch": "vitest",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "abi:sync": "npm --prefix contracts run compile && node scripts/abi-sync.mjs"
     },
     "devDependencies": {
         "@playwright/test": "^1.63.0",

@@ -1,12 +1,14 @@
 import { useEthMyrRate } from '@/features/meta/hooks';
-import { formatEth, weiToMyr } from '@/lib/money';
+import { formatEth, formatMyr, weiToMyr } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
 interface MoneyDisplayProps {
     /** Amount in wei, as the API sends it (string). */
     wei: string;
-    /** Use a fixed rate (e.g. the rate stored with a donation) instead of the live one. */
+    /** Use a fixed rate (e.g. the campaign's approval rate) instead of the live one. */
     myrPerEth?: string;
+    /** An RM amount already worked out by the server (e.g. stored with a donation). */
+    myr?: string | null;
     /** "stacked": RM on top, ETH below (cards). "inline": one line (tables). */
     layout?: 'stacked' | 'inline';
     className?: string;
@@ -16,11 +18,11 @@ interface MoneyDisplayProps {
  * Money format (docs/20 §2): "≈ RM 2,700.00" (approximate, from the rate) with
  * the exact ETH amount as secondary text. Without a rate, only ETH is shown.
  */
-export function MoneyDisplay({ wei, myrPerEth, layout = 'stacked', className }: MoneyDisplayProps) {
+export function MoneyDisplay({ wei, myrPerEth, myr: fixedMyr, layout = 'stacked', className }: MoneyDisplayProps) {
     const live = useEthMyrRate();
     const rate = myrPerEth ?? live.data?.myr_per_eth;
     const eth = `${formatEth(wei)} ETH`;
-    const myr = rate ? `≈ RM ${weiToMyr(wei, rate)}` : null;
+    const myr = fixedMyr ? `≈ RM ${formatMyr(fixedMyr)}` : rate ? `≈ RM ${weiToMyr(wei, rate)}` : null;
 
     if (layout === 'inline') {
         return (
