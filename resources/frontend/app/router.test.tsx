@@ -31,12 +31,12 @@ describe('routing and guards', () => {
     it('keeps a donor out of fundraiser and admin pages', async () => {
         loginAs(makeUser({ role: 'donor' }));
         const { router } = renderRoute('/dashboard/campaigns');
-        await screen.findByRole('heading', { name: 'Overview' });
+        await screen.findByRole('heading', { name: 'Hello, Aisyah' });
         expect(router.state.location.pathname).toBe('/dashboard');
 
         await router.navigate('/admin/users');
         await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
-        expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Hello, Aisyah' })).toBeInTheDocument();
     });
 
     it('gives the admin the admin area and keeps them out of the donor dashboard', async () => {
@@ -52,7 +52,7 @@ describe('routing and guards', () => {
     it('sends a logged-in user away from the login page', async () => {
         loginAs(makeUser({ role: 'fundraiser' }));
         const { router } = renderRoute('/login');
-        await screen.findByRole('heading', { name: 'Overview' });
+        await screen.findByRole('heading', { name: 'Hello, Aisyah' });
         expect(router.state.location.pathname).toBe('/dashboard');
         expect(screen.getByRole('link', { name: 'My campaigns' })).toBeInTheDocument();
     });

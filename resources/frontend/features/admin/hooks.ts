@@ -1,0 +1,55 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiGet, apiGetPage, apiSend } from '@/lib/api/client';
+import { queryKeys } from '@/lib/query-keys';
+import type { AuditLog } from '@/types/audit';
+import type { Organization } from '@/types/organization';
+import type { User } from '@/types/user';
+
+/** Drop empty filters so the URL and the cache key stay clean. */
+function clean(params: Record<string, string | number | undefined>) {
+    return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== ''));
+}
+
+export function useAdminOrganizations(params: { status?: string; page?: number }) {
+    const p = clean(params);
+    return useQuery({ queryKey: queryKeys.admin.organizations(p), queryFn: () => apiGetPage<Organization>('admin/organizations', p), placeholderData: keepPreviousData });
+}
+
+export function useAdminOrganization(id: string) {
+    return useQuery({ queryKey: queryKeys.admin.organization(id), queryFn: () => apiGet<Organization>(`admin/organizations/${id}`) });
+}
+
+export function useReviewOrganization(id: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (decision: { approve: true } | { approve: false; reason: string }) =>
+            decision.approve ? apiSend<Organization>('post', `admin/organizations/${id}/approve`) : apiSend<Organization>('post', `admin/organizations/${id}/reject`, { reason: decision.reason }),
+        onSuccess: (res) => {
+            queryClient.setQueryData(queryKeys.admin.organization(id), (old: Organization | undefined) => (old ? { ...old, ...res.data, documents: old.documents, owner: old.owner } : res.data));
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'organizations'] });
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] });
+        },
+    });
+}
+
+export function useAdminUsers(params: { q?: string; role?: string; status?: string; page?: number }) {
+    const p = clean(params);
+    return useQuery({ queryKey: queryKeys.admin.users(p), queryFn: () => apiGetPage<User>('admin/users', p), placeholderData: keepPreviousData });
+}
+
+export function useSuspendUser() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (args: { id: string; suspend: true; reason: string } | { id: string; suspend: false }) =>
+            args.suspend ? apiSend<User>('post', `admin/users/${args.id}/suspend`, { reason: args.reason }) : apiSend<User>('post', `admin/users/${args.id}/unsuspend`),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] });
+        },
+    });
+}
+
+export function useAuditLogs(params: { action?: string; from?: string; to?: string; page?: number }) {
+    const p = clean(params);
+    return useQuery({ queryKey: queryKeys.admin.auditLogs(p), queryFn: () => apiGetPage<AuditLog>('admin/audit-logs', p), placeholderData: keepPreviousData });
+}
