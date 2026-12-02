@@ -3,6 +3,7 @@
 namespace App\Services\Trust;
 
 use App\Enums\CampaignStatus;
+use App\Enums\CancelCategory;
 use App\Enums\OrganizationStatus;
 use App\Enums\RiskLevel;
 use App\Enums\StageStatus;
@@ -108,11 +109,14 @@ class TrustScoreCalculator
         $others = Campaign::query()
             ->where('organization_id', $campaign->organization_id)
             ->whereKeyNot($campaign->getKey())
-            ->pluck('status');
+            ->get(['status', 'cancel_category']);
+
+        // Q82: only a cancellation for fraud counts against the organisation.
+        $fraud = $others->contains(fn (Campaign $c) => $c->status === CampaignStatus::Cancelled && $c->cancel_category === CancelCategory::Fraud);
 
         return match (true) {
-            $others->contains(CampaignStatus::Cancelled) => ['points' => 0, 'max' => 15, 'note' => 'A previous campaign was cancelled by the admin'],
-            $others->contains(CampaignStatus::Completed) => ['points' => 15, 'max' => 15, 'note' => 'Has completed a campaign before'],
+            $fraud => ['points' => 0, 'max' => 15, 'note' => 'A previous campaign was cancelled for fraud'],
+            $others->contains('status', CampaignStatus::Completed) => ['points' => 15, 'max' => 15, 'note' => 'Has completed a campaign before'],
             default => ['points' => 7, 'max' => 15, 'note' => 'First campaign on CrowdChain'],
         };
     }

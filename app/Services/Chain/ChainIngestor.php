@@ -52,7 +52,7 @@ class ChainIngestor
                 'log_index' => hexdec($log['logIndex']),
                 'block_number' => hexdec($log['blockNumber']),
                 'event_name' => $decoded['event'],
-                'campaign_id' => (int) $decoded['args']['id'],
+                'campaign_id' => isset($decoded['args']['id']) ? (int) $decoded['args']['id'] : null,
                 'payload' => json_encode($decoded['args']),
                 'block_time' => Carbon::createFromTimestampUTC($this->blockTime($log['blockNumber'])),
                 'created_at' => now(),

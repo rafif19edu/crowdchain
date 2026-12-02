@@ -171,6 +171,21 @@ Every on-chain action uses the same two steps:
 
 ---
 
+### 2.10 Implemented in Phase 4 (differences from the plan above)
+| Method | Path | Role | Notes |
+|---|---|---|---|
+| GET | `/campaigns/{campaign}/refundable` | D | Exact refundable amount read from the contract (`refundableOf`) |
+| GET | `/my/refunds` | D | Campaigns where the donor can claim money back |
+| GET | `/my/campaigns/{campaign}/proofs` | F own | Own proofs including pending and rejected |
+| GET | `/admin/proofs`, `/admin/proofs/{proof}` | ADM | Proof review queue |
+| GET | `/admin/proofs/{proof}/chain-params` | ADM | `recordProof()` arguments |
+| GET | `/admin/campaigns/{campaign}/stages/{sequence}/chain-params` | ADM | `releaseStage()` / `markUnfunded()` arguments **plus the contract's rules as checks** and the suggested `action` |
+| POST | `/admin/campaigns/{campaign}/finalize/confirm` | ADM | `{tx_hash}` (`CampaignFinalized`, D-74) |
+| POST | `/admin/campaigns/{campaign}/cancel/confirm` | ADM | `{tx_hash, category, reason}` (D-72) |
+| POST | `/admin/contract/pause/confirm`, `/admin/contract/unpause/confirm` | ADM | `{tx_hash}` (`Paused` / `Unpaused`) |
+| GET | `/admin/pending-actions?type=` | ADM | `meta.counts` per type; urgent items first |
+| GET | `/meta/options` | P | Also returns `chain.paused` |
+
 ## 3. Example: `GET /campaigns/{campaign}`
 ```json
 {

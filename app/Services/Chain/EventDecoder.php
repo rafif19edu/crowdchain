@@ -34,6 +34,9 @@ class EventDecoder
         'CampaignCancelled' => ['CampaignCancelled(uint256,uint256)', [['id', 'uint', true], ['refundPool', 'uint', false]]],
         'CampaignCompleted' => ['CampaignCompleted(uint256,uint256)', [['id', 'uint', true], ['refundPool', 'uint', false]]],
         'RefundClaimed' => ['RefundClaimed(uint256,address,uint256)', [['id', 'uint', true], ['donor', 'address', true], ['amount', 'uint', false]]],
+        // OpenZeppelin Pausable (contract-wide, no campaign id)
+        'Paused' => ['Paused(address)', [['account', 'address', false]]],
+        'Unpaused' => ['Unpaused(address)', [['account', 'address', false]]],
     ];
 
     /** @var array<string, string>|null topic0 => name */

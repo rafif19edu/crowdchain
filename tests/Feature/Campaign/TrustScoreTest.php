@@ -26,7 +26,10 @@ it('rewards a completed campaign and penalises a cancelled one', function () {
     Campaign::factory()->for($campaign->organization)->status(CampaignStatus::Completed)->create();
     expect(app(TrustScoreCalculator::class)->calculate($campaign->fresh(['organization', 'stages']))['breakdown']['history']['points'])->toBe(15);
 
-    Campaign::factory()->for($campaign->organization)->status(CampaignStatus::Cancelled)->create();
+    Campaign::factory()->for($campaign->organization)->status(CampaignStatus::Cancelled)->create(['cancel_category' => 'stage_late']);
+    expect(app(TrustScoreCalculator::class)->calculate($campaign->fresh(['organization', 'stages']))['breakdown']['history']['points'])->toBe(15); // not fraud (Q82)
+
+    Campaign::factory()->for($campaign->organization)->status(CampaignStatus::Cancelled)->create(['cancel_category' => 'fraud']);
     expect(app(TrustScoreCalculator::class)->calculate($campaign->fresh(['organization', 'stages']))['breakdown']['history']['points'])->toBe(0);
 });
 

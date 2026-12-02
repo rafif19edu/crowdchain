@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CampaignController as AdminCampaignController;
+use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Api\V1\Admin\ProofController as AdminProofController;
+use App\Http\Controllers\Api\V1\Admin\ReleaseController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
@@ -16,9 +18,12 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MetaController;
 use App\Http\Controllers\Api\V1\My\CampaignController as MyCampaignController;
 use App\Http\Controllers\Api\V1\My\ProgressController;
+use App\Http\Controllers\Api\V1\My\ReleaseRequestController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RateController;
+use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +66,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('auth/email/verification-notification', [EmailVerificationController::class, 'resend'])
             ->middleware('throttle:6,1')->name('verification.send');
 
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+
         Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
@@ -86,6 +95,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::post('{campaign}/stages/{sequence}/proofs', [ProgressController::class, 'submitProof'])->whereNumber('sequence')->name('proofs.store');
                     Route::get('{campaign}/proofs', [ProgressController::class, 'proofs'])->name('proofs.index');
                     Route::post('{campaign}/updates', [ProgressController::class, 'postUpdate'])->name('updates.store');
+                    Route::post('{campaign}/stages/{sequence}/release-request', ReleaseRequestController::class)->whereNumber('sequence')->name('release-request');
                 });
             });
 
@@ -93,6 +103,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::post('campaigns/{campaign}/donations/confirm', [DonationController::class, 'confirm'])
                     ->middleware('throttle:30,1')->name('donations.confirm');
                 Route::get('my/donations', [DonationController::class, 'mine'])->name('my.donations');
+                Route::get('my/refunds', [RefundController::class, 'index'])->name('my.refunds');
+                Route::get('campaigns/{campaign}/refundable', [RefundController::class, 'onChain'])->name('refunds.refundable');
+                Route::post('campaigns/{campaign}/refunds/confirm', [RefundController::class, 'confirm'])->middleware('throttle:30,1')->name('refunds.confirm');
             });
         });
 
@@ -118,6 +131,16 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('campaigns/{campaign}/extension/reject', [AdminCampaignController::class, 'rejectExtension'])->name('campaigns.extension.reject');
             Route::post('campaigns/{campaign}/extension/confirm', [AdminCampaignController::class, 'confirmExtension'])->name('campaigns.extension.confirm');
             Route::post('campaigns/{campaign}/restore', [AdminCampaignController::class, 'restore'])->name('campaigns.restore');
+
+            Route::get('pending-actions', [DashboardController::class, 'pending'])->name('pending-actions');
+            Route::get('dashboard', [DashboardController::class, 'stats'])->name('dashboard');
+            Route::get('campaigns/{campaign}/stages/{sequence}/chain-params', [ReleaseController::class, 'stageParams'])->whereNumber('sequence')->name('stages.params');
+            Route::post('campaigns/{campaign}/stages/{sequence}/release/confirm', [ReleaseController::class, 'confirmRelease'])->whereNumber('sequence')->name('stages.release');
+            Route::post('campaigns/{campaign}/stages/{sequence}/unfunded/confirm', [ReleaseController::class, 'confirmUnfunded'])->whereNumber('sequence')->name('stages.unfunded');
+            Route::post('campaigns/{campaign}/finalize/confirm', [ReleaseController::class, 'confirmFinalize'])->name('campaigns.finalize');
+            Route::post('campaigns/{campaign}/cancel/confirm', [ReleaseController::class, 'confirmCancel'])->name('campaigns.cancel');
+            Route::post('contract/pause/confirm', [ReleaseController::class, 'confirmPause'])->name('contract.pause');
+            Route::post('contract/unpause/confirm', [ReleaseController::class, 'confirmUnpause'])->name('contract.unpause');
 
             Route::get('proofs', [AdminProofController::class, 'index'])->name('proofs.index');
             Route::get('proofs/{proof}', [AdminProofController::class, 'show'])->name('proofs.show');

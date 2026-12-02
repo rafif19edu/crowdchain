@@ -11,6 +11,7 @@ use App\Models\ProgressUpdate;
 use App\Models\Proof;
 use App\Models\User;
 use App\Services\Auth\Guards\ActiveCampaignWalletGuard;
+use App\Services\Auth\Guards\UnclaimedRefundWalletGuard;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -22,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Checks run before a user may replace their linked wallet (FR-UM-14).
-        $this->app->tag([ActiveCampaignWalletGuard::class], 'wallet.replacement_guards');
+        $this->app->tag([ActiveCampaignWalletGuard::class, UnclaimedRefundWalletGuard::class], 'wallet.replacement_guards');
     }
 
     public function boot(): void
