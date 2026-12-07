@@ -101,8 +101,8 @@ export const routes: RouteObject[] = [
                     </RequireAuth>
                 ),
                 children: [
-                    { index: true, element: <PlannedPage title="Dashboard" stage="F4" /> },
-                    { path: 'pending', element: <PlannedPage title="Pending actions" stage="F4" /> },
+                    { index: true, ...page(() => import('@/features/admin/DashboardPage'), (m) => m.DashboardPage) },
+                    { path: 'pending', ...page(() => import('@/features/admin/PendingActionsPage'), (m) => m.PendingActionsPage) },
                     { path: 'organizations', ...page(() => import('@/features/admin/OrganizationsPage'), (m) => m.OrganizationsPage) },
                     { path: 'organizations/:id', ...page(() => import('@/features/admin/OrganizationReviewPage'), (m) => m.OrganizationReviewPage) },
                     { path: 'campaigns', ...page(() => import('@/features/admin/CampaignsPage'), (m) => m.CampaignsPage) },

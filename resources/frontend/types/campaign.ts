@@ -81,6 +81,7 @@ export interface Campaign {
     /** Owner and admin only. */
     supporting_documents?: DocumentInfo[];
     rejection_reason?: string | null;
+    extension_request?: { status: 'pending' | 'approved' | 'rejected'; reason: string; rejection_reason: string | null };
     submitted_at?: string | null;
 }
 
@@ -168,4 +169,41 @@ export interface RecordProofParams {
     id: number;
     stage: number;
     proof_hash: string;
+}
+
+/** GET /admin/campaigns/{id}/stages/{n}/chain-params (FundReleaseService::stageParams). */
+export interface StageParams {
+    id: number;
+    stage: number;
+    amount_wei: string;
+    amount_eth: string;
+    fundraiser: string;
+    escrow_wei: string;
+    /** The contract's rules, checked by the server (Q117). */
+    checks: { label: string; ok: boolean }[];
+    action: 'release' | 'mark_unfunded' | null;
+}
+
+/** GET /admin/pending-actions (PendingActionsService). */
+export interface PendingAction {
+    type: 'proof_overdue' | 'settle' | 'weekly_due' | 'release_request' | 'proof' | 'campaign' | 'organization' | 'extension';
+    due_at: string | null;
+    title: string;
+    detail: string;
+    urgent: boolean;
+    action: string | null;
+    campaign_id?: string;
+    stage?: number;
+    proof_id?: string;
+    organization_id?: string;
+}
+
+/** GET /admin/dashboard */
+export interface DashboardStats {
+    pending: Record<string, number> & { total: number; urgent: number };
+    held_in_contract_eth: string;
+    released_total_eth: string;
+    released_this_week_eth: string;
+    campaigns: Record<string, number>;
+    contract_paused: boolean;
 }

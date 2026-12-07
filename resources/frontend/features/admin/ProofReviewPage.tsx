@@ -134,6 +134,7 @@ export function ProofReviewPage() {
             </div>
 
             <ReasonDialog
+                minLength={10}
                 open={rejecting}
                 onOpenChange={(open) => {
                     setRejecting(open);

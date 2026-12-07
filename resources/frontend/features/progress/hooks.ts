@@ -37,3 +37,21 @@ export function usePostUpdate(campaignId: string) {
         onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['campaign', campaignId, 'updates'] }),
     });
 }
+
+/** Project only: ask the admin to release the next milestone (FR-FR-03). */
+export function useRequestRelease(campaignId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (sequence: number) => apiSend('post', `my/campaigns/${campaignId}/stages/${sequence}/release-request`),
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['my', 'campaign', campaignId] }),
+    });
+}
+
+/** Project only: one 30-day extension, reviewed by the admin (FR-CC-15, D-24). */
+export function useRequestExtension(campaignId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (reason: string) => apiSend('post', `my/campaigns/${campaignId}/extension`, { reason }),
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['my', 'campaign', campaignId] }),
+    });
+}

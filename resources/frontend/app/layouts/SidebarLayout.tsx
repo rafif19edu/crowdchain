@@ -14,10 +14,12 @@ interface SidebarLayoutProps {
     /** "light" for donors and fundraisers, "dark" for the admin area (docs/20 §1). */
     tone: 'light' | 'dark';
     subtitle: string;
+    /** Counts for items with a `badge` key. */
+    badges?: Partial<Record<NonNullable<NavItem['badge']>, number>>;
 }
 
 /** Dashboard shell: left sidebar (240–260 px) + light grey content (docs/20 §6). */
-export function SidebarLayout({ items, tone, subtitle }: SidebarLayoutProps) {
+export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutProps) {
     const [open, setOpen] = useState(false);
     const dark = tone === 'dark';
 
@@ -25,7 +27,7 @@ export function SidebarLayout({ items, tone, subtitle }: SidebarLayoutProps) {
         <div className={cn('flex h-full flex-col gap-6 p-4', dark ? 'bg-admin-sidebar' : 'bg-background')}>
             <Brand tone={tone} subtitle={subtitle} className="px-2 pt-1" />
             <nav aria-label="Dashboard" className="flex flex-1 flex-col gap-1" onClick={() => setOpen(false)}>
-                {items.map(({ to, label, icon: Icon, end }) => (
+                {items.map(({ to, label, icon: Icon, end, badge }) => (
                     <NavLink
                         key={to}
                         to={to}
@@ -45,6 +47,12 @@ export function SidebarLayout({ items, tone, subtitle }: SidebarLayoutProps) {
                     >
                         <Icon className="size-[18px]" aria-hidden />
                         {label}
+                        {badge && (badges?.[badge] ?? 0) > 0 && (
+                            <span className="ml-auto inline-flex h-[22px] min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+                                {badges![badge]}
+                                <span className="sr-only"> waiting</span>
+                            </span>
+                        )}
                     </NavLink>
                 ))}
             </nav>

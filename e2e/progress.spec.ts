@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
-import { logIn, useHardhatWallet, WALLETS } from './support';
+import { balanceOf, logIn, useHardhatWallet, WALLETS } from './support';
 
 /**
  * F3 end to end (FR-PP-01 to FR-PP-08): the second NGO's campaign was funded and
@@ -100,4 +100,32 @@ test.describe('Proof of spending', () => {
         await page.getByRole('tab', { name: 'Updates' }).click();
         await expect(page.getByText('The children wore their new school shoes on the first day of term.')).toBeVisible();
     });
+
+    test('the NGO requests the release of milestone 2', async ({ page }) => {
+        await openOwnCampaign(page);
+        await page.getByRole('button', { name: 'Request release' }).click();
+        await expect(page.getByText(/Release requested — waiting for the admin/)).toBeVisible();
+    });
+
+    test('the admin releases it from Pending Actions with a real releaseStage()', async ({ page }) => {
+        const before = await balanceOf(WALLETS.ngo2);
+        await useHardhatWallet(page, WALLETS.admin);
+        await logIn(page, 'admin@e2e.test');
+        await page.goto('/admin/pending');
+        await page.getByRole('listitem').filter({ hasText: 'Release requests' }).filter({ hasText: CAMPAIGN }).getByRole('link').click();
+
+        const dialog = page.getByRole('dialog', { name: 'Release a stage' });
+        await expect(dialog.getByText('Previous proof is recorded on-chain')).toBeVisible();
+        await expect(dialog.getByText('(not met)')).toHaveCount(0);
+        await dialog.getByRole('button', { name: 'Connect the admin wallet' }).click();
+        await dialog.getByRole('button', { name: 'Release in MetaMask' }).click();
+        await expect(dialog.getByText('Released to the organisation wallet.')).toBeVisible({ timeout: 20_000 });
+        await dialog.getByRole('button', { name: 'Done' }).click();
+
+        // The milestone's ETH (0.05 at RM 10,800 / ETH) arrived in the NGO's wallet.
+        expect((await balanceOf(WALLETS.ngo2)) - before).toBe(50_000_000_000_000_000n);
+        await page.goto('/admin/pending');
+        await expect(page.getByRole('listitem').filter({ hasText: CAMPAIGN }).filter({ hasText: 'Release requests' })).toHaveCount(0);
+    });
 });
+

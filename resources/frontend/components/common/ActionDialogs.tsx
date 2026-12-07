@@ -39,15 +39,27 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
 }
 
 /**
- * Asks for a reason (5–1000 characters, like the API's ReasonRequest). The
- * reason is stored in the audit log and, for rejections, shown to the user.
+ * Asks for a reason. The minimum follows the endpoint's rule: 5 characters for
+ * ReasonRequest (admin decisions), 10 for ReasonOnlyRequest (campaign actions).
+ * The reason is stored in the audit log and, for rejections, shown to the user.
  */
-export function ReasonDialog({ open, onOpenChange, title, description, confirmLabel, destructive = true, pending, onSubmit, error }: BaseProps & { onSubmit: (reason: string) => void; error?: unknown }) {
+export function ReasonDialog({
+    open,
+    onOpenChange,
+    title,
+    description,
+    confirmLabel,
+    destructive = true,
+    pending,
+    onSubmit,
+    error,
+    minLength = 5,
+}: BaseProps & { onSubmit: (reason: string) => void; error?: unknown; minLength?: number }) {
     const [reason, setReason] = useState('');
     const [touched, setTouched] = useState(false);
     const apiError = error ? toApiError(error) : null;
-    const tooShort = reason.trim().length < 5;
-    const fieldError = (touched && tooShort ? 'Write at least 5 characters.' : undefined) ?? apiError?.fieldError('reason');
+    const tooShort = reason.trim().length < minLength;
+    const fieldError = (touched && tooShort ? `Write at least ${minLength} characters.` : undefined) ?? apiError?.fieldError('reason');
 
     return (
         <Dialog
@@ -74,7 +86,7 @@ export function ReasonDialog({ open, onOpenChange, title, description, confirmLa
                         <DialogDescription>{description}</DialogDescription>
                     </DialogHeader>
                     <Field id="action-reason" label="Reason" required error={fieldError}>
-                        <Textarea {...fieldA11y('action-reason', fieldError)} value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
+                        <Textarea {...fieldA11y('action-reason', fieldError)} value={reason} maxLength={2000} onChange={(e) => setReason(e.target.value)} />
                     </Field>
                     <FormError message={apiError && !apiError.fieldError('reason') ? apiError.message : null} />
                     <DialogFooter>

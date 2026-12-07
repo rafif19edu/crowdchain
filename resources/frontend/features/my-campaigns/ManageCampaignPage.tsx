@@ -23,7 +23,7 @@ import { StageList } from '@/features/campaigns/StageList';
 import { applyServerErrors } from '@/lib/forms';
 import { formatDateTime } from '@/lib/utils';
 import type { Campaign } from '@/types/campaign';
-import { StagesWithProofs, UpdateForm } from '@/features/progress/FundraiserProgress';
+import { ExtensionRequest, StagesWithProofs, UpdateForm } from '@/features/progress/FundraiserProgress';
 import { CampaignFiles } from './CampaignFiles';
 import { CampaignWizard } from './CampaignWizard';
 import { useDeleteDraft, useEditLive, useMyCampaign } from './hooks';
@@ -197,6 +197,16 @@ export function ManageCampaignPage() {
                     </Card>
                 </div>
                 <div className="grid content-start gap-6">
+                    {c.type === 'project' && c.status === 'active' && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Deadline</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ExtensionRequest campaign={c} />
+                            </CardContent>
+                        </Card>
+                    )}
                     {canPostUpdate && (
                         <Card>
                             <CardHeader>

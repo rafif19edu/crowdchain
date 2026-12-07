@@ -38,12 +38,19 @@ export function makeUser(overrides: Partial<User> = {}): User {
 
 export const api = (path: string) => `*/api/v1/${path}`;
 
+export const emptyCounts = { total: 0, urgent: 0, proof_overdue: 0, settle: 0, weekly_due: 0, release_request: 0, proof: 0, campaign: 0, organization: 0, extension: 0 };
+
 export const envelope = <T,>(data: T, message: string | null = null) => HttpResponse.json({ data, message });
 
 /** Default answers: a guest, the options above and a fixed rate of RM 10,800 per ETH. */
 export const handlers = [
     http.get(api('auth/me'), () => HttpResponse.json({ message: 'Unauthenticated.', errors: null }, { status: 401 })),
     http.get(api('meta/options'), () => envelope(meta)),
+    // The admin sidebar counts pending actions on every admin page (Q116).
+    http.get(api('admin/pending-actions'), () => HttpResponse.json({ data: [], message: null, meta: { counts: emptyCounts } })),
+    http.get(api('admin/dashboard'), () =>
+        envelope({ pending: emptyCounts, held_in_contract_eth: '0', released_total_eth: '0', released_this_week_eth: '0', campaigns: {}, contract_paused: false }),
+    ),
     http.get(api('campaigns'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, per_page: 12, total: 0, last_page: 1 } })),
     http.get(api('rates/eth-myr'), () =>
         envelope({ myr_per_eth: '10800.00', fetched_at: new Date().toISOString(), source: 'fixed', is_stale: false }),

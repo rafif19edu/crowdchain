@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, CheckCircle2, Clock, FileUp, XCircle } from 'lucide-react';
+import { AlertTriangle, CalendarPlus, CheckCircle2, Clock, FileUp, Send, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -12,10 +12,12 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useMetaOptions } from '@/features/meta/hooks';
 import { StageList } from '@/features/campaigns/StageList';
+import { ReasonDialog } from '@/components/common/ActionDialogs';
+import { toApiError } from '@/lib/api/errors';
 import { applyServerErrors } from '@/lib/forms';
 import { formatDate } from '@/lib/utils';
 import type { Campaign, Proof, Stage } from '@/types/campaign';
-import { useMyProofs, usePostUpdate } from './hooks';
+import { useMyProofs, usePostUpdate, useRequestExtension, useRequestRelease } from './hooks';
 import { stageLabel } from './PublicProgress';
 import { ProofForm } from './ProofForm';
 
@@ -24,7 +26,8 @@ function daysUntil(iso: string): number {
 }
 
 /** What the fundraiser sees under a released stage: due date, proof status, action (Q109). */
-function ProofStatus({ stage, proofs, onSubmit }: { stage: Stage; proofs: Proof[]; onSubmit: () => void }) {
+function ProofStatus({ campaign, stage, proofs, onSubmit }: { campaign: Campaign; stage: Stage; proofs: Proof[]; onSubmit: () => void }) {
+    if (stage.status === 'pending' || stage.status === 'release_requested') return <ReleaseRequest campaign={campaign} stage={stage} />;
     if (stage.status !== 'released') return null;
     const mine = proofs.filter((p) => p.stage.sequence === stage.sequence);
     const latest = mine[0];
@@ -73,6 +76,58 @@ function ProofStatus({ stage, proofs, onSubmit }: { stage: Stage; proofs: Proof[
     );
 }
 
+/**
+ * Request release (Project only, FR-FR-03). Shown on the next milestone once the
+ * goal is reached or the deadline has passed and the previous proof is on-chain.
+ * The server checks the same rules; its message is shown if it refuses.
+ */
+function ReleaseRequest({ campaign, stage }: { campaign: Campaign; stage: Stage }) {
+    const request = useRequestRelease(campaign.id);
+    const stages = campaign.stages ?? [];
+    const next = stages.find((s) => s.status === 'pending' || s.status === 'release_requested');
+
+    if (campaign.type === 'weekly') {
+        return next?.sequence === stage.sequence && stage.release_at ? <p className="text-sm text-muted-foreground">Released by the admin on {formatDate(stage.release_at)}.</p> : null;
+    }
+    if (stage.status === 'release_requested') {
+        return (
+            <p className="flex items-center gap-1 text-sm text-warning">
+                <Clock className="size-4" aria-hidden /> Release requested — waiting for the admin
+            </p>
+        );
+    }
+    if (next?.sequence !== stage.sequence) return null;
+
+    const previous = stages.find((s) => s.sequence === stage.sequence - 1);
+    const started = campaign.status === 'funded' || (campaign.deadline_at !== null && new Date(campaign.deadline_at).getTime() <= Date.now());
+    const proofDone = !previous || previous.proof_recorded_at !== null;
+    if (!started || !proofDone) {
+        return (
+            <p className="text-sm text-muted-foreground">
+                {!started ? 'You can request this milestone once the goal is reached or the fundraising period ends.' : 'Request it once the proof for the previous milestone is approved.'}
+            </p>
+        );
+    }
+    return (
+        <div className="grid gap-1">
+            <Button
+                size="sm"
+                className="w-fit"
+                disabled={request.isPending}
+                onClick={() =>
+                    request.mutate(stage.sequence, {
+                        onSuccess: () => toast.success('Release requested. The admin will review it.'),
+                        onError: (e) => toast.error(toApiError(e).message),
+                    })
+                }
+            >
+                <Send aria-hidden />
+                {request.isPending ? 'Requesting…' : 'Request release'}
+            </Button>
+        </div>
+    );
+}
+
 /** S10: stages with their proof status and the proof form (FR-PP-01, FR-PP-03). */
 export function StagesWithProofs({ campaign }: { campaign: Campaign }) {
     const proofs = useMyProofs(campaign.id);
@@ -83,7 +138,7 @@ export function StagesWithProofs({ campaign }: { campaign: Campaign }) {
             <StageList
                 campaign={campaign}
                 stages={campaign.stages ?? []}
-                renderAction={(stage) => <ProofStatus stage={stage} proofs={proofs.data ?? []} onSubmit={() => setProofFor(stage)} />}
+                renderAction={(stage) => <ProofStatus campaign={campaign} stage={stage} proofs={proofs.data ?? []} onSubmit={() => setProofFor(stage)} />}
             />
             {proofFor && (
                 <ProofForm
@@ -164,5 +219,60 @@ export function UpdateForm({ campaign }: { campaign: Campaign }) {
                 {post.isPending ? 'Posting…' : 'Post update'}
             </Button>
         </form>
+    );
+}
+
+/**
+ * Project campaigns may ask once for 30 more days (FR-CC-15, D-24). The admin
+ * approves it on-chain with extendDeadline().
+ */
+export function ExtensionRequest({ campaign }: { campaign: Campaign }) {
+    const request = useRequestExtension(campaign.id);
+    const [open, setOpen] = useState(false);
+    const existing = campaign.extension_request;
+
+    if (campaign.type !== 'project' || campaign.status !== 'active') return null;
+
+    return (
+        <div className="grid gap-3 text-sm">
+            {existing?.status === 'pending' && (
+                <p className="flex items-center gap-1 text-warning">
+                    <Clock className="size-4" aria-hidden /> Extension requested — waiting for the admin
+                </p>
+            )}
+            {existing?.status === 'approved' && <p className="text-success">Extended by 30 days. New deadline {formatDate(campaign.deadline_at)}.</p>}
+            {existing?.status === 'rejected' && <p className="text-destructive">Extension not approved: {existing.rejection_reason}</p>}
+            {!existing && !campaign.extension_used && (
+                <>
+                    <p className="text-muted-foreground">Deadline {formatDate(campaign.deadline_at)}. If donations are slow you can ask once for 30 more days.</p>
+                    <Button size="sm" variant="outline" className="w-fit" onClick={() => setOpen(true)}>
+                        <CalendarPlus aria-hidden />
+                        Request a 30-day extension
+                    </Button>
+                </>
+            )}
+            <ReasonDialog
+                minLength={10}
+                open={open}
+                onOpenChange={(o) => {
+                    setOpen(o);
+                    if (!o) request.reset();
+                }}
+                title="Request a 30-day extension"
+                description="Tell the admin why the campaign needs more time. You can ask only once."
+                confirmLabel="Send request"
+                destructive={false}
+                pending={request.isPending}
+                error={request.error}
+                onSubmit={(reason) =>
+                    request.mutate(reason, {
+                        onSuccess: () => {
+                            setOpen(false);
+                            toast.success('Extension requested. The admin will review it.');
+                        },
+                    })
+                }
+            />
+        </div>
     );
 }

@@ -118,6 +118,22 @@ export async function sendRecordProof(contractAddress: string, p: { id: number; 
     }
 }
 
+/** Escrow functions the admin signs in F4 (all onlyOwner except finalize, which anyone may call). */
+export type EscrowCall =
+    | { fn: 'releaseStage'; args: [id: number, stage: number] }
+    | { fn: 'markUnfunded'; args: [id: number, stage: number] }
+    | { fn: 'finalize'; args: [id: number] }
+    | { fn: 'extendDeadline'; args: [id: number] };
+
+export async function sendEscrowCall(contractAddress: string, call: EscrowCall): Promise<ContractTransactionResponse> {
+    try {
+        const contract = await escrow(contractAddress);
+        return (await contract.getFunction(call.fn)(...call.args)) as ContractTransactionResponse;
+    } catch (error) {
+        throw toTxError(error);
+    }
+}
+
 /** Wait for one confirmation (Q99). A reverted transaction becomes a plain-English error. */
 export async function waitForReceipt(tx: ContractTransactionResponse): Promise<{ hash: string; blockNumber: number }> {
     try {

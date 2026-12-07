@@ -60,4 +60,11 @@ export const WALLETS = {
     admin: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266',
     ngo: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8',
     payer: '0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc',
+    ngo2: '0x15d34aaf54267db7d7c367839aaf71a00a2c6a65',
 } as const;
+
+/** ETH balance in wei, read straight from the e2e node. */
+export async function balanceOf(address: string, rpc = 'http://127.0.0.1:8546'): Promise<bigint> {
+    const res = await fetch(rpc, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [address, 'latest'] }) });
+    return BigInt(((await res.json()) as { result: string }).result);
+}
