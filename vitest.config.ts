@@ -14,5 +14,7 @@ export default defineConfig({
         setupFiles: ['resources/frontend/test/setup.ts'],
         css: false,
         restoreMocks: true,
+        // Generous limits so slower laptops do not fail on time alone (Q103).
+        testTimeout: 15_000,
     },
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ethToWei, formatEth, percentOf, weiToMyr } from './money';
+import { ethToWei, formatEth, formatMyr, myrToWei, percentOf, weiToMyr } from './money';
 
 describe('money helpers (bigint, no floats)', () => {
     it('formats wei as ETH with 4 decimals, rounding half-up', () => {
@@ -38,5 +38,20 @@ describe('money helpers (bigint, no floats)', () => {
         expect(percentOf('50', '200')).toBe(25);
         expect(percentOf('300', '200')).toBe(100);
         expect(percentOf('5', '0')).toBe(0);
+    });
+});
+
+describe('RM entered by donors', () => {
+    it('converts RM to wei, rounding down', () => {
+        expect(myrToWei('2700', '10800')).toBe('250000000000000000');
+        expect(myrToWei('50', '10800.00')).toBe('4629629629629629');
+        expect(myrToWei('0.01', '10800')).toBe('925925925925');
+        expect(() => myrToWei('10', '0')).toThrow();
+    });
+
+    it('formats server RM amounts', () => {
+        expect(formatMyr('2700.5')).toBe('2,700.50');
+        expect(formatMyr('1080')).toBe('1,080.00');
+        expect(formatMyr('0.00')).toBe('0.00');
     });
 });

@@ -146,6 +146,12 @@ placeholder with no data, until that stage replaces it.
 Real pages load lazily through the route table (`lazy`), so each page's code downloads on first use.
 Browser tests live in `e2e/` (Playwright, see README); the MetaMask UAT checklist is `docs/22-uat-checklist.md`.
 
+**Implemented in F2a:** `features/campaigns` (HomePage, CampaignListPage, CampaignDetailPage,
+OrganizationProfilePage, CampaignCard, CampaignImage, FundingProgress, StageList, Timeline, DonationFeed),
+`features/donations` (DonatePanel, useDonate, MyDonationsPage), `lib/web3/escrow.ts` (donate,
+contract errors in plain English) and the ABI in `lib/web3/abi/` (`npm run abi:sync`).
+`e2e/donate.spec.ts` makes a real donation on a Hardhat node that Playwright starts on port 8546.
+
 ### 3.1 Frontend route map
 
 | Path | Page | Access |
