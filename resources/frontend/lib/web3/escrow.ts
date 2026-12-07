@@ -108,6 +108,16 @@ export async function sendCreateCampaign(
     }
 }
 
+/** Admin only: recordProof(id, stage, proofHash) — D-69, FR-PP-05. */
+export async function sendRecordProof(contractAddress: string, p: { id: number; stage: number; proof_hash: string }): Promise<ContractTransactionResponse> {
+    try {
+        const contract = await escrow(contractAddress);
+        return (await contract.getFunction('recordProof')(p.id, p.stage, p.proof_hash)) as ContractTransactionResponse;
+    } catch (error) {
+        throw toTxError(error);
+    }
+}
+
 /** Wait for one confirmation (Q99). A reverted transaction becomes a plain-English error. */
 export async function waitForReceipt(tx: ContractTransactionResponse): Promise<{ hash: string; blockNumber: number }> {
     try {

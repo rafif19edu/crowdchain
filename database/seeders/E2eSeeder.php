@@ -36,7 +36,11 @@ class E2eSeeder extends Seeder
 
     public const PAYER_WALLET = '0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc';
 
-    public const CAMPAIGN_PARAMS = 'app/e2e-create-campaign.json';
+    /** Hardhat account #4: the second NGO, whose campaign is funded with stage 1 released (Q114). */
+    public const NGO2_WALLET = '0x15d34aaf54267db7d7c367839aaf71a00a2c6a65';
+
+    /** createCampaign() arguments for contracts/scripts/e2e-setup.ts. */
+    public const CAMPAIGN_PARAMS = 'app/e2e-create-campaigns.json';
 
     /** @var array<string, array{name: string, role: Role, wallet?: string}> */
     public const USERS = [
@@ -45,6 +49,7 @@ class E2eSeeder extends Seeder
         'payer@e2e.test' => ['name' => 'Puteri Payer', 'role' => Role::Donor, 'wallet' => self::PAYER_WALLET],
         'fundraiser@e2e.test' => ['name' => 'Farid Fundraiser', 'role' => Role::Fundraiser],
         'ngo@e2e.test' => ['name' => 'Nora NGO', 'role' => Role::Fundraiser, 'wallet' => self::NGO_WALLET],
+        'ngo2@e2e.test' => ['name' => 'Hana Harapan', 'role' => Role::Fundraiser, 'wallet' => self::NGO2_WALLET],
         'suspend-me@e2e.test' => ['name' => 'Sam Suspend', 'role' => Role::Donor],
     ];
 
@@ -68,12 +73,19 @@ class E2eSeeder extends Seeder
             ]);
         }
 
-        $this->seedCampaign($users['ngo@e2e.test'], $users['admin@e2e.test']);
+        $campaigns = [
+            // Open for donations (donate and campaign specs).
+            ['params' => $this->seedCampaign($users['ngo@e2e.test'], $users['admin@e2e.test'], 'Rumah Kasih E2E', 'JKM-E2E-0001', 'New mattresses for Rumah Kasih E2E'), 'fund_and_release_first' => false],
+            // Fully funded with stage 1 released by the setup script (progress spec, Q114).
+            ['params' => $this->seedCampaign($users['ngo2@e2e.test'], $users['admin@e2e.test'], 'Pusat Jagaan Harapan E2E', 'JKM-E2E-0002', 'School shoes for Pusat Jagaan Harapan E2E'), 'fund_and_release_first' => true],
+        ];
+        file_put_contents(storage_path(self::CAMPAIGN_PARAMS), json_encode($campaigns, JSON_PRETTY_PRINT));
 
         $this->command?->info('E2E accounts and campaign ready.');
     }
 
-    private function seedCampaign(User $fundraiser, User $admin): void
+    /** @return array<string, mixed> the createCampaign() arguments from CampaignService::prepareCreation */
+    private function seedCampaign(User $fundraiser, User $admin, string $orgName, string $registrationNo, string $title): array
     {
         $pdf = fn (string $name) => new UploadedFile(base_path('e2e/fixtures/document.pdf'), $name, 'application/pdf', null, true);
         $png = fn (string $name) => new UploadedFile(base_path('e2e/fixtures/premises.png'), $name, 'image/png', null, true);
@@ -81,8 +93,8 @@ class E2eSeeder extends Seeder
         $organizations = app(OrganizationService::class);
         $organization = $organizations->submit($fundraiser, [
             'registration_authority' => 'jkm',
-            'name' => 'Rumah Kasih E2E',
-            'registration_no' => 'JKM-E2E-0001',
+            'name' => $orgName,
+            'registration_no' => $registrationNo,
             'registration_date' => now()->subYears(3)->toDateString(),
             'expiry_date' => now()->addYears(3)->toDateString(),
             'institution_category' => 'childrens_home',
@@ -91,16 +103,16 @@ class E2eSeeder extends Seeder
             'district' => 'Kinta',
             'state' => 'Perak',
             'phone' => '05-1234567',
-            'email' => 'office@kasih-e2e.test',
+            'email' => 'office@'.str($orgName)->slug().'.test',
             'beneficiaries_count' => 40,
             'bank_name' => 'Maybank',
             'bank_account_no' => '123456789012',
-            'bank_account_holder' => 'Rumah Kasih E2E',
-            'pic_name' => 'Nora NGO',
+            'bank_account_holder' => $orgName,
+            'pic_name' => $fundraiser->name,
             'pic_ic_no' => '800101-08-1234',
             'pic_position' => 'Manager',
             'pic_phone' => '012-3456789',
-            'pic_email' => 'nora@kasih-e2e.test',
+            'pic_email' => $fundraiser->email,
         ], [
             'registration_certificate' => $pdf('certificate.pdf'),
             'bank_proof' => $pdf('bank.pdf'),
@@ -112,8 +124,8 @@ class E2eSeeder extends Seeder
         $campaigns = app(CampaignService::class);
         $campaign = $campaigns->createDraft($organization->fresh(), [
             'type' => 'project',
-            'title' => 'New mattresses for Rumah Kasih E2E',
-            'description' => 'Forty children at Rumah Kasih sleep on worn-out mattresses. This campaign buys new mattresses and bed frames.',
+            'title' => $title,
+            'description' => 'Forty children at this home need the items in this campaign. Every ringgit is released stage by stage after proof of spending.',
             'category' => 'facilities_maintenance',
             'goal_myr' => '1080.00',
             'duration_days' => 30,
@@ -126,7 +138,6 @@ class E2eSeeder extends Seeder
         $campaigns->addDocument($campaign, $fundraiser, DocumentType::CampaignSupport, $pdf('quotation.pdf'));
         $campaigns->submit($campaign, $fundraiser->fresh());
 
-        $params = $campaigns->prepareCreation($campaign->fresh());
-        file_put_contents(storage_path(self::CAMPAIGN_PARAMS), json_encode($params, JSON_PRETTY_PRINT));
+        return $campaigns->prepareCreation($campaign->fresh());
     }
 }

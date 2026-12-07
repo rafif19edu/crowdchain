@@ -27,11 +27,19 @@ window.matchMedia ??= (query: string) =>
         dispatchEvent: () => false,
     }) as MediaQueryList;
 
-// MSW fakes the Laravel API in tests only (Q88). Unhandled requests fail the test.
+// MSW fakes the Laravel API in tests only (Q88). A request without a handler
+// fails the test that made it (Q113), instead of only printing a warning.
+const unhandled: string[] = [];
+server.events.on('request:unhandled', ({ request }) => {
+    unhandled.push(`${request.method} ${new URL(request.url).pathname}${new URL(request.url).search}`);
+});
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
     cleanup();
     server.resetHandlers();
+    const missed = unhandled.splice(0);
+    if (missed.length > 0) throw new Error(`Requests without an MSW handler:\n  ${[...new Set(missed)].join('\n  ')}`);
     document.cookie.split('; ').forEach((c) => {
         const name = c.split('=')[0];
         if (name) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;

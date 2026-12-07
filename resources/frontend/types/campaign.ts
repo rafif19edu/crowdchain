@@ -37,6 +37,7 @@ export interface Stage {
     amount_eth: string | null;
     due_date: string;
     release_at: string | null;
+    proof_due_at?: string | null;
     status: StageStatus;
     released_at: string | null;
     release_tx_hash: string | null;
@@ -132,3 +133,39 @@ export const TYPE_LABELS: Record<CampaignType, string> = {
     project: 'Project (milestones)',
     weekly: 'Weekly needs',
 };
+
+/** App\Http\Resources\ProofResource */
+export interface Proof {
+    id: string;
+    status: 'pending' | 'approved' | 'rejected';
+    campaign: { id: string; title: string; slug: string } | null;
+    stage: { sequence: number; title: string; amount_myr: string | null; amount_eth: string | null };
+    amount_spent_myr: string;
+    /** "+" means the organisation added its own money (D-70). */
+    difference_myr: string;
+    description: string;
+    proof_hash: string;
+    onchain_hash: string | null;
+    record_tx_hash: string | null;
+    rejection_reason: string | null;
+    documents: DocumentInfo[];
+    verification: { formula: string; parts: string[]; matches_onchain: boolean };
+    submitted_at: string | null;
+    reviewed_at: string | null;
+}
+
+/** App\Http\Resources\ProgressUpdateResource — body is plain text (NFR-SEC-12). */
+export interface ProgressUpdate {
+    id: string;
+    body: string;
+    stage: { sequence: number; title: string } | null;
+    images: DocumentInfo[];
+    posted_at: string | null;
+}
+
+/** GET /admin/proofs/{id}/chain-params — recordProof() arguments. */
+export interface RecordProofParams {
+    id: number;
+    stage: number;
+    proof_hash: string;
+}

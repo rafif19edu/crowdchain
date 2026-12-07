@@ -23,6 +23,7 @@ import { StageList } from '@/features/campaigns/StageList';
 import { applyServerErrors } from '@/lib/forms';
 import { formatDateTime } from '@/lib/utils';
 import type { Campaign } from '@/types/campaign';
+import { StagesWithProofs, UpdateForm } from '@/features/progress/FundraiserProgress';
 import { CampaignFiles } from './CampaignFiles';
 import { CampaignWizard } from './CampaignWizard';
 import { useDeleteDraft, useEditLive, useMyCampaign } from './hooks';
@@ -165,6 +166,8 @@ export function ManageCampaignPage() {
     }
 
     const editable = c.status === 'active' || c.status === 'funded';
+    // Same statuses ProgressController::postUpdate accepts.
+    const canPostUpdate = ['active', 'funded', 'under_review', 'completed'].includes(c.status);
 
     return (
         <div className="space-y-6">
@@ -178,10 +181,10 @@ export function ManageCampaignPage() {
                     </Card>
                     <Card>
                         <CardHeader>
-                            <CardTitle>{c.type === 'weekly' ? 'Weeks' : 'Milestones'}</CardTitle>
+                            <CardTitle>{c.type === 'weekly' ? 'Weeks' : 'Milestones'} and proofs</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <StageList campaign={c} stages={c.stages ?? []} />
+                            <StagesWithProofs campaign={c} />
                         </CardContent>
                     </Card>
                     <Card>
@@ -194,6 +197,16 @@ export function ManageCampaignPage() {
                     </Card>
                 </div>
                 <div className="grid content-start gap-6">
+                    {canPostUpdate && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Post a progress update</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <UpdateForm campaign={c} />
+                            </CardContent>
+                        </Card>
+                    )}
                     {editable && (
                         <Card>
                             <CardHeader>

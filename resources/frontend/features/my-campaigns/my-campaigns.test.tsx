@@ -25,8 +25,8 @@ const draft = (o: Partial<Campaign> = {}) =>
         gallery: [],
         supporting_documents: [],
         stages: [
-            { sequence: 1, title: 'Remove old roof', description: null, amount_myr: '4000.00', amount_wei: null, amount_eth: null, due_date: addDays(todayInMalaysia(), 40), release_at: null, status: 'pending', released_at: null, release_tx_hash: null, proof_hash: null, proof_recorded_at: null },
-            { sequence: 2, title: 'New roof', description: null, amount_myr: '6000.00', amount_wei: null, amount_eth: null, due_date: addDays(todayInMalaysia(), 60), release_at: null, status: 'pending', released_at: null, release_tx_hash: null, proof_hash: null, proof_recorded_at: null },
+            { sequence: 0, title: 'Remove old roof', description: null, amount_myr: '4000.00', amount_wei: null, amount_eth: null, due_date: addDays(todayInMalaysia(), 40), release_at: null, status: 'pending', released_at: null, release_tx_hash: null, proof_hash: null, proof_recorded_at: null },
+            { sequence: 1, title: 'New roof', description: null, amount_myr: '6000.00', amount_wei: null, amount_eth: null, due_date: addDays(todayInMalaysia(), 60), release_at: null, status: 'pending', released_at: null, release_tx_hash: null, proof_hash: null, proof_recorded_at: null },
         ],
         ...o,
     });
@@ -182,6 +182,8 @@ describe('Campaign wizard (S09)', () => {
         await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete draft' }));
         await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/campaigns'));
         expect(deleted).toBe(true);
+        // Let the list on the destination page finish loading inside this test.
+        expect(await screen.findByText('You have no campaigns yet')).toBeInTheDocument();
     });
 });
 
@@ -192,6 +194,8 @@ describe('Live campaign', () => {
         let body: unknown;
         server.use(
             http.get(api(`my/campaigns/${live.id}`), () => envelope(live)),
+            http.get(api(`campaigns/${live.id}/donations`), () => page([])),
+            http.get(api(`my/campaigns/${live.id}/proofs`), () => envelope([])),
             http.patch(api(`my/campaigns/${live.id}`), async ({ request }) => {
                 body = await request.json();
                 return envelope(live, 'Campaign updated.');
