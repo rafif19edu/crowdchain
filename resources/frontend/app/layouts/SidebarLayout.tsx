@@ -5,6 +5,7 @@ import type { NavItem } from '@/app/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { Brand } from './Brand';
 import { PausedBanner } from './PausedBanner';
 import { UserMenu } from './UserMenu';
@@ -80,6 +81,9 @@ export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutPr
                         </SheetContent>
                     </Sheet>
                     <Brand tone={tone} />
+                    <div className="ml-auto">
+                        <NotificationBell tone={tone} />
+                    </div>
                 </header>
                 <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
                     <Outlet />

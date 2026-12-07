@@ -1,8 +1,8 @@
-import { CalendarPlus, Scale, Send } from 'lucide-react';
+import { CalendarPlus, RotateCcw, Scale, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { ReasonDialog } from '@/components/common/ActionDialogs';
+import { ConfirmDialog, ReasonDialog } from '@/components/common/ActionDialogs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,8 @@ import { formatEth } from '@/lib/money';
 import { formatDate } from '@/lib/utils';
 import type { Campaign, Stage } from '@/types/campaign';
 import { ChainActionDialog, type PreparedAction } from './ChainActionDialog';
-import { confirmExtension, confirmFinalize, confirmStage, fetchStageParams, useRefreshAdmin, useRejectExtension } from './hooks';
+import { CancelCampaign } from './CancelCampaign';
+import { confirmExtension, confirmFinalize, confirmStage, fetchStageParams, useRefreshAdmin, useRejectExtension, useRestoreCampaign } from './hooks';
 
 type Open = { kind: 'stage'; sequence: number } | { kind: 'settle' } | { kind: 'extend' } | null;
 
@@ -31,6 +32,8 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
     const rejectExtension = useRejectExtension(campaign.id);
     const [open, setOpen] = useState<Open>(null);
     const [rejecting, setRejecting] = useState(false);
+    const [restoring, setRestoring] = useState(false);
+    const restore = useRestoreCampaign(campaign.id);
     const stages = campaign.stages ?? [];
     const next = nextStage(stages);
     const extensionPending = campaign.extension_request?.status === 'pending';
@@ -111,6 +114,19 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
                 </CardContent>
             </Card>
 
+            {campaign.status === 'under_review' && (
+                <Alert variant="warning">
+                    <AlertTitle>Placed under review</AlertTitle>
+                    <AlertDescription>
+                        <p>Donations and releases are frozen in CrowdChain while the case is checked. Restore it when the issue is resolved, or cancel it below.</p>
+                        <Button size="sm" variant="outline" className="mt-2 w-fit" onClick={() => setRestoring(true)}>
+                            <RotateCcw aria-hidden />
+                            Restore campaign
+                        </Button>
+                    </AlertDescription>
+                </Alert>
+            )}
+
             {extensionPending && campaign.extension_request && (
                 <Card>
                     <CardHeader>
@@ -132,6 +148,38 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
                     </CardContent>
                 </Card>
             )}
+
+            <Card className="border-destructive/30">
+                <CardHeader>
+                    <CardTitle>Cancel campaign</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-3 text-sm">
+                    <p className="text-muted-foreground">Only when the organisation cannot or should not continue. Donors get back everything not yet released.</p>
+                    <CancelCampaign campaign={campaign} />
+                </CardContent>
+            </Card>
+
+            <ConfirmDialog
+                open={restoring}
+                onOpenChange={(o) => {
+                    setRestoring(o);
+                    if (!o) restore.reset();
+                }}
+                title="Restore this campaign?"
+                description="It returns to the status it had before the review, and donations and releases continue."
+                confirmLabel="Restore"
+                pending={restore.isPending}
+                error={restore.error}
+                onConfirm={() =>
+                    restore.mutate(undefined, {
+                        onSuccess: (res) => {
+                            setRestoring(false);
+                            toast.success(res.message ?? 'Campaign restored.');
+                            refresh();
+                        },
+                    })
+                }
+            />
 
             <ChainActionDialog
                 open={open?.kind === 'stage'}

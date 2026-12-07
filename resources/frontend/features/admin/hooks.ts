@@ -169,3 +169,30 @@ export function useRefreshAdmin() {
         void queryClient.invalidateQueries({ queryKey: ['campaigns'] });
     };
 }
+
+// --- Cancel, restore, pause (F4b) ------------------------------------------------
+
+export const CANCEL_CATEGORIES = [
+    { value: 'fraud', label: 'Fraud or false information', note: 'The organisation loses its campaign-history points (D-72).' },
+    { value: 'stage_late', label: 'A stage was more than 30 days late', note: '' },
+    { value: 'organisation_request', label: 'Cancelled at the organisation’s request', note: '' },
+    { value: 'other', label: 'Other reason', note: '' },
+] as const;
+
+export function confirmCancel(campaignId: string, body: { tx_hash: string; category: string; reason: string }) {
+    return apiSend('post', `admin/campaigns/${campaignId}/cancel/confirm`, body);
+}
+
+export function useRestoreCampaign(campaignId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => apiSend<Campaign>('post', `admin/campaigns/${campaignId}/restore`),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['admin'] });
+        },
+    });
+}
+
+export function confirmPause(paused: boolean, txHash: string) {
+    return apiSend('post', `admin/contract/${paused ? 'pause' : 'unpause'}/confirm`, { tx_hash: txHash });
+}

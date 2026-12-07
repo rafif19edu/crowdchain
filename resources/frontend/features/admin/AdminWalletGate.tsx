@@ -13,8 +13,8 @@ import { shortHash } from '@/lib/utils';
  * the admin account, the network, an unpaused contract). Renders children
  * only when everything is ready.
  */
-export function AdminWalletGate({ children }: { children: React.ReactNode }) {
-    const { wallet, adminWallet, chainId, contract, isAdminAccount, onNetwork, paused } = useAdminWallet();
+export function AdminWalletGate({ children, allowWhilePaused = false }: { children: React.ReactNode; allowWhilePaused?: boolean }) {
+    const { wallet, adminWallet, chainId, contract, isAdminAccount, onNetwork, paused } = useAdminWallet({ allowWhilePaused });
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -32,7 +32,7 @@ export function AdminWalletGate({ children }: { children: React.ReactNode }) {
 
     let body: React.ReactNode = null;
     if (!contract || !adminWallet) body = <p>The contract address or the admin wallet is not configured on the server (CONTRACT_ADDRESS, ADMIN_WALLET_ADDRESS).</p>;
-    else if (paused) body = <p>The contract is paused. Unpause it before creating or releasing.</p>;
+    else if (paused && !allowWhilePaused) body = <p>The contract is paused. Unpause it before creating or releasing.</p>;
     else if (!wallet.installed) body = <p>Install MetaMask in this browser to sign as the admin.</p>;
     else if (!wallet.account)
         body = (

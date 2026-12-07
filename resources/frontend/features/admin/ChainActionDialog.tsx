@@ -40,6 +40,8 @@ interface ChainActionDialogProps {
     description: string;
     /** Loads the server's parameters and checks when the dialog opens. */
     prepare: () => Promise<PreparedAction>;
+    /** Only for unpause: the one action that must work while the contract is paused. */
+    allowWhilePaused?: boolean;
 }
 
 /**
@@ -48,8 +50,8 @@ interface ChainActionDialogProps {
  * only, D-79) → 1 block → confirm with the API (chain:sync is the fallback).
  * The page refreshes only after the dialog closes, so the result stays visible.
  */
-export function ChainActionDialog({ open, onClose, title, description, prepare }: ChainActionDialogProps) {
-    const { contract, ready } = useAdminWallet();
+export function ChainActionDialog({ open, onClose, title, description, prepare, allowWhilePaused = false }: ChainActionDialogProps) {
+    const { contract, ready } = useAdminWallet({ allowWhilePaused });
     const [state, setState] = useState<State>({ step: 'loading' });
     const [error, setError] = useState<string | null>(null);
     const prepareRef = useRef(prepare);
@@ -165,7 +167,7 @@ export function ChainActionDialog({ open, onClose, title, description, prepare }
                                 Cancel
                             </Button>
                             {prepared?.call && checksOk && (
-                                <AdminWalletGate>
+                                <AdminWalletGate allowWhilePaused={allowWhilePaused}>
                                     <Button onClick={() => void sign(prepared)} disabled={busy || !ready}>
                                         {state.step === 'sign' ? 'Confirm in MetaMask…' : prepared.signLabel}
                                     </Button>

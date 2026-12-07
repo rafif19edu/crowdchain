@@ -1,4 +1,6 @@
-import { AlertTriangle, ArrowRight, Coins, ListChecks, PauseCircle, Send } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, ArrowRight, Coins, ListChecks, PauseCircle, PlayCircle, Send } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
@@ -9,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ethToWei, formatEth } from '@/lib/money';
 import type { CampaignStatus } from '@/types/api';
-import { useDashboard } from './hooks';
+import { ChainActionDialog } from './ChainActionDialog';
+import { confirmPause, useDashboard, useRefreshAdmin } from './hooks';
 
 const ORDER: CampaignStatus[] = ['pending_review', 'active', 'funded', 'under_review', 'refunding', 'completed', 'cancelled', 'rejected', 'draft'];
 
@@ -34,6 +37,52 @@ function Stat({ icon: Icon, label, value, hint, exact }: { icon: typeof Coins; l
                 </p>
                 {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
             </CardContent>
+        </Card>
+    );
+}
+
+/** Emergency stop (FR-FR-09): pause() stops donations, releases and refunds; unpause() resumes them. */
+function EmergencyStop({ paused }: { paused: boolean }) {
+    const [open, setOpen] = useState(false);
+    const refresh = useRefreshAdmin();
+    const queryClient = useQueryClient();
+
+    return (
+        <Card className={paused ? 'border-warning/40' : 'border-destructive/30'}>
+            <CardHeader>
+                <CardTitle>Emergency stop</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 text-sm">
+                <p className="text-muted-foreground">
+                    {paused
+                        ? 'The contract is paused. Nobody can donate, release or claim refunds until you unpause it.'
+                        : 'Pause the escrow contract only if something is wrong (for example a suspected attack). Every donation, release and refund stops until you unpause it.'}
+                </p>
+                <Button variant={paused ? 'default' : 'destructive'} className="w-fit" onClick={() => setOpen(true)}>
+                    {paused ? <PlayCircle aria-hidden /> : <PauseCircle aria-hidden />}
+                    {paused ? 'Unpause contract' : 'Pause contract'}
+                </Button>
+            </CardContent>
+            <ChainActionDialog
+                open={open}
+                allowWhilePaused={paused}
+                onClose={(completed) => {
+                    setOpen(false);
+                    if (completed) {
+                        refresh();
+                        void queryClient.invalidateQueries({ queryKey: ['meta'] });
+                    }
+                }}
+                title={paused ? 'Unpause the contract' : 'Pause the contract'}
+                description={paused ? 'unpause() lets donations, releases and refunds continue.' : 'pause() stops every donation, release and refund at once. Donors see a banner on every page.'}
+                prepare={async () => ({
+                    call: paused ? { fn: 'unpause', args: [] } : { fn: 'pause', args: [] },
+                    summary: [['Function', paused ? 'unpause()' : 'pause()']],
+                    signLabel: paused ? 'Unpause in MetaMask' : 'Pause in MetaMask',
+                    confirm: (hash) => confirmPause(!paused, hash),
+                    successText: paused ? 'The contract is running again.' : 'The contract is paused.',
+                })}
+            />
         </Card>
     );
 }
@@ -85,6 +134,7 @@ export function DashboardPage() {
                     </AlertDescription>
                 </Alert>
             )}
+            <EmergencyStop paused={s.contract_paused} />
             <Card>
                 <CardHeader>
                     <CardTitle>Campaigns by status</CardTitle>

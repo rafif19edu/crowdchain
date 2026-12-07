@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useMe } from '@/features/auth/hooks';
 import { cn } from '@/lib/utils';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { Brand } from './Brand';
 import { PausedBanner } from './PausedBanner';
 
@@ -49,11 +50,15 @@ export function PublicLayout() {
                             </NavLink>
                         ))}
                     </nav>
-                    <div className="ml-auto hidden items-center gap-2 md:flex">{accountLinks}</div>
+                    {/* One bell for every screen size: beside the account links, or beside the phone menu button. */}
+                    <div className="ml-auto flex items-center gap-2">
+                        <NotificationBell />
+                        <div className="hidden items-center gap-2 md:flex">{accountLinks}</div>
+                    </div>
 
                     <Sheet open={open} onOpenChange={setOpen}>
                         <SheetTrigger asChild>
-                            <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Open menu">
+                            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
                                 <Menu />
                             </Button>
                         </SheetTrigger>

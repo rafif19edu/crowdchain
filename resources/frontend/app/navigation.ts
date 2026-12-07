@@ -21,7 +21,7 @@ export interface NavItem {
     /** Match only the exact path (for index pages such as /dashboard). */
     end?: boolean;
     /** Show a count next to the label (e.g. pending admin actions). */
-    badge?: 'pending';
+    badge?: 'pending' | 'notifications';
 }
 
 /** Sidebar items per role, following the route map in docs/17 §3.1. */
@@ -29,14 +29,14 @@ export const NAV: Record<Role, NavItem[]> = {
     donor: [
         { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
         { to: '/dashboard/donations', label: 'My donations', icon: HandCoins },
-        { to: '/notifications', label: 'Notifications', icon: Bell },
+        { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
         { to: '/dashboard/profile', label: 'Profile & wallet', icon: UserCircle },
     ],
     fundraiser: [
         { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
         { to: '/dashboard/campaigns', label: 'My campaigns', icon: Megaphone },
         { to: '/dashboard/organization', label: 'Organisation', icon: Building2 },
-        { to: '/notifications', label: 'Notifications', icon: Bell },
+        { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
         { to: '/dashboard/profile', label: 'Profile & wallet', icon: UserCircle },
     ],
     admin: [
@@ -47,7 +47,7 @@ export const NAV: Record<Role, NavItem[]> = {
         { to: '/admin/proofs', label: 'Proofs', icon: FileCheck2 },
         { to: '/admin/users', label: 'Users', icon: Users },
         { to: '/admin/audit-logs', label: 'Audit log', icon: FileClock },
-        { to: '/notifications', label: 'Notifications', icon: Bell },
+        { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
     ],
 };
 
