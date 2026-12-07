@@ -118,12 +118,17 @@ export async function sendRecordProof(contractAddress: string, p: { id: number; 
     }
 }
 
-/** Escrow functions the admin signs in F4 (all onlyOwner except finalize, which anyone may call). */
+/** Escrow functions signed from the SPA in F4: the admin's (onlyOwner, except finalize) and the donor's claimRefund. */
 export type EscrowCall =
     | { fn: 'releaseStage'; args: [id: number, stage: number] }
     | { fn: 'markUnfunded'; args: [id: number, stage: number] }
     | { fn: 'finalize'; args: [id: number] }
-    | { fn: 'extendDeadline'; args: [id: number] };
+    | { fn: 'extendDeadline'; args: [id: number] }
+    | { fn: 'cancelCampaign'; args: [id: number] }
+    | { fn: 'pause'; args: [] }
+    | { fn: 'unpause'; args: [] }
+    // Donors: pull their own refund (pull pattern, D-04).
+    | { fn: 'claimRefund'; args: [id: number] };
 
 export async function sendEscrowCall(contractAddress: string, call: EscrowCall): Promise<ContractTransactionResponse> {
     try {

@@ -180,3 +180,6 @@ during evaluation and viva.
 | D-112 | Notifications use 60-second polling, a bell with the unread count and a full page (F4b, Q120). | One Heroku dyno, no websocket server (D-46). |
 | D-113 | The admin dashboard shows API totals as cards (ETH rounded to 4 decimals, exact value on hover) and campaigns per status, with no charts (Q121). | The data are counts; cards read faster than charts. |
 | D-114 | Reason dialogs use the endpoint's minimum: 10 characters for `ReasonOnlyRequest` (campaign/proof rejection, extensions), 5 for `ReasonRequest` (organisation rejection, suspension). | Found in F4a: the dialog accepted 5–9 characters that the server then refused. |
+| D-115 | After a successful transaction the UI keeps the finished item and its result on screen until the user closes or reloads (admin dialogs, refund rows), and refreshes lists only then. | Found three times in F2b–F4b: an immediate refetch removed the item before the user saw "done". |
+| D-116 | Unpause is the only admin transaction allowed while the contract is paused (`allowWhilePaused`). | Every other action would revert with `EnforcedPause`. |
+| D-117 | With F4b every screen in the route map (docs/17 §3.1) is built; the F0 `PlannedPage` placeholder is removed. | Phase 5 complete. |

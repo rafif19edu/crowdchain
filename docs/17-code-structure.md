@@ -137,7 +137,7 @@ Tests sit next to the code they test (`*.test.ts(x)`).
 The shadcn/ui files were written from the official new-york v4 sources because the registry was not
 reachable from the build container; `components.json` is configured, so `npx shadcn add <name>`
 works on a normal network. Routes whose screens belong to a later stage show `PlannedPage`, a
-placeholder with no data, until that stage replaces it.
+placeholder with no data, until that stage replaces it (all replaced by F4b, D-117).
 
 **Implemented in F1:** `features/{auth, wallet, profile, dashboard, organization, admin}`,
 `lib/web3/{provider, network, errors, useWallet}.ts`, `lib/forms.ts` (422 → form fields),
@@ -169,6 +169,12 @@ finalize and extendDeadline; CampaignOperations; PendingActionsPage; DashboardPa
 `features/progress` (Request release, Request a 30-day extension), `lib/web3/escrow.ts` `sendEscrowCall`.
 `e2e/progress.spec.ts` continues to a real `releaseStage()` (the NGO's wallet balance is checked) and
 `e2e/extension.spec.ts` approves an extension with a real `extendDeadline()`.
+
+**Implemented in F4b:** `features/admin` (CancelCampaign with typed confirmation, restore, EmergencyStop on
+the dashboard), `features/donations/Refunds.tsx` (exact `refundableOf`, `claimRefund()`),
+`features/notifications` (bell, page, plain-English texts per type, 60-second polling),
+`components/ui/popover.tsx`. `e2e/refund.spec.ts` cancels on-chain, claims a real refund (balance checked)
+and pauses/unpauses the contract. **Every route below is now a real screen** (D-117).
 
 ### 3.1 Frontend route map
 

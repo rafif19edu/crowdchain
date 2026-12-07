@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { apiGetPage } from '@/lib/api/client';
 import { formatDateTime } from '@/lib/utils';
 import type { Donation } from '@/types/campaign';
+import { Refunds } from './Refunds';
 
-/** /dashboard/donations — every donation by this donor (FR-CC-16). Refunds arrive in F4. */
+/** /dashboard/donations — every donation by this donor (FR-CC-16) and refunds to claim (FR-FR-08). */
 export function MyDonationsPage() {
     const [page, setPage] = useState(1);
     const donations = useQuery({
@@ -25,6 +26,7 @@ export function MyDonationsPage() {
     return (
         <div className="space-y-6">
             <PageHeader title="My donations" description="Each donation links to its transaction on the blockchain." />
+            <Refunds />
             <DataTable
                 caption="My donations"
                 rows={donations.data?.data}

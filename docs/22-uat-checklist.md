@@ -96,4 +96,17 @@ Playwright database, or release with a Hardhat script).
 | L6 | Fundraiser requests a 30-day extension (≥ 10 characters); admin approves with extendDeadline | New deadline shown to the fundraiser; the button does not come back | |
 | L7 | Project whose deadline has passed | Pending Actions shows "Settle ended campaign"; **Settle** calls finalize(); the status becomes Funded or Refunding | |
 
-Later stages (F4b) add cancel, refund, pause and notification rows to this checklist.
+## F4b — Cancel, refunds, emergency stop, restore, notifications
+
+| # | Step | Expected result | Pass/Fail |
+|---|---|---|---|
+| X1 | Admin: Cancel campaign → Continue with nothing filled | Messages for the category, the reason (≥ 10 characters) and the typed title | |
+| X2 | Choose **Fraud** | A note says the organisation loses its campaign-history points | |
+| X3 | Type the exact title → Continue → Cancel in MetaMask | "Campaign cancelled…"; status Cancelled; the timeline shows it | |
+| X4 | Donor who gave to it: bell shows "Refund available" | The notification opens My donations | |
+| X5 | My donations → Refunds: **Claim … ETH** in MetaMask (claimRefund) | "Refund sent to your wallet"; MetaMask balance rises by the donation minus gas; after reload the row is gone | |
+| X6 | Claim with MetaMask on another account | "Switch MetaMask to your linked wallet …" | |
+| X7 | Admin dashboard: **Pause contract** in MetaMask | Every page shows the paused banner; donate and claim are blocked | |
+| X8 | **Unpause contract** while paused | Works (the only action allowed while paused); banner disappears | |
+| X9 | Suspend a fundraiser with a live campaign, reactivate them, open the campaign | "Placed under review" with **Restore campaign**; after restoring it is live again | |
+| X10 | Any role: unread notifications | Count on the bell and on the sidebar item; Mark all read clears it | |
