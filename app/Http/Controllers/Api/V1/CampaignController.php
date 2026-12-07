@@ -32,6 +32,7 @@ class CampaignController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'filter.category' => ['nullable', Rule::enum(CampaignCategory::class)],
             'filter.institution' => ['nullable', Rule::enum(InstitutionCategory::class)],
+            'filter.organization' => ['nullable', 'string', 'size:26'],
             'filter.risk' => ['nullable', Rule::enum(RiskLevel::class)],
             'filter.status' => ['nullable', Rule::in(array_map(fn ($s) => $s->value, CampaignStatus::listed()))],
             'filter.type' => ['nullable', Rule::enum(CampaignType::class)],
@@ -49,6 +50,8 @@ class CampaignController extends Controller
             ->when(data_get($f, 'filter.type'), fn ($q, $v) => $q->where('type', $v))
             ->when(data_get($f, 'filter.risk'), fn ($q, $v) => $q->where('risk_level', $v))
             ->when(data_get($f, 'filter.institution'), fn ($q, $v) => $q->whereHas('organization', fn ($o) => $o->where('institution_category', $v)))
+            // Q106: an organisation's public profile lists its campaigns.
+            ->when(data_get($f, 'filter.organization'), fn ($q, $v) => $q->whereHas('organization', fn ($o) => $o->where('ulid', $v)))
             ->when(($f['sort'] ?? 'newest') === 'newest', fn ($q) => $q->orderByDesc('approved_at'))
             ->when(($f['sort'] ?? null) === 'most_funded', fn ($q) => $q->orderByDesc('raised_wei'))
             ->when(($f['sort'] ?? null) === 'ending_soon', fn ($q) => $q->where('status', CampaignStatus::Active)->orderBy('deadline_at'))

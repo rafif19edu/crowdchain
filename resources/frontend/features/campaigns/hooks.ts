@@ -9,6 +9,7 @@ export interface CampaignFilters {
     type?: string;
     risk?: string;
     status?: string;
+    organization?: string;
     sort?: string;
     page?: number;
     per_page?: number;
@@ -18,7 +19,7 @@ export interface CampaignFilters {
 export function toCampaignQuery(f: CampaignFilters): Record<string, string | number> {
     const query: Record<string, string | number> = {};
     if (f.q) query.q = f.q;
-    for (const key of ['category', 'institution', 'type', 'risk', 'status'] as const) {
+    for (const key of ['category', 'institution', 'type', 'risk', 'status', 'organization'] as const) {
         if (f[key]) query[`filter[${key}]`] = f[key]!;
     }
     if (f.sort) query.sort = f.sort;

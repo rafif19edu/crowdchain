@@ -7,12 +7,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { formatDate } from '@/lib/utils';
 import { AUTHORITY_LABELS, INSTITUTION_LABELS } from '@/types/organization';
 import { CampaignImage } from './CampaignImage';
-import { usePublicOrganization } from './hooks';
+import { CampaignCard } from './CampaignCard';
+import { useCampaigns, usePublicOrganization } from './hooks';
 
 /** /organizations/:id — public profile of a verified organisation (FR-CC-11). No IC, bank or contact data. */
 export function OrganizationProfilePage() {
     const { id = '' } = useParams();
     const org = usePublicOrganization(id);
+    // Q106: the organisation's campaigns (every listed status).
+    const campaigns = useCampaigns({ organization: id, per_page: 12 });
 
     if (org.isPending) return <LoadingSkeleton variant="detail" className="mx-auto max-w-[1280px] p-6" />;
     if (org.isError) {
@@ -65,6 +68,20 @@ export function OrganizationProfilePage() {
                     </dl>
                 </CardContent>
             </Card>
+            <section aria-labelledby="org-campaigns-heading" className="grid gap-3">
+                <h2 id="org-campaigns-heading" className="text-xl font-bold">
+                    Campaigns
+                </h2>
+                {campaigns.data && campaigns.data.data.length > 0 ? (
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {campaigns.data.data.map((c) => (
+                            <CampaignCard key={c.id} campaign={c} />
+                        ))}
+                    </div>
+                ) : (
+                    campaigns.data && <p className="text-sm text-muted-foreground">No public campaigns yet.</p>
+                )}
+            </section>
             {o.premises_photos.length > 0 && (
                 <section aria-labelledby="premises-heading" className="grid gap-3">
                     <h2 id="premises-heading" className="text-xl font-bold">

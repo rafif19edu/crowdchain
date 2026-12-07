@@ -42,6 +42,8 @@ class CampaignResource extends JsonResource
             'released' => $money($this->released_wei),
             'rate_myr_per_eth' => $rate,
             'deadline_at' => $this->deadline_at?->toIso8601String(),
+            // The planned fundraising period, so a draft can be edited again (Q98).
+            'duration_days' => $this->duration_days,
             'extension_used' => $this->extension_used,
             'weekly' => $this->type->value === 'weekly' ? [
                 'amount_myr' => $this->weekly_amount_myr,

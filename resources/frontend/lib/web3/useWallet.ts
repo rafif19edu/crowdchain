@@ -1,5 +1,5 @@
 import { hexlify, toUtf8Bytes } from 'ethers';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { type Eip1193Provider, getEthereum } from './provider';
 import { WalletError, toWalletError } from './errors';
 import { addChainParams, toHexChainId } from './network';
@@ -23,41 +23,72 @@ function firstAccount(value: unknown): string | null {
 }
 
 /**
+ * One wallet state for the whole page. Every component that calls useWallet
+ * sees the same account and network, so connecting in one card (e.g. the
+ * admin wallet gate) is seen by the button next to it.
+ */
+const store = (() => {
+    let state: WalletState = { installed: false, account: null, chainId: null };
+    let provider: Eip1193Provider | null = null;
+    const listeners = new Set<() => void>();
+
+    const set = (patch: Partial<WalletState>) => {
+        state = { ...state, ...patch };
+        listeners.forEach((l) => l());
+    };
+    const onAccounts = (accounts: unknown) => set({ account: firstAccount(accounts) });
+    const onChain = (chainId: unknown) => set({ chainId: parseChainId(chainId) });
+
+    /** Follow window.ethereum (it can appear after load, and tests swap it). */
+    const attach = () => {
+        const current = getEthereum();
+        if (current === provider) return;
+        provider?.removeListener?.('accountsChanged', onAccounts);
+        provider?.removeListener?.('chainChanged', onChain);
+        provider = current;
+        state = { installed: current !== null, account: null, chainId: null };
+        if (!current) {
+            listeners.forEach((l) => l());
+            return;
+        }
+        current.on?.('accountsChanged', onAccounts);
+        current.on?.('chainChanged', onChain);
+        // Already-authorised account only: this never opens MetaMask.
+        void Promise.all([current.request({ method: 'eth_accounts' }), current.request({ method: 'eth_chainId' })])
+            .then(([accounts, chainId]) => {
+                if (provider === current) set({ installed: true, account: firstAccount(accounts), chainId: parseChainId(chainId) });
+            })
+            .catch(() => undefined);
+        listeners.forEach((l) => l());
+    };
+
+    return {
+        subscribe(listener: () => void) {
+            listeners.add(listener);
+            attach();
+            return () => listeners.delete(listener);
+        },
+        get: () => state,
+        set,
+        attach,
+    };
+})();
+
+/**
  * MetaMask connection state and the three actions the app needs before any
  * transaction: connect, switch network and sign a message (Q86, Q91).
  * It never asks for anything on page load; MetaMask only opens on a click.
  */
 export function useWallet() {
-    const [state, setState] = useState<WalletState>(() => ({ installed: getEthereum() !== null, account: null, chainId: null }));
+    const state = useSyncExternalStore(store.subscribe, store.get, store.get);
+
+    // window.ethereum may be injected after the first render.
+    useEffect(() => store.attach(), []);
 
     const ethereum = useCallback((): Eip1193Provider => {
         const provider = getEthereum();
         if (!provider) throw new WalletError('MetaMask is not installed in this browser.');
         return provider;
-    }, []);
-
-    // Read the already-authorised account (no prompt) and follow changes made in MetaMask.
-    useEffect(() => {
-        const provider = getEthereum();
-        if (!provider) return;
-        let alive = true;
-
-        void Promise.all([provider.request({ method: 'eth_accounts' }), provider.request({ method: 'eth_chainId' })])
-            .then(([accounts, chainId]) => {
-                if (alive) setState({ installed: true, account: firstAccount(accounts), chainId: parseChainId(chainId) });
-            })
-            .catch(() => undefined);
-
-        const onAccounts = (accounts: unknown) => setState((s) => ({ ...s, account: firstAccount(accounts) }));
-        const onChain = (chainId: unknown) => setState((s) => ({ ...s, chainId: parseChainId(chainId) }));
-        provider.on?.('accountsChanged', onAccounts);
-        provider.on?.('chainChanged', onChain);
-
-        return () => {
-            alive = false;
-            provider.removeListener?.('accountsChanged', onAccounts);
-            provider.removeListener?.('chainChanged', onChain);
-        };
     }, []);
 
     const connect = useCallback(async (): Promise<string> => {
@@ -67,7 +98,7 @@ export function useWallet() {
             const account = firstAccount(accounts);
             if (!account) throw new WalletError('MetaMask did not share an account. Unlock MetaMask and try again.');
             const chainId = parseChainId(await provider.request({ method: 'eth_chainId' }));
-            setState({ installed: true, account, chainId });
+            store.set({ installed: true, account, chainId });
             return account;
         } catch (error) {
             throw toWalletError(error);
@@ -88,7 +119,7 @@ export function useWallet() {
                     throw toWalletError(addError);
                 }
             }
-            setState((s) => ({ ...s, chainId }));
+            store.set({ chainId });
         },
         [ethereum],
     );

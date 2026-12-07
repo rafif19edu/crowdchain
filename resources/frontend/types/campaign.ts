@@ -60,6 +60,7 @@ export interface Campaign {
     released: Money;
     rate_myr_per_eth: string | null;
     deadline_at: string | null;
+    duration_days: number | null;
     extension_used: boolean;
     weekly: { amount_myr: string; weeks: number; release_weekday: number | null; start_date: string | null } | null;
     trust: Trust | null;
@@ -76,6 +77,23 @@ export interface Campaign {
     create_tx_hash: string | null;
     approved_at: string | null;
     created_at: string | null;
+    /** Owner and admin only. */
+    supporting_documents?: DocumentInfo[];
+    rejection_reason?: string | null;
+    submitted_at?: string | null;
+}
+
+/** GET /admin/campaigns/{id}/chain-params/create — createCampaign() arguments (CampaignService::prepareCreation). */
+export interface CreationParams {
+    id: number;
+    fundraiser: string;
+    ctype: number;
+    deadline: number;
+    amounts: string[];
+    times: number[];
+    docs_hash: string;
+    goal_wei: string;
+    rate_myr_per_eth: string;
 }
 
 /** App\Http\Resources\DonationResource */

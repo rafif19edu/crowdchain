@@ -171,6 +171,13 @@ Every on-chain action uses the same two steps:
 
 ---
 
+### 2.11 Added in Phase 5 (F2b)
+| Method | Path | Role | Notes |
+|---|---|---|---|
+| DELETE | `/my/campaigns/{campaign}/documents/{document}` | F own | Removes a file uploaded by mistake while the campaign is **draft or rejected** (Q105); 403 otherwise, 404 for a file of another campaign. The stored file is deleted too |
+| GET | `/campaigns?filter[organization]={ulid}` | Public | Campaigns of one organisation, for its public profile (Q106) |
+| — | `CampaignResource.duration_days` | — | The planned fundraising period, so a draft can be edited again (Q98) |
+
 ### 2.10 Implemented in Phase 4 (differences from the plan above)
 | Method | Path | Role | Notes |
 |---|---|---|---|
