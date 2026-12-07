@@ -84,4 +84,16 @@ Playwright database, or release with a Hardhat script).
 | R3 | Sign recordProof in MetaMask | "Proof approved and recorded on-chain."; files become public; Trust Score updates | |
 | R4 | Visitor opens the Proofs tab and presses **Verify this proof** | "Matches the blockchain record"; each file's SHA-256 and the computed hash equal the on-chain hash | |
 
-Later stages (F4) add release, settlement and refund rows to this checklist.
+## F4a — Releases, settlement, extensions, Pending Actions
+
+| # | Step | Expected result | Pass/Fail |
+|---|---|---|---|
+| L1 | Fundraiser: Project, goal not reached, deadline not passed | Next milestone says it can be requested once the goal is reached or the period ends | |
+| L2 | Fundraiser: goal reached, previous proof recorded → **Request release** | "Release requested — waiting for the admin"; Pending Actions lists it | |
+| L3 | Admin: Pending Actions → **Review release** | The release dialog opens with every contract rule ✓, amount, escrow balance and fundraiser wallet | |
+| L4 | Release in MetaMask (releaseStage, no ETH sent by the admin) | "Released to the organisation wallet."; the fundraiser's MetaMask balance rises by the stage amount; a proof is now due | |
+| L5 | Weekly: a week is due but the escrow is short | The dialog offers **Mark unfunded** instead of Release | |
+| L6 | Fundraiser requests a 30-day extension (≥ 10 characters); admin approves with extendDeadline | New deadline shown to the fundraiser; the button does not come back | |
+| L7 | Project whose deadline has passed | Pending Actions shows "Settle ended campaign"; **Settle** calls finalize(); the status becomes Funded or Refunding | |
+
+Later stages (F4b) add cancel, refund, pause and notification rows to this checklist.

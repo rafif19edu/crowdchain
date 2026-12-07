@@ -18,6 +18,7 @@ import { DocumentList } from '@/features/organization/OrganizationDetails';
 import { formatDateTime } from '@/lib/utils';
 import { CATEGORY_LABELS } from '@/types/campaign';
 import { AUTHORITY_SHORT, INSTITUTION_LABELS } from '@/types/organization';
+import { CampaignOperations } from './CampaignOperations';
 import { CreateOnChain } from './CreateOnChain';
 import { useAdminCampaign, useRejectCampaign } from './hooks';
 
@@ -74,7 +75,8 @@ export function CampaignReviewPage() {
             )}
 
             <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-                <div className="grid content-start gap-6">
+                <div className="grid min-w-0 grid-cols-1 content-start gap-6">
+                    <CampaignOperations campaign={c} />
                     <Card>
                         <CardContent className="grid gap-4">
                             <div className="aspect-[16/9] max-w-xl overflow-hidden rounded-xl">
@@ -92,7 +94,8 @@ export function CampaignReviewPage() {
                             <CardTitle>{c.type === 'weekly' ? `Weekly plan: RM ${c.weekly?.amount_myr} × ${c.weekly?.weeks} weeks` : `Goal RM ${c.goal.myr_approx}`}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4">
-                            <StageList campaign={c} stages={c.stages ?? []} />
+                            {/* Live campaigns show their stages with release actions above. */}
+                            {!['active', 'funded', 'under_review'].includes(c.status) && <StageList campaign={c} stages={c.stages ?? []} />}
                             {c.type === 'weekly' && c.items && (
                                 <ul className="grid gap-1 text-sm">
                                     {c.items.map((i) => (
@@ -162,6 +165,7 @@ export function CampaignReviewPage() {
             </div>
 
             <ReasonDialog
+                minLength={10}
                 open={rejecting}
                 onOpenChange={(open) => {
                     setRejecting(open);

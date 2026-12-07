@@ -1,8 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiGet, apiGetPage, apiSend } from '@/lib/api/client';
+import { apiGet, apiGetPage, apiSend, http } from '@/lib/api/client';
 import { queryKeys } from '@/lib/query-keys';
 import type { AuditLog } from '@/types/audit';
-import type { Campaign, CreationParams, Proof, RecordProofParams } from '@/types/campaign';
+import type { Campaign, CreationParams, DashboardStats, PendingAction, Proof, RecordProofParams, StageParams } from '@/types/campaign';
 import type { Organization } from '@/types/organization';
 import type { User } from '@/types/user';
 
@@ -114,4 +114,58 @@ export function fetchRecordProofParams(id: string) {
 
 export function confirmRecordProof(id: string, txHash: string) {
     return apiSend<Proof>('post', `admin/proofs/${id}/confirm`, { tx_hash: txHash });
+}
+
+// --- Releases, settlement, extensions, pending actions, dashboard (F4a) -----
+
+export function fetchStageParams(campaignId: string, sequence: number) {
+    return apiGet<StageParams>(`admin/campaigns/${campaignId}/stages/${sequence}/chain-params`);
+}
+
+export function confirmStage(campaignId: string, sequence: number, kind: 'release' | 'unfunded', txHash: string) {
+    return apiSend('post', `admin/campaigns/${campaignId}/stages/${sequence}/${kind}/confirm`, { tx_hash: txHash });
+}
+
+export function confirmFinalize(campaignId: string, txHash: string) {
+    return apiSend('post', `admin/campaigns/${campaignId}/finalize/confirm`, { tx_hash: txHash });
+}
+
+export function confirmExtension(campaignId: string, txHash: string) {
+    return apiSend('post', `admin/campaigns/${campaignId}/extension/confirm`, { tx_hash: txHash });
+}
+
+export function useRejectExtension(campaignId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (reason: string) => apiSend<null>('post', `admin/campaigns/${campaignId}/extension/reject`, { reason }),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'campaign', campaignId] });
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'pending'] });
+        },
+    });
+}
+
+export function usePendingActions() {
+    return useQuery({
+        queryKey: ['admin', 'pending'],
+        queryFn: async () => {
+            const res = await http.get<{ data: PendingAction[]; meta: { counts: DashboardStats['pending'] } }>('admin/pending-actions');
+            return { items: res.data.data, counts: res.data.meta.counts };
+        },
+        refetchInterval: 60_000,
+    });
+}
+
+export function useDashboard() {
+    return useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => apiGet<DashboardStats>('admin/dashboard'), refetchInterval: 60_000 });
+}
+
+/** After any admin transaction: refresh everything that may have changed. */
+export function useRefreshAdmin() {
+    const queryClient = useQueryClient();
+    return () => {
+        void queryClient.invalidateQueries({ queryKey: ['admin'] });
+        void queryClient.invalidateQueries({ queryKey: ['campaign'] });
+        void queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+    };
 }

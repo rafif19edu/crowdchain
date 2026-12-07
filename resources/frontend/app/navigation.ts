@@ -20,6 +20,8 @@ export interface NavItem {
     icon: LucideIcon;
     /** Match only the exact path (for index pages such as /dashboard). */
     end?: boolean;
+    /** Show a count next to the label (e.g. pending admin actions). */
+    badge?: 'pending';
 }
 
 /** Sidebar items per role, following the route map in docs/17 §3.1. */
@@ -39,7 +41,7 @@ export const NAV: Record<Role, NavItem[]> = {
     ],
     admin: [
         { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-        { to: '/admin/pending', label: 'Pending actions', icon: ListChecks },
+        { to: '/admin/pending', label: 'Pending actions', icon: ListChecks, badge: 'pending' },
         { to: '/admin/organizations', label: 'Organisations', icon: Building2 },
         { to: '/admin/campaigns', label: 'Campaigns', icon: ClipboardCheck },
         { to: '/admin/proofs', label: 'Proofs', icon: FileCheck2 },

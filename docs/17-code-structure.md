@@ -164,6 +164,12 @@ ProofReviewPage, RecordProofOnChain), `lib/proofHash.ts` (WebCrypto, same formul
 `Proof::combinedHash`). `e2e/progress.spec.ts` records a proof with a real `recordProof()` and verifies it
 in the browser.
 
+**Implemented in F4a:** `features/admin` (ChainActionDialog — one flow for releaseStage, markUnfunded,
+finalize and extendDeadline; CampaignOperations; PendingActionsPage; DashboardPage; sidebar count),
+`features/progress` (Request release, Request a 30-day extension), `lib/web3/escrow.ts` `sendEscrowCall`.
+`e2e/progress.spec.ts` continues to a real `releaseStage()` (the NGO's wallet balance is checked) and
+`e2e/extension.spec.ts` approves an extension with a real `extendDeadline()`.
+
 ### 3.1 Frontend route map
 
 | Path | Page | Access |
