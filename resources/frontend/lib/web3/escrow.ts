@@ -87,6 +87,27 @@ export async function sendDonation(contractAddress: string, campaignId: number, 
     }
 }
 
+/** Admin only: createCampaign(...) with the parameters the server prepared (Q100, D-90). */
+export async function sendCreateCampaign(
+    contractAddress: string,
+    p: { id: number; fundraiser: string; ctype: number; deadline: number; amounts: string[]; times: number[]; docs_hash: string },
+): Promise<ContractTransactionResponse> {
+    try {
+        const contract = await escrow(contractAddress);
+        return (await contract.getFunction('createCampaign')(
+            p.id,
+            p.fundraiser,
+            p.ctype,
+            p.deadline,
+            p.amounts.map((a) => BigInt(a)),
+            p.times,
+            p.docs_hash,
+        )) as ContractTransactionResponse;
+    } catch (error) {
+        throw toTxError(error);
+    }
+}
+
 /** Wait for one confirmation (Q99). A reverted transaction becomes a plain-English error. */
 export async function waitForReceipt(tx: ContractTransactionResponse): Promise<{ hash: string; blockNumber: number }> {
     try {

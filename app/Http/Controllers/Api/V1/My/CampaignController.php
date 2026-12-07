@@ -12,6 +12,7 @@ use App\Http\Requests\Campaign\UploadCampaignDocumentRequest;
 use App\Http\Resources\CampaignResource;
 use App\Http\Resources\DocumentResource;
 use App\Models\Campaign;
+use App\Models\Document;
 use App\Services\Campaign\CampaignService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -87,6 +88,15 @@ class CampaignController extends Controller
         );
 
         return ApiResponse::success(new DocumentResource($document), 'File uploaded.', 201);
+    }
+
+    /** DELETE /my/campaigns/{campaign}/documents/{document} — draft or rejected only (Q105). */
+    public function deleteDocument(Campaign $campaign, Document $document): JsonResponse
+    {
+        $this->authorize('editPlan', $campaign);
+        $this->campaigns->removeDocument($campaign, $document);
+
+        return ApiResponse::success(null, 'File removed.');
     }
 
     public function submit(Request $request, Campaign $campaign): JsonResponse

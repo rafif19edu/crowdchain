@@ -50,4 +50,20 @@ its database), a donor with a linked wallet holding test ETH.
 | D9 | Confirm, then close the tab before "Thank you"; wait for `php artisan chain:sync` | The donation appears in My donations | |
 | D10 | Admin pauses the contract (F4), open the campaign | "Donations are paused…" | |
 
-Later stages (F2b–F4) add admin signing, release and refund rows to this checklist.
+## F2b — Create and approve a campaign (S09, S10, S12)
+
+| # | Step | Expected result | Pass/Fail |
+|---|---|---|---|
+| C1 | Fundraiser without a verified organisation or linked wallet opens My campaigns | "New campaign" disabled, with links to fix what is missing | |
+| C2 | Project plan: goal RM 2,000, milestones RM 800 + RM 1,000 | "Still to allocate: RM 200.00"; Save is refused until they match | |
+| C3 | Milestone date inside the fundraising period | "Milestone dates must be after the fundraising deadline." | |
+| C4 | Save draft, upload cover, gallery photo and a quotation, remove the gallery photo | Files listed with size and SHA-256; the removed photo disappears | |
+| C5 | Submit without a supporting document | Server message "Upload at least one supporting document." | |
+| C6 | Submit a complete campaign | "Waiting for the admin"; the plan can no longer be edited | |
+| A1 | Admin opens the campaign with MetaMask on a non-admin account | "Switch MetaMask to the admin wallet …"; no Approve button | |
+| A2 | Admin wallet on the wrong network | "Switch to …" button switches MetaMask | |
+| A3 | Approve & create | Summary shows on-chain id, fundraiser wallet, ETH per stage, deadline, documents hash | |
+| A4 | Sign in MetaMask (function createCampaign, no ETH sent) | "Waiting for 1 confirmation", then "Campaign is live."; after Done the campaign shows as Active with its transaction | |
+| A5 | Reject a campaign with a reason | The fundraiser sees the reason, edits, and submits again | |
+
+Later stages (F3–F4) add proof, release and refund rows to this checklist.

@@ -44,6 +44,13 @@ class DocumentStorage
         return $document;
     }
 
+    /** Remove the file and its record (only for files that were never part of an on-chain hash). */
+    public function delete(Document $document): void
+    {
+        Storage::disk($document->disk)->delete($document->path);
+        $document->delete();
+    }
+
     /** A short-lived signed link (NFR-SEC-06). */
     public function temporaryUrl(Document $document): string
     {

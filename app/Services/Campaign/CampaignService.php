@@ -21,6 +21,7 @@ use App\Services\Rates\EthMyrRateService;
 use App\Services\Trust\TrustScoreService;
 use App\Support\Wei;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -119,6 +120,19 @@ class CampaignService
     }
 
     /** draft|rejected -> pending_review, after all business checks (FR-CC-04, FR-CC-05). */
+    /**
+     * Q105: remove a file uploaded by mistake while the campaign is still a draft
+     * (or rejected). After approval the files are fixed by the on-chain docsHash.
+     */
+    public function removeDocument(Campaign $campaign, Document $document): void
+    {
+        if ($document->documentable_type !== $campaign->getMorphClass() || (int) $document->documentable_id !== $campaign->id) {
+            throw new ModelNotFoundException;
+        }
+
+        $this->storage->delete($document);
+    }
+
     public function submit(Campaign $campaign, User $fundraiser): Campaign
     {
         $organization = $campaign->organization;

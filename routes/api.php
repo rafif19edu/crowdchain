@@ -90,6 +90,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::patch('{campaign}', [MyCampaignController::class, 'update'])->name('update');
                     Route::delete('{campaign}', [MyCampaignController::class, 'destroy'])->name('destroy');
                     Route::post('{campaign}/documents', [MyCampaignController::class, 'uploadDocument'])->name('documents');
+                    Route::delete('{campaign}/documents/{document}', [MyCampaignController::class, 'deleteDocument'])->name('documents.destroy');
                     Route::post('{campaign}/submit', [MyCampaignController::class, 'submit'])->name('submit');
                     Route::post('{campaign}/extension', [MyCampaignController::class, 'requestExtension'])->name('extension');
                     Route::post('{campaign}/stages/{sequence}/proofs', [ProgressController::class, 'submitProof'])->whereNumber('sequence')->name('proofs.store');

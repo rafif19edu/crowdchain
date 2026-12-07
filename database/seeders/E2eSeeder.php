@@ -118,8 +118,8 @@ class E2eSeeder extends Seeder
             'goal_myr' => '1080.00',
             'duration_days' => 30,
             'stages' => [
-                ['title' => 'Buy 20 mattresses', 'description' => 'Foam mattresses for the boys’ hostel', 'amount_myr' => '540.00', 'expected_date' => now()->addDays(20)->toDateString()],
-                ['title' => 'Buy 20 more mattresses', 'description' => 'For the girls’ hostel', 'amount_myr' => '540.00', 'expected_date' => now()->addDays(40)->toDateString()],
+                ['title' => 'Buy 20 mattresses', 'description' => 'Foam mattresses for the boys’ hostel', 'amount_myr' => '540.00', 'expected_date' => now()->addDays(40)->toDateString()],
+                ['title' => 'Buy 20 more mattresses', 'description' => 'For the girls’ hostel', 'amount_myr' => '540.00', 'expected_date' => now()->addDays(60)->toDateString()],
             ],
         ]);
         $campaigns->addDocument($campaign, $fundraiser, DocumentType::CoverImage, $png('cover.png'));

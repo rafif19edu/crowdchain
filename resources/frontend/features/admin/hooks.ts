@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { apiGet, apiGetPage, apiSend } from '@/lib/api/client';
 import { queryKeys } from '@/lib/query-keys';
 import type { AuditLog } from '@/types/audit';
+import type { Campaign, CreationParams } from '@/types/campaign';
 import type { Organization } from '@/types/organization';
 import type { User } from '@/types/user';
 
@@ -52,4 +53,35 @@ export function useSuspendUser() {
 export function useAuditLogs(params: { action?: string; from?: string; to?: string; page?: number }) {
     const p = clean(params);
     return useQuery({ queryKey: queryKeys.admin.auditLogs(p), queryFn: () => apiGetPage<AuditLog>('admin/audit-logs', p), placeholderData: keepPreviousData });
+}
+
+// --- Campaign review (F2b) -------------------------------------------------
+
+export function useAdminCampaigns(params: { status?: string; page?: number }) {
+    const p = clean(params);
+    return useQuery({ queryKey: ['admin', 'campaigns', p], queryFn: () => apiGetPage<Campaign>('admin/campaigns', p), placeholderData: keepPreviousData });
+}
+
+export function useAdminCampaign(id: string) {
+    return useQuery({ queryKey: ['admin', 'campaign', id], queryFn: () => apiGet<Campaign>(`admin/campaigns/${id}`) });
+}
+
+export function useRejectCampaign(id: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (reason: string) => apiSend<Campaign>('post', `admin/campaigns/${id}/reject`, { reason }),
+        onSuccess: (res) => {
+            queryClient.setQueryData(['admin', 'campaign', id], res.data);
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns'] });
+        },
+    });
+}
+
+/** Fixes the wei amounts at today's rate and returns the createCampaign() arguments (Q100). */
+export function fetchCreationParams(id: string) {
+    return apiGet<CreationParams>(`admin/campaigns/${id}/chain-params/create`);
+}
+
+export function confirmCreation(id: string, txHash: string) {
+    return apiSend<Campaign>('post', `admin/campaigns/${id}/confirm-create`, { tx_hash: txHash });
 }

@@ -152,6 +152,12 @@ OrganizationProfilePage, CampaignCard, CampaignImage, FundingProgress, StageList
 contract errors in plain English) and the ABI in `lib/web3/abi/` (`npm run abi:sync`).
 `e2e/donate.spec.ts` makes a real donation on a Hardhat node that Playwright starts on port 8546.
 
+**Implemented in F2b:** `features/my-campaigns` (MyCampaignsPage, NewCampaignPage, ManageCampaignPage,
+CampaignWizard, PlanFields, CampaignFiles, schema with sen arithmetic), `features/admin`
+(CampaignsPage, CampaignReviewPage, CreateOnChain, AdminWalletGate), `lib/web3/useAdminWallet.ts`,
+and a shared wallet store in `useWallet`. `e2e/campaign.spec.ts` creates, rejects, resubmits and
+approves a campaign with a real `createCampaign()` on the e2e Hardhat node.
+
 ### 3.1 Frontend route map
 
 | Path | Page | Access |

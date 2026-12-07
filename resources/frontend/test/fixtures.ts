@@ -49,6 +49,7 @@ export function makeCampaign(overrides: Partial<Campaign> = {}): Campaign {
         released: { wei: '0', eth: '0', myr_approx: '0.00' },
         rate_myr_per_eth: '10800.00',
         deadline_at: new Date(Date.now() + 10 * 86_400_000).toISOString(),
+        duration_days: 30,
         extension_used: false,
         weekly: null,
         trust: {
