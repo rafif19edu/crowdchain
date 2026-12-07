@@ -183,3 +183,4 @@ during evaluation and viva.
 | D-115 | After a successful transaction the UI keeps the finished item and its result on screen until the user closes or reloads (admin dialogs, refund rows), and refreshes lists only then. | Found three times in F2b–F4b: an immediate refetch removed the item before the user saw "done". |
 | D-116 | Unpause is the only admin transaction allowed while the contract is paused (`allowWhilePaused`). | Every other action would revert with `EnforcedPause`. |
 | D-117 | With F4b every screen in the route map (docs/17 §3.1) is built; the F0 `PlannedPage` placeholder is removed. | Phase 5 complete. |
+| D-118 | The frontend test setup loads every lazy page once per test file (`preloadAllPages`, own 120 s limit) before the tests run. | On a slower laptop the first transform of a page took longer than Testing Library's 3 s wait; verified with a cold cache on one CPU core (76 s run, all passing). |

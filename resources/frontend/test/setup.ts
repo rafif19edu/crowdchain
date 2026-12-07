@@ -35,6 +35,13 @@ server.events.on('request:unhandled', ({ request }) => {
 });
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+
+// Lazy pages are loaded once per file up front, with their own generous time
+// limit, so slow machines do not fail tests on the first transform of a page.
+beforeAll(async () => {
+    const { preloadAllPages } = await import('@/app/router');
+    await preloadAllPages();
+}, 120_000);
 afterEach(() => {
     cleanup();
     server.resetHandlers();

@@ -11,9 +11,20 @@ import { RouteErrorPage } from './pages/RouteErrorPage';
  * Route table (docs/17 §3.1): every path with its guard and layout. Pages load
  * lazily, so each page's code is downloaded only when it is first opened.
  */
-const page = <M,>(load: () => Promise<M>, pick: (m: M) => React.ComponentType) => ({
-    lazy: async () => ({ Component: pick(await load()) }),
-});
+const pageLoaders: (() => Promise<unknown>)[] = [];
+
+const page = <M,>(load: () => Promise<M>, pick: (m: M) => React.ComponentType) => {
+    pageLoaders.push(load);
+    return { lazy: async () => ({ Component: pick(await load()) }) };
+};
+
+/**
+ * Download every page's code now. Tests call it once per file before they start,
+ * so a slow first transform cannot eat into a test's 3-second wait for an element.
+ */
+export function preloadAllPages(): Promise<unknown[]> {
+    return Promise.all(pageLoaders.map((load) => load()));
+}
 export const routes: RouteObject[] = [
     {
         errorElement: <RouteErrorPage />,
