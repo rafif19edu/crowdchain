@@ -25,6 +25,8 @@ class ProofResource extends JsonResource
         return [
             'id' => $this->ulid,
             'status' => $this->status->value,
+            // Q112: lets the admin proof queue link to the campaign.
+            'campaign' => $stage->relationLoaded('campaign') ? ['id' => $stage->campaign->ulid, 'title' => $stage->campaign->title, 'slug' => $stage->campaign->slug] : null,
             'stage' => ['sequence' => $stage->sequence, 'title' => $stage->title, 'amount_myr' => $stage->amount_myr, 'amount_eth' => $stage->amount_wei ? Wei::toEth((string) $stage->amount_wei) : null],
             'amount_spent_myr' => $this->amount_spent_myr,
             'difference_myr' => (string) $difference, // Q78: + means the NGO added its own money

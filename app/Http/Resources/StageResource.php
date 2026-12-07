@@ -21,6 +21,8 @@ class StageResource extends JsonResource
             'amount_eth' => $this->amount_wei !== null ? Wei::toEth((string) $this->amount_wei) : null,
             'due_date' => $this->due_date->toDateString(),
             'release_at' => $this->release_at?->toIso8601String(),
+            // Proof of spending is due 30 days after the release (D-34); null until released.
+            'proof_due_at' => $this->proof_due_at?->toIso8601String(),
             'status' => $this->status->value,
             'released_at' => $this->released_at?->toIso8601String(),
             'release_tx_hash' => $this->release_tx_hash,

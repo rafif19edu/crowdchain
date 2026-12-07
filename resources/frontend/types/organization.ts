@@ -62,6 +62,10 @@ export const DOCUMENT_LABELS: Record<string, string> = {
     bank_proof: 'Bank account proof',
     pic_letter: 'Person-in-charge authorisation letter',
     premises_photo: 'Premises photo',
+    proof_invoice: 'Invoice or receipt',
+    proof_transfer_slip: 'Bank transfer slip',
+    proof_exchange_statement: 'ETH to RM exchange statement',
+    campaign_support: 'Supporting document',
 };
 
 export const AUTHORITY_SHORT: Record<RegistrationAuthority, string> = { jkm: 'JKM', main: 'MAIN' };

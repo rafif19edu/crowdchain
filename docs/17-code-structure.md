@@ -158,6 +158,12 @@ CampaignWizard, PlanFields, CampaignFiles, schema with sen arithmetic), `feature
 and a shared wallet store in `useWallet`. `e2e/campaign.spec.ts` creates, rejects, resubmits and
 approves a campaign with a real `createCampaign()` on the e2e Hardhat node.
 
+**Implemented in F3:** `features/progress` (ProofForm, FundraiserProgress with per-stage proof status and
+the update form, ProofCard, VerifyProof, PublicProgress tabs), `features/admin` (ProofsPage,
+ProofReviewPage, RecordProofOnChain), `lib/proofHash.ts` (WebCrypto, same formula as
+`Proof::combinedHash`). `e2e/progress.spec.ts` records a proof with a real `recordProof()` and verifies it
+in the browser.
+
 ### 3.1 Frontend route map
 
 | Path | Page | Access |

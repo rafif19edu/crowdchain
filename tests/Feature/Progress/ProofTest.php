@@ -146,3 +146,19 @@ it('hides pending proofs from the public', function () {
     $this->getJson("/api/v1/campaigns/{$campaign->ulid}/proofs")->assertOk()->assertJsonCount(0, 'data');
     $this->actingAs($campaign->organization->user)->getJson("/api/v1/my/campaigns/{$campaign->ulid}/proofs")->assertJsonCount(1, 'data');
 });
+
+it('tells the admin which campaign a proof belongs to and the fundraiser when proof is due (Q112)', function () {
+    $f = fakeChain(fixture: 's3');
+    $campaign = releasedCampaign($f);
+    $this->actingAs($campaign->organization->user)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/stages/0/proofs", proofPayload())->assertCreated();
+
+    $this->actingAs(admin())->getJson('/api/v1/admin/proofs/'.Proof::sole()->ulid)
+        ->assertOk()
+        ->assertJsonPath('data.campaign.id', $campaign->ulid)
+        ->assertJsonPath('data.campaign.title', $campaign->title);
+
+    $this->actingAs($campaign->organization->user)->getJson("/api/v1/my/campaigns/{$campaign->ulid}")
+        ->assertOk()
+        ->assertJsonPath('data.stages.0.proof_due_at', $campaign->stages->firstWhere('sequence', 0)->proof_due_at->toIso8601String())
+        ->assertJsonPath('data.stages.1.proof_due_at', null);
+});

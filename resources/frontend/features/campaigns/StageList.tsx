@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { CalendarClock } from 'lucide-react';
 import { MoneyDisplay } from '@/components/common/MoneyDisplay';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -5,11 +6,16 @@ import { TxLink } from '@/components/common/TxLink';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
 import type { Campaign, Stage } from '@/types/campaign';
 
+/** Stage numbers from the API start at 0 (on-chain index); people count from 1. */
+export function stageNumber(sequence: number): number {
+    return sequence + 1;
+}
+
 /**
  * Milestones (project) or weeks (weekly) with their release state (docs/20 §4
- * StageList). Shared later by the fundraiser and admin screens.
+ * StageList). Shared by the public, fundraiser and admin screens.
  */
-export function StageList({ campaign, stages }: { campaign: Campaign; stages: Stage[] }) {
+export function StageList({ campaign, stages, renderAction }: { campaign: Campaign; stages: Stage[]; renderAction?: (stage: Stage) => React.ReactNode }) {
     const weekly = campaign.type === 'weekly';
 
     if (stages.length === 0) return <p className="text-sm text-muted-foreground">No stages.</p>;
@@ -25,11 +31,11 @@ export function StageList({ campaign, stages }: { campaign: Campaign; stages: St
                         )}
                         aria-hidden
                     >
-                        {stage.sequence}
+                        {stageNumber(stage.sequence)}
                     </span>
                     <div className="grid min-w-0 flex-1 gap-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="font-semibold">{weekly ? `Week ${stage.sequence}` : stage.title}</p>
+                            <p className="font-semibold">{weekly ? `Week ${stageNumber(stage.sequence)}` : stage.title}</p>
                             <StatusBadge kind="stage" status={stage.status} />
                         </div>
                         {!weekly && stage.description && <p className="text-sm text-muted-foreground">{stage.description}</p>}
@@ -51,6 +57,7 @@ export function StageList({ campaign, stages }: { campaign: Campaign; stages: St
                             </p>
                         )}
                         {stage.proof_recorded_at && <p className="text-xs text-success">Proof of spending recorded on-chain {formatDate(stage.proof_recorded_at)}</p>}
+                        {renderAction?.(stage)}
                     </div>
                 </li>
             ))}

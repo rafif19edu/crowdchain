@@ -3,7 +3,7 @@ import type { Campaign, Stage } from '@/types/campaign';
 /** Test-only campaign data shaped like CampaignResource. */
 export function makeStage(overrides: Partial<Stage> = {}): Stage {
     return {
-        sequence: 1,
+        sequence: 0,
         title: 'Buy new mattresses',
         description: '40 mattresses for the hostel',
         amount_myr: '2700.00',
@@ -63,7 +63,7 @@ export function makeCampaign(overrides: Partial<Campaign> = {}): Campaign {
                 history: { points: 7, max: 15, note: 'First campaign' },
             },
         },
-        stages: [makeStage(), makeStage({ sequence: 2, title: 'Bed frames', amount_wei: '250000000000000000' })],
+        stages: [makeStage(), makeStage({ sequence: 1, title: 'Bed frames', amount_wei: '250000000000000000' })],
         items: [],
         cover_image: null,
         gallery: [],

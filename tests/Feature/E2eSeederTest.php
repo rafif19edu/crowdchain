@@ -36,14 +36,18 @@ it('creates the test accounts and a campaign ready for createCampaign', function
     expect($donor->hasVerifiedEmail())->toBeTrue()
         ->and(Hash::check(E2eSeeder::PASSWORD, $donor->password))->toBeTrue();
 
-    expect(Organization::sole()->status)->toBe(OrganizationStatus::Verified);
-    $campaign = Campaign::sole();
-    expect($campaign->status)->toBe(CampaignStatus::PendingReview)
-        ->and($campaign->goal_wei)->not->toBeNull();
+    expect(Organization::where('status', OrganizationStatus::Verified)->count())->toBe(2);
+    $campaigns = Campaign::orderBy('id')->get();
+    expect($campaigns)->toHaveCount(2)
+        ->and($campaigns->every(fn ($c) => $c->status === CampaignStatus::PendingReview && $c->goal_wei !== null))->toBeTrue();
 
-    $params = json_decode(file_get_contents(storage_path(E2eSeeder::CAMPAIGN_PARAMS)), true);
-    expect($params['id'])->toBe($campaign->id)
-        ->and($params['fundraiser'])->toBe(E2eSeeder::NGO_WALLET)
-        ->and($params['amounts'])->toHaveCount(2)
-        ->and($params['docs_hash'])->toStartWith('0x');
+    $seeded = json_decode(file_get_contents(storage_path(E2eSeeder::CAMPAIGN_PARAMS)), true);
+    expect($seeded)->toHaveCount(2)
+        ->and($seeded[0]['params']['id'])->toBe($campaigns[0]->id)
+        ->and($seeded[0]['params']['fundraiser'])->toBe(E2eSeeder::NGO_WALLET)
+        ->and($seeded[0]['fund_and_release_first'])->toBeFalse()
+        ->and($seeded[1]['params']['fundraiser'])->toBe(E2eSeeder::NGO2_WALLET)
+        ->and($seeded[1]['fund_and_release_first'])->toBeTrue()
+        ->and($seeded[1]['params']['amounts'])->toHaveCount(2)
+        ->and($seeded[1]['params']['docs_hash'])->toStartWith('0x');
 });

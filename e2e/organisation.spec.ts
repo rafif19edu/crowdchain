@@ -99,8 +99,8 @@ test.describe('Organisation verification (S08, FR-UM-06 to FR-UM-10)', () => {
         await expect(page.getByText('Verified', { exact: true })).toBeVisible();
 
         await page.goto('/admin/audit-logs');
-        // One approval comes from E2eSeeder (the NGO behind the e2e campaign), one from this test.
-        await expect(page.getByRole('cell', { name: 'Organization approved' })).toHaveCount(2);
+        // Newest first: this test's approval is the top row (E2eSeeder approves other organisations earlier).
+        await expect(page.getByRole('row').nth(1)).toContainText('Organization approved');
         await expect(page.getByRole('cell', { name: 'The certificate scan is not readable.' })).toBeVisible();
         await logOut(page);
     });

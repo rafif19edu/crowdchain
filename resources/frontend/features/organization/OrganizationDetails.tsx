@@ -16,7 +16,7 @@ export function DocumentList({ documents }: { documents: DocumentInfo[] }) {
     if (documents.length === 0) return <p className="text-sm text-muted-foreground">No documents.</p>;
 
     return (
-        <ul className="grid gap-2">
+        <ul className="grid min-w-0 grid-cols-1 gap-2">
             {documents.map((doc) => (
                 <li key={doc.id} className="flex flex-wrap items-center gap-3 rounded-md border bg-background px-3 py-2 text-sm">
                     <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />

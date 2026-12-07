@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DonatePanel } from '@/features/donations/DonatePanel';
+import { ProofsTab, UpdatesTab } from '@/features/progress/PublicProgress';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { formatDate } from '@/lib/utils';
 import { AUTHORITY_SHORT, INSTITUTION_LABELS } from '@/types/organization';
@@ -101,8 +102,8 @@ export function CampaignDetailPage() {
                 </Link>
             </Button>
 
-            <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-                <div className="grid min-w-0 content-start gap-6">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="grid min-w-0 grid-cols-1 content-start gap-6">
                     <div className="aspect-[16/9] overflow-hidden rounded-xl">
                         <CampaignImage image={c.cover_image} title={c.title} />
                     </div>
@@ -133,6 +134,8 @@ export function CampaignDetailPage() {
                         <TabsList>
                             <TabsTrigger value="about">About</TabsTrigger>
                             <TabsTrigger value="stages">{c.type === 'weekly' ? 'Weeks' : 'Milestones'}</TabsTrigger>
+                            <TabsTrigger value="proofs">Proofs</TabsTrigger>
+                            <TabsTrigger value="updates">Updates</TabsTrigger>
                             <TabsTrigger value="timeline">Timeline</TabsTrigger>
                             <TabsTrigger value="donations">Donations</TabsTrigger>
                         </TabsList>
@@ -181,6 +184,12 @@ export function CampaignDetailPage() {
                         </TabsContent>
                         <TabsContent value="stages">
                             <StageList campaign={c} stages={stages} />
+                        </TabsContent>
+                        <TabsContent value="proofs">
+                            <ProofsTab campaign={c} />
+                        </TabsContent>
+                        <TabsContent value="updates">
+                            <UpdatesTab campaign={c} />
                         </TabsContent>
                         <TabsContent value="timeline">
                             <Timeline campaignId={c.id} />

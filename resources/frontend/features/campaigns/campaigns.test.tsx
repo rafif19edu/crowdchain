@@ -79,6 +79,10 @@ describe('Campaign detail (S03)', () => {
         await userEvent.click(screen.getByRole('tab', { name: 'Milestones' }));
         expect(await screen.findByText('Buy new mattresses')).toBeInTheDocument();
         expect(screen.getByText('Bed frames')).toBeInTheDocument();
+        // Stage numbers from the API start at 0; people see 1 and 2.
+        const items = within(screen.getByRole('tabpanel')).getAllByRole('listitem');
+        expect(items[0]).toHaveTextContent(/^1/);
+        expect(items[1]).toHaveTextContent(/^2/);
     });
 
     it('adds the slug to the address', async () => {

@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { apiGet, apiGetPage, apiSend } from '@/lib/api/client';
 import { queryKeys } from '@/lib/query-keys';
 import type { AuditLog } from '@/types/audit';
-import type { Campaign, CreationParams } from '@/types/campaign';
+import type { Campaign, CreationParams, Proof, RecordProofParams } from '@/types/campaign';
 import type { Organization } from '@/types/organization';
 import type { User } from '@/types/user';
 
@@ -84,4 +84,34 @@ export function fetchCreationParams(id: string) {
 
 export function confirmCreation(id: string, txHash: string) {
     return apiSend<Campaign>('post', `admin/campaigns/${id}/confirm-create`, { tx_hash: txHash });
+}
+
+// --- Proof review (F3) -------------------------------------------------------
+
+export function useAdminProofs(params: { status?: string; page?: number }) {
+    const p = clean(params);
+    return useQuery({ queryKey: ['admin', 'proofs', p], queryFn: () => apiGetPage<Proof>('admin/proofs', p), placeholderData: keepPreviousData });
+}
+
+export function useAdminProof(id: string) {
+    return useQuery({ queryKey: ['admin', 'proof', id], queryFn: () => apiGet<Proof>(`admin/proofs/${id}`) });
+}
+
+export function useRejectProof(id: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (reason: string) => apiSend<Proof>('post', `admin/proofs/${id}/reject`, { reason }),
+        onSuccess: (res) => {
+            queryClient.setQueryData(['admin', 'proof', id], res.data);
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'proofs'] });
+        },
+    });
+}
+
+export function fetchRecordProofParams(id: string) {
+    return apiGet<RecordProofParams>(`admin/proofs/${id}/chain-params`);
+}
+
+export function confirmRecordProof(id: string, txHash: string) {
+    return apiSend<Proof>('post', `admin/proofs/${id}/confirm`, { tx_hash: txHash });
 }

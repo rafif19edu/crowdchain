@@ -66,4 +66,22 @@ its database), a donor with a linked wallet holding test ETH.
 | A4 | Sign in MetaMask (function createCampaign, no ETH sent) | "Waiting for 1 confirmation", then "Campaign is live."; after Done the campaign shows as Active with its transaction | |
 | A5 | Reject a campaign with a reason | The fundraiser sees the reason, edits, and submits again | |
 
-Later stages (F3–F4) add proof, release and refund rows to this checklist.
+## F3 — Proof of spending and updates (FR-PP-01 to FR-PP-08)
+
+Setup: a funded campaign with stage 1 released (F4 adds the release screen; until then use the
+Playwright database, or release with a Hardhat script).
+
+| # | Step | Expected result | Pass/Fail |
+|---|---|---|---|
+| P1 | Fundraiser opens Manage campaign | Stage 1 shows "Proof due … (n days left)" and **Submit proof** | |
+| P2 | Submit without files or without ticking "personal data covered" | Messages under each missing item; nothing sent | |
+| P3 | Amount spent above / below the released amount | "RM x more than released (your own funds)" / "RM x less than released" | |
+| P4 | Submit a complete proof | "waiting for the admin"; the admin queue lists it | |
+| P5 | Admin rejects with a reason | The fundraiser sees the reason and **Submit a new proof** | |
+| P6 | Fundraiser posts an update with a photo | It appears on the public Updates tab as plain text | |
+| R1 | Admin opens the proof with a non-admin MetaMask account | "Switch MetaMask to the admin wallet …" | |
+| R2 | Approve & record on blockchain | Summary shows campaign id, stage (and on-chain index) and the proof hash | |
+| R3 | Sign recordProof in MetaMask | "Proof approved and recorded on-chain."; files become public; Trust Score updates | |
+| R4 | Visitor opens the Proofs tab and presses **Verify this proof** | "Matches the blockchain record"; each file's SHA-256 and the computed hash equal the on-chain hash | |
+
+Later stages (F4) add release, settlement and refund rows to this checklist.
