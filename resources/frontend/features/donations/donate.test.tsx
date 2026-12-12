@@ -85,11 +85,78 @@ describe('Donate amount', () => {
 
         await userEvent.clear(input);
         await userEvent.type(input, '5000');
-        expect(screen.getByText('The campaign needs only ≈ RM 4,320.00 more.')).toBeInTheDocument();
+        expect(screen.getByText('Only ≈ RM 4,320.00 (0.4 ETH) is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Complete the goal in MetaMask' })).toBeEnabled();
 
         await userEvent.click(screen.getByRole('button', { name: 'RM 100' }));
         expect(screen.getByText('= 0.009259 ETH')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeEnabled();
+    });
+});
+
+describe('Final donation (D-119)', () => {
+    // RM 4,000 at RM 10,800/ETH, locked on approval and rounded down to whole wei.
+    const GOAL = '370370370370370370';
+    // 80 donations of RM 50, each rounded down to 4629629629629629 wei: 50 wei short.
+    const RAISED = (80n * 4629629629629629n).toString();
+    const shortCampaign = () =>
+        makeCampaign({
+            goal: { wei: GOAL, eth: '0.37037037037037037', myr_approx: '4000.00' },
+            raised: { wei: RAISED, eth: '0.37037037037037032', myr_approx: '4000.00' },
+        });
+
+    beforeEach(() => {
+        donor();
+        installFakeEthereum({ account: LINKED });
+    });
+
+    it('sends exactly the wei that are left when many rounded donations end short of the goal', async () => {
+        const send = vi.spyOn(escrow, 'sendDonation').mockResolvedValue({ hash: HASH } as Awaited<ReturnType<typeof escrow.sendDonation>>);
+        vi.spyOn(escrow, 'waitForReceipt').mockResolvedValue({ hash: HASH, blockNumber: 43 } as Awaited<ReturnType<typeof escrow.waitForReceipt>>);
+        let campaign = shortCampaign();
+        server.use(
+            http.get(api(`campaigns/${campaign.id}`), () => envelope(campaign)),
+            http.post(api('campaigns/01JCAMPAIGN0000000000000000/donations/confirm'), () => {
+                // The donation reached the goal, so the refetched campaign is funded.
+                campaign = { ...campaign, status: 'funded', raised: campaign.goal };
+                return envelope({}, 'Donation recorded.');
+            }),
+        );
+
+        renderRoute(`/campaigns/${campaign.id}/${campaign.slug}`);
+        await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'RM 50' }));
+        expect(screen.getByText('Only ≈ RM 0.00 (0.00000000000000005 ETH) is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Complete the goal in MetaMask' }));
+
+        expect(await screen.findByText('Thank you for your donation!')).toBeInTheDocument();
+        expect(send).toHaveBeenCalledWith(meta.chain.contract_address, 7, '50');
+        // The result stays after the refetch (D-115), even though the campaign is now funded.
+        await waitFor(() => expect(screen.getAllByText('Funded').length).toBeGreaterThan(0));
+        expect(screen.getByText('Thank you for your donation!')).toBeInTheDocument();
+    });
+
+    it('explains how to finish when what is left is below the minimum', async () => {
+        show(shortCampaign());
+        await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
+        const input = await screen.findByLabelText('Other amount in RM');
+        await userEvent.clear(input);
+        await userEvent.type(input, '0');
+        expect(screen.getByText('Only ≈ RM 0.00 is left. Enter RM 5 to complete the goal.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeDisabled();
+
+        await userEvent.clear(input);
+        await userEvent.type(input, '5');
+        expect(screen.getByRole('button', { name: 'Complete the goal in MetaMask' })).toBeEnabled();
+    });
+
+    it('keeps the minimum for ordinary donations below what is left', async () => {
+        show();
+        await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
+        const input = await screen.findByLabelText('Other amount in RM');
+        await userEvent.clear(input);
+        await userEvent.type(input, '4.99');
+        expect(screen.getByText('The minimum donation is RM 5.')).toBeInTheDocument();
     });
 });
 
