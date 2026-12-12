@@ -21,6 +21,11 @@ import { useDonate } from './useDonate';
 
 const PRESETS = ['20', '50', '100', '200'];
 
+/** Every wei, without trailing zeros: "0.00000000000000005" (for the exact final donation). */
+function exactEth(wei: string): string {
+    return formatEth(wei, 18).replace(/\.?0+$/, '');
+}
+
 function minutesAgo(iso: string): number {
     return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
 }
@@ -55,46 +60,34 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
     })();
     const deadlinePassed = campaign.deadline_at ? new Date(campaign.deadline_at).getTime() <= Date.now() : false;
 
-    // --- Guards (spec S04): show the next thing the donor must do. ------------
-    if (campaign.status !== 'active' || deadlinePassed || campaign.onchain_id === null) {
-        return <Notice>This campaign is not accepting donations{campaign.status === 'funded' ? ': the goal has been reached' : ''}.</Notice>;
-    }
-    if (remainingWei === 0n) return <Notice>The goal has been reached. Thank you to every donor!</Notice>;
-    if (meta?.chain.paused) return <Notice>Donations are paused by the CrowdChain admin. Please try again later.</Notice>;
-    if (!user) {
-        return (
-            <Button asChild size="lg" className="w-full">
-                <Link to={`/login?redirect=${encodeURIComponent(location.pathname)}`}>Log in to donate</Link>
-            </Button>
-        );
-    }
-    if (user.role !== 'donor') return <Notice tone="info">Only donor accounts can donate. You are logged in as a {user.role}.</Notice>;
-    if (!user.email_verified) {
-        return (
-            <Notice>
-                <p>
-                    Verify your email before donating.{' '}
-                    <Link to="/verify-email" className="font-semibold text-primary hover:underline">
-                        Verify email
-                    </Link>
-                </p>
-            </Notice>
-        );
-    }
-    if (!user.wallet_address) {
-        return (
-            <Notice>
-                <p>
-                    Link your MetaMask wallet first. Donations must come from your linked wallet.{' '}
-                    <Link to="/dashboard/profile" className="font-semibold text-primary hover:underline">
-                        Link wallet
-                    </Link>
-                </p>
-            </Notice>
-        );
-    }
+    // --- Amount (D-119) --------------------------------------------------------
+    // The goal and each donation are converted from RM and rounded down to whole
+    // wei, so many donations can end a few wei short of the goal, which the
+    // contract needs exactly (D-29). An amount at or above what is left
+    // therefore sends exactly the remaining wei, and the minimum does not apply
+    // to that final donation.
+    const ratePerEth = rate.data?.myr_per_eth;
+    const validNumber = /^\d+(\.\d{1,2})?$/.test(myr.trim());
+    const typedWei = validNumber && ratePerEth ? BigInt(myrToWei(myr.trim(), ratePerEth)) : null;
+    const completesGoal = typedWei !== null && typedWei >= remainingWei;
+    const wei = typedWei === null ? null : (completesGoal ? remainingWei : typedWei).toString();
+    const remainingMyr = ratePerEth ? weiToMyr(remainingWei, ratePerEth) : null;
+    const remainingBelowMinimum = ratePerEth ? Number(remainingMyr!.replace(/,/g, '')) < minMyr : false;
+    const amountError = !validNumber
+        ? 'Enter an amount in ringgit, e.g. 50 or 50.50.'
+        : completesGoal
+          ? null
+          : Number(myr) < minMyr
+            ? remainingBelowMinimum
+                ? `Only ≈ RM ${remainingMyr} is left. Enter RM ${minMyr} to complete the goal.`
+                : `The minimum donation is RM ${minMyr}.`
+            : wei === '0'
+              ? 'The amount is too small.'
+              : null;
 
     // --- After pressing Continue --------------------------------------------
+    // Shown before the guards: the donation that reaches the goal makes the
+    // refetched campaign "funded", and the donor must still see the result.
     if (state.step === 'sign') {
         return (
             <div className="grid gap-3" role="status">
@@ -105,7 +98,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
                 <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
                     <li>Function: donate</li>
                     <li>Contract: {shortHash(meta?.chain.contract_address ?? '')}</li>
-                    <li>Amount: {formatEth(myrToWei(myr, rate.data?.myr_per_eth ?? '1'))} ETH plus a small gas fee</li>
+                    <li>Amount: {wei ? (completesGoal ? exactEth(wei) : formatEth(wei, 6)) : '…'} ETH plus a small gas fee</li>
                     <li>Network: {networkName(meta?.chain.chain_id)}</li>
                 </ul>
             </div>
@@ -148,20 +141,46 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
         );
     }
 
+    // --- Guards (spec S04): show the next thing the donor must do. ------------
+    if (campaign.status !== 'active' || deadlinePassed || campaign.onchain_id === null) {
+        return <Notice>This campaign is not accepting donations{campaign.status === 'funded' ? ': the goal has been reached' : ''}.</Notice>;
+    }
+    if (remainingWei === 0n) return <Notice>The goal has been reached. Thank you to every donor!</Notice>;
+    if (meta?.chain.paused) return <Notice>Donations are paused by the CrowdChain admin. Please try again later.</Notice>;
+    if (!user) {
+        return (
+            <Button asChild size="lg" className="w-full">
+                <Link to={`/login?redirect=${encodeURIComponent(location.pathname)}`}>Log in to donate</Link>
+            </Button>
+        );
+    }
+    if (user.role !== 'donor') return <Notice tone="info">Only donor accounts can donate. You are logged in as a {user.role}.</Notice>;
+    if (!user.email_verified) {
+        return (
+            <Notice>
+                <p>
+                    Verify your email before donating.{' '}
+                    <Link to="/verify-email" className="font-semibold text-primary hover:underline">
+                        Verify email
+                    </Link>
+                </p>
+            </Notice>
+        );
+    }
+    if (!user.wallet_address) {
+        return (
+            <Notice>
+                <p>
+                    Link your MetaMask wallet first. Donations must come from your linked wallet.{' '}
+                    <Link to="/dashboard/profile" className="font-semibold text-primary hover:underline">
+                        Link wallet
+                    </Link>
+                </p>
+            </Notice>
+        );
+    }
+
     // --- Amount step ----------------------------------------------------------
-    const ratePerEth = rate.data?.myr_per_eth;
-    const validNumber = /^\d+(\.\d{1,2})?$/.test(myr.trim());
-    const wei = validNumber && ratePerEth ? myrToWei(myr.trim(), ratePerEth) : null;
-    const maxMyr = ratePerEth ? weiToMyr(remainingWei, ratePerEth) : null;
-    const amountError = !validNumber
-        ? 'Enter an amount in ringgit, e.g. 50 or 50.50.'
-        : Number(myr) < minMyr
-          ? `The minimum donation is RM ${minMyr}.`
-          : wei !== null && BigInt(wei) > remainingWei
-            ? `The campaign needs only ≈ RM ${maxMyr} more.`
-            : wei === '0'
-              ? 'The amount is too small.'
-              : null;
 
     const targetChain = meta?.chain.chain_id ?? null;
     const linked = user.wallet_address.toLowerCase();
@@ -224,7 +243,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
                 }
             >
                 <Wallet aria-hidden />
-                Continue in MetaMask
+                {completesGoal ? 'Complete the goal in MetaMask' : 'Continue in MetaMask'}
             </Button>
         );
     }
@@ -258,7 +277,12 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
                     />
                 </div>
                 <p id="donate-myr-help" className={cn('text-sm', amountError ? 'text-destructive' : 'text-muted-foreground')}>
-                    {amountError ?? (wei ? `= ${formatEth(wei, 6)} ETH` : 'Loading the exchange rate…')}
+                    {amountError ??
+                        (wei
+                            ? completesGoal
+                                ? `Only ≈ RM ${remainingMyr} (${exactEth(wei)} ETH) is left. We will send exactly that amount to complete the goal.`
+                                : `= ${formatEth(wei, 6)} ETH`
+                            : 'Loading the exchange rate…')}
                 </p>
                 {rate.data && (
                     <p className="text-xs text-muted-foreground">

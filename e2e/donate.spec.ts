@@ -36,6 +36,27 @@ test('a donor donates RM 50 through the escrow contract', async ({ page }) => {
     await expect(page.getByText('≈ RM 50.00')).toBeVisible();
 });
 
+test('the final donation sends exactly the wei left, so the goal is reached (D-119)', async ({ page }) => {
+    // The setup script donated the goal minus 50 wei, as many rounded RM donations end up.
+    await useHardhatWallet(page, WALLETS.payer);
+
+    await logIn(page, 'payer@e2e.test');
+    await page.goto('/campaigns');
+    await page.getByRole('link', { name: 'Water tank for Rumah Sejahtera E2E' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Water tank for Rumah Sejahtera E2E' })).toBeVisible();
+    await expect(page.getByText(/^99% of ≈ RM 1,080.00 goal$/).filter({ visible: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Connect MetaMask' }).click();
+    await page.getByRole('button', { name: 'RM 50' }).click();
+    await expect(page.getByText('Only ≈ RM 0.00 (0.00000000000000005 ETH) is left. We will send exactly that amount to complete the goal.')).toBeVisible();
+    await page.getByRole('button', { name: 'Complete the goal in MetaMask' }).click();
+
+    await expect(page.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByText(/^100% of ≈ RM 1,080.00 goal$/).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(/This campaign is not accepting donations: the goal has been reached/)).toBeVisible();
+});
+
 test('without MetaMask the donor is pointed to the guide', async ({ page }) => {
     await logIn(page, 'payer@e2e.test');
     await page.goto('/campaigns');

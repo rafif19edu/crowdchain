@@ -43,7 +43,7 @@ its database), a donor with a linked wallet holding test ETH.
 | D2 | Log in as a fundraiser or admin | "Only donor accounts can donate" | |
 | D3 | Donor, MetaMask on another **account** than the linked wallet | Message naming both addresses; no Continue button | |
 | D4 | MetaMask on another **network** | "Switch to Hardhat Local" (or Sepolia) switches MetaMask | |
-| D5 | Type RM 3, then more than the campaign needs | Minimum RM 5 message; "needs only ≈ RM … more" message; Continue disabled | |
+| D5 | Type RM 3, then more than the campaign needs | Minimum RM 5 message with Continue disabled; then "Only ≈ RM … is left. We will send exactly that amount to complete the goal." with the button **Complete the goal in MetaMask** (D-119) | |
 | D6 | RM 50 → Continue in MetaMask | MetaMask shows **donate**, the contract address and ≈ 0.0046 ETH + gas | |
 | D7 | Reject in MetaMask | "You cancelled the request…"; nothing recorded | |
 | D8 | Confirm in MetaMask | "Waiting for 1 confirmation", then "Thank you"; the feed, the campaign total and My donations update; anonymous donations show "Anonymous" | |

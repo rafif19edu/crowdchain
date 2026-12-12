@@ -35,11 +35,11 @@ async function main() {
     throw new Error(`Deployed at ${address}, expected ${EXPECTED_ADDRESS}. Is the e2e node fresh?`);
   }
 
-  const seeded: { params: CampaignParams; fund_and_release_first: boolean }[] = JSON.parse(
+  const seeded: { params: CampaignParams; fund_and_release_first: boolean; short_by_wei: number | null }[] = JSON.parse(
     readFileSync(path.join(__dirname, "..", "..", "storage", "app", "e2e-create-campaigns.json"), "utf8"),
   );
 
-  for (const { params, fund_and_release_first } of seeded) {
+  for (const { params, fund_and_release_first, short_by_wei } of seeded) {
     await (await escrow.createCampaign(params.id, params.fundraiser, params.ctype, params.deadline, params.amounts, params.times, params.docs_hash)).wait();
 
     if (fund_and_release_first) {
@@ -49,7 +49,13 @@ async function main() {
       await (await escrow.connect(donor).donate(params.id, { value: BigInt(params.goal_wei) })).wait();
       await (await escrow.releaseStage(params.id, 0)).wait();
     }
-    console.log(`E2E campaign ${params.id} created${fund_and_release_first ? ", funded and stage 1 released" : ""}`);
+    if (short_by_wei !== null) {
+      // D-119: leave the campaign a few wei short, as many rounded RM donations do.
+      const donor = (await ethers.getSigners())[5]!;
+      await (await escrow.connect(donor).donate(params.id, { value: BigInt(params.goal_wei) - BigInt(short_by_wei) })).wait();
+    }
+    const extra = fund_and_release_first ? ", funded and stage 1 released" : short_by_wei !== null ? `, ${short_by_wei} wei short of the goal` : "";
+    console.log(`E2E campaign ${params.id} created${extra}`);
   }
 
   await network.provider.send("hardhat_mine", ["0x2"]);

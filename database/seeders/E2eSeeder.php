@@ -39,6 +39,9 @@ class E2eSeeder extends Seeder
     /** Hardhat account #4: the second NGO, whose campaign is funded with stage 1 released (Q114). */
     public const NGO2_WALLET = '0x15d34aaf54267db7d7c367839aaf71a00a2c6a65';
 
+    /** Hardhat account #6: the third NGO, whose campaign is left a few wei short of its goal (D-119). */
+    public const NGO3_WALLET = '0x976ea74026e726554db657fa54763abd0c3a0aa9';
+
     /** createCampaign() arguments for contracts/scripts/e2e-setup.ts. */
     public const CAMPAIGN_PARAMS = 'app/e2e-create-campaigns.json';
 
@@ -50,6 +53,7 @@ class E2eSeeder extends Seeder
         'fundraiser@e2e.test' => ['name' => 'Farid Fundraiser', 'role' => Role::Fundraiser],
         'ngo@e2e.test' => ['name' => 'Nora NGO', 'role' => Role::Fundraiser, 'wallet' => self::NGO_WALLET],
         'ngo2@e2e.test' => ['name' => 'Hana Harapan', 'role' => Role::Fundraiser, 'wallet' => self::NGO2_WALLET],
+        'ngo3@e2e.test' => ['name' => 'Siti Sejahtera', 'role' => Role::Fundraiser, 'wallet' => self::NGO3_WALLET],
         'suspend-me@e2e.test' => ['name' => 'Sam Suspend', 'role' => Role::Donor],
     ];
 
@@ -75,9 +79,11 @@ class E2eSeeder extends Seeder
 
         $campaigns = [
             // Open for donations (donate and campaign specs).
-            ['params' => $this->seedCampaign($users['ngo@e2e.test'], $users['admin@e2e.test'], 'Rumah Kasih E2E', 'JKM-E2E-0001', 'New mattresses for Rumah Kasih E2E'), 'fund_and_release_first' => false],
+            ['params' => $this->seedCampaign($users['ngo@e2e.test'], $users['admin@e2e.test'], 'Rumah Kasih E2E', 'JKM-E2E-0001', 'New mattresses for Rumah Kasih E2E'), 'fund_and_release_first' => false, 'short_by_wei' => null],
             // Fully funded with stage 1 released by the setup script (progress spec, Q114).
-            ['params' => $this->seedCampaign($users['ngo2@e2e.test'], $users['admin@e2e.test'], 'Pusat Jagaan Harapan E2E', 'JKM-E2E-0002', 'School shoes for Pusat Jagaan Harapan E2E'), 'fund_and_release_first' => true],
+            ['params' => $this->seedCampaign($users['ngo2@e2e.test'], $users['admin@e2e.test'], 'Pusat Jagaan Harapan E2E', 'JKM-E2E-0002', 'School shoes for Pusat Jagaan Harapan E2E'), 'fund_and_release_first' => true, 'short_by_wei' => null],
+            // Donated to 50 wei short of the goal, as rounded RM donations end up (final-donation spec, D-119).
+            ['params' => $this->seedCampaign($users['ngo3@e2e.test'], $users['admin@e2e.test'], 'Rumah Sejahtera E2E', 'JKM-E2E-0003', 'Water tank for Rumah Sejahtera E2E'), 'fund_and_release_first' => false, 'short_by_wei' => 50],
         ];
         file_put_contents(storage_path(self::CAMPAIGN_PARAMS), json_encode($campaigns, JSON_PRETTY_PRINT));
 
