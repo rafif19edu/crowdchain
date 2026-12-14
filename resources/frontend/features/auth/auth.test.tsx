@@ -32,6 +32,38 @@ describe('Log in', () => {
         expect(body).toEqual({ email: 'aisyah@example.test', password: 'secret123', remember: true });
     });
 
+    it('dev quick fill logs in a seeded account through the normal login call', async () => {
+        let body: unknown;
+        server.use(
+            http.post(api('auth/login'), async ({ request }) => {
+                body = await request.json();
+                const user = makeUser({ role: 'fundraiser' });
+                loginAs(user);
+                return envelope(user, 'Logged in.');
+            }),
+        );
+        renderRoute('/login');
+        await userEvent.click(await screen.findByRole('button', { name: 'NGO' }));
+
+        await waitFor(() => expect(body).toEqual({ email: 'ngo@crowdchain.test', password: 'Dev-Password-123', remember: false }));
+    });
+
+    it('dev quick fill for the admin fills only the email', async () => {
+        let called = false;
+        server.use(
+            http.post(api('auth/login'), () => {
+                called = true;
+                return envelope(null);
+            }),
+        );
+        renderRoute('/login');
+        await userEvent.click(await screen.findByRole('button', { name: 'Admin' }));
+
+        await waitFor(() => expect(screen.getByLabelText('Password')).toHaveFocus());
+        expect(screen.getByLabelText('Password')).toHaveValue('');
+        expect(called).toBe(false);
+    });
+
     it('never follows a redirect to another site', async () => {
         server.use(
             http.post(api('auth/login'), () => {
