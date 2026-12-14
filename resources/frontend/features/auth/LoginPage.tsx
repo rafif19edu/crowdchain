@@ -12,6 +12,18 @@ import { AuthCard } from './AuthCard';
 import { useLogin } from './hooks';
 import { type LoginValues, loginSchema } from './schemas';
 
+/**
+ * Local development only: accounts from database/seeders/DevSeeder.php (and the
+ * admin email from .env). Only read inside `import.meta.env.DEV` below, so a
+ * production build drops them. The admin password is never put here.
+ */
+const DEV_PASSWORD = 'Dev-Password-123';
+const DEV_ACCOUNTS: { label: string; email: string; password?: string }[] = [
+    { label: 'Admin', email: import.meta.env.VITE_DEV_ADMIN_EMAIL ?? '' },
+    { label: 'Donor', email: 'donor@crowdchain.test', password: DEV_PASSWORD },
+    { label: 'NGO', email: 'ngo@crowdchain.test', password: DEV_PASSWORD },
+];
+
 /** S05 Log in (FR-UM-02). */
 export function LoginPage() {
     const login = useLogin();
@@ -26,6 +38,17 @@ export function LoginPage() {
             onError: (error) => setFormError(applyServerErrors(form, error, ['email', 'password'])),
         });
     });
+
+    // Dev quick fill: fill the form and log in through the normal login call.
+    const quickFill = (account: (typeof DEV_ACCOUNTS)[number]) => {
+        form.setValue('email', account.email);
+        form.setValue('password', account.password ?? '');
+        if (account.password) {
+            void onSubmit();
+        } else {
+            form.setFocus('password');
+        }
+    };
 
     return (
         <AuthCard
@@ -68,6 +91,18 @@ export function LoginPage() {
                 <Button type="submit" size="lg" disabled={login.isPending}>
                     {login.isPending ? 'Logging in…' : 'Log in'}
                 </Button>
+                {import.meta.env.DEV && (
+                    <div className="grid gap-2 rounded-md border border-dashed p-3">
+                        <p className="text-xs text-muted-foreground">Dev quick fill (local only)</p>
+                        <div className="flex gap-2">
+                            {DEV_ACCOUNTS.map((account) => (
+                                <Button key={account.label} type="button" variant="outline" size="sm" disabled={login.isPending} onClick={() => quickFill(account)}>
+                                    {account.label}
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </form>
         </AuthCard>
     );
