@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
             {
                 element: <PublicLayout />,
                 children: [
-                    { index: true, ...page(() => import('@/features/campaigns/HomePage'), (m) => m.HomePage) },
+                    { index: true, ...page(() => import('@/features/home/HomePage'), (m) => m.HomePage) },
                     { path: 'campaigns', ...page(() => import('@/features/campaigns/CampaignListPage'), (m) => m.CampaignListPage) },
                     { path: 'campaigns/:id/:slug?', ...page(() => import('@/features/campaigns/CampaignDetailPage'), (m) => m.CampaignDetailPage) },
                     { path: 'organizations/:id', ...page(() => import('@/features/campaigns/OrganizationProfilePage'), (m) => m.OrganizationProfilePage) },

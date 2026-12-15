@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { MoneyDisplay } from '@/components/common/MoneyDisplay';
 import { percentOf } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -9,8 +10,8 @@ export function daysLeft(deadline: string | null, now = new Date()): number | nu
     return Math.max(0, Math.ceil((new Date(deadline).getTime() - now.getTime()) / 86_400_000));
 }
 
-/** Raised vs goal with a progress bar (in ringgit). */
-export function FundingProgress({ campaign, size = 'md' }: { campaign: Campaign; size?: 'sm' | 'md' }) {
+/** Raised vs goal with a progress bar (in ringgit). `animated` grows the bar into view (inside a Motion LazyMotion). */
+export function FundingProgress({ campaign, size = 'md', animated = false }: { campaign: Campaign; size?: 'sm' | 'md'; animated?: boolean }) {
     const raised = campaign.raised.wei ?? '0';
     const goal = campaign.goal.wei ?? '0';
     const pct = percentOf(raised, goal);
@@ -26,7 +27,17 @@ export function FundingProgress({ campaign, size = 'md' }: { campaign: Campaign;
                 aria-valuemin={0}
                 aria-valuemax={100}
             >
-                <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+                {animated ? (
+                    <m.div
+                        className="h-full rounded-full bg-gradient-to-r from-cc-purple via-cc-magenta to-cc-glow"
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${pct}%` }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                    />
+                ) : (
+                    <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+                )}
             </div>
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
                 <span className="grid">

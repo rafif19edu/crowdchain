@@ -12,6 +12,18 @@ globalThis.ResizeObserver ??= class {
     unobserve() {}
     disconnect() {}
 };
+// Motion's whileInView / useInView watch with IntersectionObserver; jsdom has none.
+globalThis.IntersectionObserver ??= class {
+    readonly root = null;
+    readonly rootMargin = '';
+    readonly thresholds = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+        return [];
+    }
+} as unknown as typeof IntersectionObserver;
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.scrollIntoView ??= () => {};
 // Desktop layout by default; a test can override window.matchMedia.

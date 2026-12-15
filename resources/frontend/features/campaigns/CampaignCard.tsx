@@ -14,7 +14,8 @@ export function campaignPath(c: Pick<Campaign, 'id' | 'slug'>): string {
 }
 
 /** Card for lists and the home page (S01, S02). */
-export function CampaignCard({ campaign, className }: { campaign: Campaign; className?: string }) {
+/** `animateProgress` fills the bar when it scrolls into view (landing page; needs a Motion LazyMotion parent). */
+export function CampaignCard({ campaign, className, animateProgress = false }: { campaign: Campaign; className?: string; animateProgress?: boolean }) {
     return (
         <article className={cn('group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-raised', className)}>
             <div className="relative aspect-[16/9] overflow-hidden">
@@ -40,7 +41,7 @@ export function CampaignCard({ campaign, className }: { campaign: Campaign; clas
                     </p>
                 )}
                 <div className="mt-auto grid gap-3">
-                    <FundingProgress campaign={campaign} size="sm" />
+                    <FundingProgress campaign={campaign} size="sm" animated={animateProgress} />
                     {campaign.trust && (
                         <Badge variant={RISK_TONE[campaign.trust.risk_level]} className="w-fit">
                             Trust {campaign.trust.score} · {campaign.trust.risk_level === 'low' ? 'Low' : campaign.trust.risk_level === 'medium' ? 'Medium' : 'High'} risk
