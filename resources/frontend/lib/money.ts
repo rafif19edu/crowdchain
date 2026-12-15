@@ -76,3 +76,8 @@ export function myrToWei(myr: string, myrPerEth: string): string {
     if (rateNum === 0n) throw new Error('The exchange rate cannot be zero.');
     return ((myrNum * rateDen * WEI_PER_ETH) / (myrDen * rateNum)).toString();
 }
+
+/** wei → "RM 2,700.00" at the given rate (RM per ETH). The front end shows money only in ringgit. */
+export function formatRm(wei: string | bigint, myrPerEth: string): string {
+    return `RM ${weiToMyr(wei, myrPerEth)}`;
+}

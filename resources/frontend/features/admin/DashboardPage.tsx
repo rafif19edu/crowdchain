@@ -9,30 +9,26 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ethToWei, formatEth } from '@/lib/money';
+import { formatMyr } from '@/lib/money';
 import type { CampaignStatus } from '@/types/api';
 import { ChainActionDialog } from './ChainActionDialog';
 import { confirmPause, useDashboard, useRefreshAdmin } from './hooks';
 
 const ORDER: CampaignStatus[] = ['pending_review', 'active', 'funded', 'under_review', 'refunding', 'completed', 'cancelled', 'rejected', 'draft'];
 
-/** "0.004629629629629629" → "0.0046 ETH" (exact value in the tooltip). */
-function eth(value: string): string {
-    try {
-        return `${formatEth(ethToWei(value))} ETH`;
-    } catch {
-        return `${value} ETH`;
-    }
+/** "2700.5" → "RM 2,700.50". */
+function rm(value: string): string {
+    return `RM ${formatMyr(value)}`;
 }
 
-function Stat({ icon: Icon, label, value, hint, exact }: { icon: typeof Coins; label: string; value: string; hint?: string; exact?: string }) {
+function Stat({ icon: Icon, label, value, hint }: { icon: typeof Coins; label: string; value: string; hint?: string }) {
     return (
         <Card className="gap-2 py-5">
             <CardContent className="grid gap-1">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Icon className="size-4" aria-hidden /> {label}
                 </p>
-                <p className="font-display text-2xl font-extrabold break-words tabular-nums" title={exact}>
+                <p className="font-display text-2xl font-extrabold break-words tabular-nums">
                     {value}
                 </p>
                 {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
@@ -117,9 +113,9 @@ export function DashboardPage() {
             )}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Stat icon={ListChecks} label="Pending actions" value={String(s.pending.total)} hint={`${s.pending.urgent} urgent`} />
-                <Stat icon={Coins} label="Held in the contract" value={eth(s.held_in_contract_eth)} exact={`${s.held_in_contract_eth} ETH`} hint="Donations not yet released or refunded" />
-                <Stat icon={Send} label="Released in total" value={eth(s.released_total_eth)} exact={`${s.released_total_eth} ETH`} />
-                <Stat icon={Send} label="Released this week" value={eth(s.released_this_week_eth)} exact={`${s.released_this_week_eth} ETH`} />
+                <Stat icon={Coins} label="Held in the contract" value={rm(s.held_in_contract_myr)} hint="Donations not yet released or refunded" />
+                <Stat icon={Send} label="Released in total" value={rm(s.released_total_myr)} />
+                <Stat icon={Send} label="Released this week" value={rm(s.released_this_week_myr)} />
             </div>
             {s.pending.urgent > 0 && (
                 <Alert variant="destructive">

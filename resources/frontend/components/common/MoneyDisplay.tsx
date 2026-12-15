@@ -1,5 +1,5 @@
 import { useEthMyrRate } from '@/features/meta/hooks';
-import { formatEth, formatMyr, weiToMyr } from '@/lib/money';
+import { formatMyr, weiToMyr } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
 interface MoneyDisplayProps {
@@ -9,39 +9,20 @@ interface MoneyDisplayProps {
     myrPerEth?: string;
     /** An RM amount already worked out by the server (e.g. stored with a donation). */
     myr?: string | null;
-    /** "stacked": RM on top, ETH below (cards). "inline": one line (tables). */
+    /** Kept for callers: both layouts now show a single RM line. */
     layout?: 'stacked' | 'inline';
     className?: string;
 }
 
 /**
- * Money format (docs/20 §2): "≈ RM 2,700.00" (approximate, from the rate) with
- * the exact ETH amount as secondary text. Without a rate, only ETH is shown.
+ * Money format (docs/20 §2): "≈ RM 2,700.00". The front end shows money only in
+ * ringgit; the crypto amount stays on-chain and in MetaMask. Until the rate has
+ * loaded, a dash stands in for the number.
  */
-export function MoneyDisplay({ wei, myrPerEth, myr: fixedMyr, layout = 'stacked', className }: MoneyDisplayProps) {
+export function MoneyDisplay({ wei, myrPerEth, myr: fixedMyr, className }: MoneyDisplayProps) {
     const live = useEthMyrRate();
     const rate = myrPerEth ?? live.data?.myr_per_eth;
-    const eth = `${formatEth(wei)} ETH`;
-    const myr = fixedMyr ? `≈ RM ${formatMyr(fixedMyr)}` : rate ? `≈ RM ${weiToMyr(wei, rate)}` : null;
+    const myr = fixedMyr ? `≈ RM ${formatMyr(fixedMyr)}` : rate ? `≈ RM ${weiToMyr(wei, rate)}` : 'RM —';
 
-    if (layout === 'inline') {
-        return (
-            <span className={cn('tabular-nums', className)}>
-                {myr ? (
-                    <>
-                        <span className="font-semibold">{myr}</span> <span className="text-muted-foreground">· {eth}</span>
-                    </>
-                ) : (
-                    <span className="font-semibold">{eth}</span>
-                )}
-            </span>
-        );
-    }
-
-    return (
-        <span className={cn('inline-flex flex-col tabular-nums', className)}>
-            <span className="font-semibold">{myr ?? eth}</span>
-            {myr && <span className="text-sm text-muted-foreground">{eth}</span>}
-        </span>
-    );
+    return <span className={cn('font-semibold tabular-nums', className)}>{myr}</span>;
 }

@@ -177,6 +177,8 @@ export interface StageParams {
     stage: number;
     amount_wei: string;
     amount_eth: string;
+    /** The stage's planned RM amount. */
+    amount_myr: string | null;
     fundraiser: string;
     escrow_wei: string;
     /** The contract's rules, checked by the server (Q117). */
@@ -204,6 +206,9 @@ export interface DashboardStats {
     held_in_contract_eth: string;
     released_total_eth: string;
     released_this_week_eth: string;
+    held_in_contract_myr: string;
+    released_total_myr: string;
+    released_this_week_myr: string;
     campaigns: Record<string, number>;
     contract_paused: boolean;
 }

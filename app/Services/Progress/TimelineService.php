@@ -65,7 +65,7 @@ class TimelineService
         return $c->donations()->with('donor')->latest('confirmed_at')->limit(500)->get()->map(fn ($d) => $this->entry(
             'donation',
             $d->confirmed_at,
-            'Donation '.Wei::toEth((string) $d->amount_wei).' ETH (≈ RM '.$d->amount_myr.')',
+            'Donation ≈ '.Wei::rm((string) $d->amount_myr),
             $d->is_anonymous ? 'Anonymous' : ($d->donor?->name ?? 'Wallet '.substr($d->wallet_address, 0, 8).'…'),
             $d->tx_hash,
         ));
@@ -78,7 +78,7 @@ class TimelineService
         foreach ($c->stages()->with(['proofs' => fn ($q) => $q->where('status', ProofStatus::Approved)])->get() as $stage) {
             if ($stage->released_at) {
                 $rows->push($this->entry('release', $stage->released_at, "{$stage->title} released",
-                    Wei::toEth((string) $stage->amount_wei).' ETH to the organisation wallet', $stage->release_tx_hash, ['stage' => $stage->sequence]));
+                    Wei::rm((string) $stage->amount_myr).' to the organisation wallet', $stage->release_tx_hash, ['stage' => $stage->sequence]));
             }
 
             if ($stage->status === StageStatus::Unfunded) {

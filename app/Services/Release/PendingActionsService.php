@@ -77,7 +77,7 @@ class PendingActionsService
             ->where('type', CampaignType::Project)->where('status', CampaignStatus::Active)->where('deadline_at', '<', now())
             ->with('organization')->get()
             ->map(fn ($c) => $this->item('settle', $c->deadline_at, "Settle ended campaign: {$c->title}",
-                $c->organization->name.' · raised '.Wei::toEth((string) $c->raised_wei).' of '.Wei::toEth((string) $c->goal_wei).' ETH',
+                $c->organization->name.' · raised '.Wei::toRm((string) $c->raised_wei, $c->rate_myr_per_eth === null ? null : (string) $c->rate_myr_per_eth).' of '.Wei::toRm((string) $c->goal_wei, $c->rate_myr_per_eth === null ? null : (string) $c->rate_myr_per_eth),
                 ['campaign_id' => $c->ulid], urgent: true, action: 'finalize'));
     }
 
@@ -95,8 +95,8 @@ class PendingActionsService
 
                 $params = $this->release->stageParams($c, $stage);
 
-                return $this->item('weekly_due', $stage->release_at, "{$c->title} · {$stage->title} · {$params['amount_eth']} ETH",
-                    $c->organization->name.' · escrow '.Wei::toEth($params['escrow_wei']).' ETH',
+                return $this->item('weekly_due', $stage->release_at, "{$c->title} · {$stage->title} · ".Wei::rm((string) $stage->amount_myr),
+                    $c->organization->name.' · escrow '.Wei::toRm($params['escrow_wei'], $c->rate_myr_per_eth === null ? null : (string) $c->rate_myr_per_eth),
                     ['campaign_id' => $c->ulid, 'stage' => $stage->sequence], urgent: true,
                     action: $params['action'] ?? 'waiting_for_proof');
             })->filter()->values();

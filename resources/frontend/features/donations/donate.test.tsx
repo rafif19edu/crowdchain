@@ -72,11 +72,11 @@ describe('Donate amount', () => {
         installFakeEthereum({ account: LINKED });
     });
 
-    it('converts RM to ETH and enforces the minimum and the remaining goal', async () => {
+    it('shows only RM and enforces the minimum and the remaining goal', async () => {
         show();
         await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
         const input = await screen.findByLabelText('Other amount in RM');
-        expect(screen.getByText('= 0.004630 ETH')).toBeInTheDocument();
+        expect(screen.getByText('You donate RM 50.00.')).toBeInTheDocument();
 
         await userEvent.clear(input);
         await userEvent.type(input, '3');
@@ -85,11 +85,11 @@ describe('Donate amount', () => {
 
         await userEvent.clear(input);
         await userEvent.type(input, '5000');
-        expect(screen.getByText('Only ≈ RM 4,320.00 (0.4 ETH) is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
+        expect(screen.getByText('Only ≈ RM 4,320.00 is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Complete the goal in MetaMask' })).toBeEnabled();
 
         await userEvent.click(screen.getByRole('button', { name: 'RM 100' }));
-        expect(screen.getByText('= 0.009259 ETH')).toBeInTheDocument();
+        expect(screen.getByText('You donate RM 100.00.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeEnabled();
     });
 });
@@ -126,7 +126,7 @@ describe('Final donation (D-119)', () => {
         renderRoute(`/campaigns/${campaign.id}/${campaign.slug}`);
         await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
         await userEvent.click(await screen.findByRole('button', { name: 'RM 50' }));
-        expect(screen.getByText('Only ≈ RM 0.00 (0.00000000000000005 ETH) is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
+        expect(screen.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
         await userEvent.click(screen.getByRole('button', { name: 'Complete the goal in MetaMask' }));
 
         expect(await screen.findByText('Thank you for your donation!')).toBeInTheDocument();

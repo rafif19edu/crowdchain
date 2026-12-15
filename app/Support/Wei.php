@@ -30,6 +30,21 @@ final class Wei
             ->dividedBy(BigDecimal::of(10)->power(self::DECIMALS), 2, RoundingMode::HalfUp);
     }
 
+    /** wei -> "RM 1,234.56" for text users read (the app shows money only in ringgit). */
+    public static function toRm(string $wei, ?string $myrPerEth): string
+    {
+        return $myrPerEth === null ? 'RM —' : self::rm(self::toMyr($wei, $myrPerEth));
+    }
+
+    /** "1234.5" -> "RM 1,234.50". */
+    public static function rm(string $myr): string
+    {
+        $value = BigDecimal::of($myr)->toScale(2, RoundingMode::HalfUp);
+        [$int, $frac] = explode('.', (string) $value->abs());
+
+        return ($value->isNegative() ? '-' : '').'RM '.strrev(implode(',', str_split(strrev($int), 3))).'.'.$frac;
+    }
+
     /** wei -> ETH string with up to 18 decimals, trailing zeros trimmed. */
     public static function toEth(string $wei): string
     {

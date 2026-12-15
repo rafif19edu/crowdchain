@@ -243,7 +243,7 @@ export function OrganizationWizard({ existing, onDone, onCancel }: WizardProps) 
                                 <h2 id="step-bank" className="text-xl font-bold">
                                     Bank account
                                 </h2>
-                                <p className="text-sm text-muted-foreground">The account must be in the organisation&apos;s name. It is used when you convert released ETH to ringgit.</p>
+                                <p className="text-sm text-muted-foreground">The account must be in the organisation&apos;s name. It is used when you convert released funds to ringgit.</p>
                                 {text('bank_name', 'Bank', { list: 'bank-names', autoComplete: 'off' })}
                                 <datalist id="bank-names">
                                     {BANKS.map((b) => (

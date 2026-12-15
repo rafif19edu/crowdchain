@@ -49,7 +49,7 @@ export const handlers = [
     // The admin sidebar counts pending actions on every admin page (Q116).
     http.get(api('admin/pending-actions'), () => HttpResponse.json({ data: [], message: null, meta: { counts: emptyCounts } })),
     http.get(api('admin/dashboard'), () =>
-        envelope({ pending: emptyCounts, held_in_contract_eth: '0', released_total_eth: '0', released_this_week_eth: '0', campaigns: {}, contract_paused: false }),
+        envelope({ pending: emptyCounts, held_in_contract_eth: '0', released_total_eth: '0', released_this_week_eth: '0', held_in_contract_myr: '0.00', released_total_myr: '0.00', released_this_week_myr: '0.00', campaigns: {}, contract_paused: false }),
     ),
     // Every logged-in page polls notifications (Q120); My donations lists refunds (Q119).
     http.get(api('notifications'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, total: 0, last_page: 1, unread_count: 0 } })),

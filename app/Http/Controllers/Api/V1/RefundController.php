@@ -22,7 +22,7 @@ class RefundController extends Controller
     public function index(Request $request): JsonResponse
     {
         return ApiResponse::success($this->refunds->openRefunds($request->user())->map(fn ($r) => [
-            'campaign' => ['id' => $r['campaign']->ulid, 'onchain_id' => $r['campaign']->id, 'title' => $r['campaign']->title, 'status' => $r['campaign']->status->value, 'cancel_category' => $r['campaign']->cancel_category?->value],
+            'campaign' => ['id' => $r['campaign']->ulid, 'onchain_id' => $r['campaign']->id, 'title' => $r['campaign']->title, 'status' => $r['campaign']->status->value, 'cancel_category' => $r['campaign']->cancel_category?->value, 'rate_myr_per_eth' => $r['campaign']->rate_myr_per_eth],
             'refundable_wei' => $r['refundable_wei'],
             'refundable_eth' => Wei::toEth($r['refundable_wei']),
         ]));

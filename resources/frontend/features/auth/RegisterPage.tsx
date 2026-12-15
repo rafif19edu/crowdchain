@@ -18,7 +18,7 @@ import { type RegisterValues, registerSchema } from './schemas';
 const FIELDS = ['role', 'name', 'email', 'password', 'password_confirmation', 'consent'] as const;
 
 const ROLES = [
-    { value: 'donor', title: 'Donate', text: 'Support verified welfare organisations with test ETH.', icon: HeartHandshake },
+    { value: 'donor', title: 'Donate', text: 'Support verified welfare organisations with test funds.', icon: HeartHandshake },
     { value: 'fundraiser', title: 'Raise funds for an organisation', text: 'For JKM- or MAIN-registered organisations.', icon: Building2 },
 ] as const;
 

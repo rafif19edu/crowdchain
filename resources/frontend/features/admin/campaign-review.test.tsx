@@ -101,8 +101,8 @@ describe('Admin campaign review', () => {
 
         const dialog = await screen.findByRole('dialog');
         expect(await within(dialog).findByText('#9')).toBeInTheDocument();
-        expect(within(dialog).getByText('0.500000 ETH (rate RM 10,800 / ETH)')).toBeInTheDocument();
-        expect(within(dialog).getAllByText('0.250000 ETH')).toHaveLength(2);
+        expect(within(dialog).getByText("RM 5,400.00 (fixed at today's rate)")).toBeInTheDocument();
+        expect(within(dialog).getAllByText('RM 2,700.00')).toHaveLength(2);
         expect(within(dialog).getByText(params.docs_hash)).toBeInTheDocument();
 
         await userEvent.click(within(dialog).getByRole('button', { name: 'Sign in MetaMask' }));

@@ -6,7 +6,7 @@ import { TxLink } from '@/components/common/TxLink';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toApiError } from '@/lib/api/errors';
-import { formatEth } from '@/lib/money';
+import { formatRm } from '@/lib/money';
 import { sendCreateCampaign, waitForReceipt } from '@/lib/web3/escrow';
 import { WalletError } from '@/lib/web3/errors';
 import { useAdminWallet } from '@/lib/web3/useAdminWallet';
@@ -122,13 +122,13 @@ export function CreateOnChain({ campaign }: { campaign: Campaign }) {
                             <dd>{state.params.ctype === 0 ? 'Project' : 'Weekly'}</dd>
                             <dt className="text-muted-foreground">Goal</dt>
                             <dd className="font-medium">
-                                {formatEth(state.params.goal_wei, 6)} ETH (rate RM {Number(state.params.rate_myr_per_eth).toLocaleString('en-MY')} / ETH)
+                                {formatRm(state.params.goal_wei, state.params.rate_myr_per_eth)} (fixed at today&apos;s rate)
                             </dd>
                             {state.params.amounts.map((a, i) => (
                                 <div key={i} className="contents">
                                     <dt className="text-muted-foreground">{state.params.ctype === 0 ? `Milestone ${i + 1}` : `Week ${i + 1}`}</dt>
                                     <dd>
-                                        {formatEth(a, 6)} ETH
+                                        {formatRm(a, state.params.rate_myr_per_eth)}
                                         {state.params.times[i] ? ` · releases ${formatDateTime(new Date(state.params.times[i]! * 1000).toISOString())}` : ''}
                                     </dd>
                                 </div>

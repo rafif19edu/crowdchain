@@ -16,8 +16,8 @@ const STEPS = [
         body: 'In MetaMask, open the network menu, turn on "Show test networks" and choose Sepolia. CrowdChain can also switch or add the network for you when you link your wallet.',
     },
     {
-        title: 'Get free test ETH',
-        body: 'Sepolia ETH has no real value. Use a Sepolia faucet to send some to your wallet address; it is needed for donations and gas fees. Linking your wallet does not need any ETH.',
+        title: 'Get free test funds',
+        body: 'Sepolia test funds have no real value. Use a Sepolia faucet to send some to your wallet address; they are needed for donations and network fees. Linking your wallet does not need any funds.',
         link: { href: 'https://www.alchemy.com/faucets/ethereum-sepolia', label: 'Sepolia faucet' },
     },
     {

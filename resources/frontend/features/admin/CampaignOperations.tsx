@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StageList, stageNumber } from '@/features/campaigns/StageList';
-import { formatEth } from '@/lib/money';
+import { formatMyr, formatRm } from '@/lib/money';
 import { formatDate } from '@/lib/utils';
 import type { Campaign, Stage } from '@/types/campaign';
 import { ChainActionDialog, type PreparedAction } from './ChainActionDialog';
@@ -57,6 +57,9 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
         if (completed) refresh();
     };
 
+    const rate = campaign.rate_myr_per_eth;
+    const rm = (wei: string) => (rate ? formatRm(wei, rate) : '—');
+
     const label = (s: { sequence: number; title: string }) => (campaign.type === 'weekly' ? `Week ${stageNumber(s.sequence)}` : s.title);
 
     const prepareStage = async (sequence: number): Promise<PreparedAction> => {
@@ -67,8 +70,8 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
             call: p.action === 'release' ? { fn: 'releaseStage', args: [p.id, p.stage] } : unfunded ? { fn: 'markUnfunded', args: [p.id, p.stage] } : null,
             summary: [
                 ['Stage', `${stage ? label(stage) : `Stage ${stageNumber(sequence)}`} (index ${p.stage} on-chain)`],
-                ['Amount', `${p.amount_eth} ETH`],
-                ['Escrow balance', `${formatEth(p.escrow_wei, 6)} ETH`],
+                ['Amount', p.amount_myr ? `RM ${formatMyr(p.amount_myr)}` : rm(p.amount_wei)],
+                ['Escrow balance', rm(p.escrow_wei)],
                 ['Paid to', <code key="w" className="font-mono text-xs">{p.fundraiser}</code>],
             ],
             checks: unfunded ? undefined : p.checks,
@@ -197,7 +200,7 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
                     call: { fn: 'finalize', args: [campaign.onchain_id!] },
                     summary: [
                         ['Campaign', `#${campaign.onchain_id}`],
-                        ['Raised', `${campaign.raised.eth} of ${campaign.goal.eth} ETH`],
+                        ['Raised', `${rm(campaign.raised.wei ?? '0')} of ${rm(campaign.goal.wei ?? '0')}`],
                         ['Deadline', formatDate(campaign.deadline_at)],
                     ],
                     signLabel: 'Settle in MetaMask',

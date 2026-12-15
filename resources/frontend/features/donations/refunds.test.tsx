@@ -10,7 +10,7 @@ import { api, envelope, loginAs, makeUser, meta, server } from '@/test/server';
 const LINKED = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8';
 const TX = `0x${'6'.repeat(64)}`;
 const refund = {
-    campaign: { id: 'c9', onchain_id: 9, title: 'Cancelled roof repair', status: 'cancelled', cancel_category: 'fraud' },
+    campaign: { id: 'c9', onchain_id: 9, title: 'Cancelled roof repair', status: 'cancelled', cancel_category: 'fraud', rate_myr_per_eth: '10800.00' },
     refundable_wei: '18000000000000000',
     refundable_eth: '0.018',
 };
@@ -43,7 +43,7 @@ describe('Refunds (Q119)', () => {
         renderRoute('/dashboard/donations');
         expect(await screen.findByText('The campaign was cancelled.')).toBeInTheDocument();
         await userEvent.click(screen.getByRole('button', { name: 'Connect MetaMask' }));
-        await userEvent.click(await screen.findByRole('button', { name: 'Claim 0.018000 ETH' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Claim RM 194.40' }));
         expect(await screen.findByText(/Refund sent to your wallet/)).toBeInTheDocument();
         expect(send).toHaveBeenCalledWith(meta.chain.contract_address, { fn: 'claimRefund', args: [9] });
         await waitFor(() => expect(confirmed).toEqual({ tx_hash: TX }));
