@@ -80,7 +80,6 @@ export function ProofReviewPage() {
                                 <dt className="text-muted-foreground">Released</dt>
                                 <dd>
                                     RM {p.stage.amount_myr ?? '—'}
-                                    {p.stage.amount_eth ? ` (${p.stage.amount_eth} ETH)` : ''}
                                 </dd>
                                 <dt className="text-muted-foreground">Spent</dt>
                                 <dd className="font-medium">RM {senToRm(toSen(p.amount_spent_myr) ?? 0n)}</dd>

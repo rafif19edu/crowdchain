@@ -42,7 +42,7 @@ export function ProjectPlan({ form, limits }: { form: Form; limits: PlanLimits }
     return (
         <div className="grid gap-5">
             <div className="grid gap-5 sm:grid-cols-2">
-                <Field id="goal_myr" label="Goal (RM)" required error={errors.goal_myr?.message} hint={`RM ${limits.project_goal_myr.min.toLocaleString('en-MY')} – ${limits.project_goal_myr.max.toLocaleString('en-MY')}. Converted to ETH when the admin approves.`}>
+                <Field id="goal_myr" label="Goal (RM)" required error={errors.goal_myr?.message} hint={`RM ${limits.project_goal_myr.min.toLocaleString('en-MY')} – ${limits.project_goal_myr.max.toLocaleString('en-MY')}. Fixed at the exchange rate when the admin approves.`}>
                     <Input inputMode="decimal" {...fieldA11y('goal_myr', errors.goal_myr?.message, true)} {...form.register('goal_myr')} />
                 </Field>
                 <Field id="duration_days" label="Fundraising period (days)" required error={errors.duration_days?.message} hint={deadline ? `Donations close around ${deadline}.` : `${limits.project_duration_days.min}–${limits.project_duration_days.max} days.`}>

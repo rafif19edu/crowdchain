@@ -23,6 +23,7 @@ const params = (o: Partial<StageParams> = {}): StageParams => ({
     stage: 1,
     amount_wei: '250000000000000000',
     amount_eth: '0.25',
+    amount_myr: '2700.00',
     fundraiser: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8',
     escrow_wei: '250000000000000000',
     checks: [
@@ -76,7 +77,8 @@ describe('Release dialog (Q117)', () => {
             }),
         );
         const dialog = await openRelease();
-        expect(await within(dialog).findByText('0.25 ETH')).toBeInTheDocument();
+        expect(await within(dialog).findAllByText('RM 2,700.00')).toHaveLength(2);
+        expect(within(dialog).queryByText(/ETH/)).not.toBeInTheDocument();
         await userEvent.click(within(dialog).getByRole('button', { name: 'Connect the admin wallet' }));
         await userEvent.click(await within(dialog).findByRole('button', { name: 'Release in MetaMask' }));
         expect(await within(dialog).findByText('Released to the organisation wallet.')).toBeInTheDocument();
@@ -148,7 +150,7 @@ describe('Release dialog (Q117)', () => {
 describe('Pending actions (Q116)', () => {
     const items: PendingAction[] = [
         { type: 'proof_overdue', due_at: '2026-12-01T00:00:00+08:00', title: 'Rumah Kasih · Buy new mattresses', detail: 'No proof 31 days after release', urgent: true, action: 'review_case', campaign_id: 'c1', stage: 0 },
-        { type: 'release_request', due_at: '2026-12-05T00:00:00+08:00', title: 'Release · Bed frames', detail: '0.25 ETH', urgent: false, action: 'release', campaign_id: 'c1', stage: 1 },
+        { type: 'release_request', due_at: '2026-12-05T00:00:00+08:00', title: 'Release · Bed frames', detail: 'RM 2,700.00', urgent: false, action: 'release', campaign_id: 'c1', stage: 1 },
         { type: 'proof', due_at: '2026-12-06T00:00:00+08:00', title: 'Proof · Rumah Kasih', detail: 'RM 2,700', urgent: false, action: 'review_proof', campaign_id: 'c1', proof_id: 'p9' },
         { type: 'organization', due_at: null, title: 'Pusat Harapan', detail: 'JKM', urgent: false, action: 'verify', organization_id: 'o5' },
     ];
@@ -184,14 +186,17 @@ describe('Admin dashboard (Q121)', () => {
                     held_in_contract_eth: '1.2',
                     released_total_eth: '0.75',
                     released_this_week_eth: '0.25',
+                    held_in_contract_myr: '12960.00',
+                    released_total_myr: '8100.00',
+                    released_this_week_myr: '2700.00',
                     campaigns: { active: 2, funded: 1, completed: 0 },
                     contract_paused: true,
                 }),
             ),
         );
         renderRoute('/admin');
-        expect(await screen.findByText('1.2000 ETH')).toBeInTheDocument();
-        expect(screen.getByText('0.7500 ETH')).toBeInTheDocument();
+        expect(await screen.findByText('RM 12,960.00')).toBeInTheDocument();
+        expect(screen.getByText('RM 8,100.00')).toBeInTheDocument();
         expect(screen.getByText('2 urgent')).toBeInTheDocument();
         expect(screen.getByText(/The escrow contract is paused/)).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Active\s*2/ })).toHaveAttribute('href', '/admin/campaigns?status=active');

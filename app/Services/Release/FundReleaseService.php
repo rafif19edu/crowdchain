@@ -87,7 +87,8 @@ class FundReleaseService
 
         $checks[] = ['label' => 'It is the next stage in order', 'ok' => $isNext];
         $checks[] = ['label' => 'Previous proof is recorded on-chain', 'ok' => $proofOk];
-        $checks[] = ['label' => 'Escrow '.Wei::toEth($escrow).' ETH covers '.Wei::toEth((string) $stage->amount_wei).' ETH', 'ok' => $enough];
+        $rate = $campaign->rate_myr_per_eth !== null ? (string) $campaign->rate_myr_per_eth : null;
+        $checks[] = ['label' => 'Escrow '.Wei::toRm($escrow, $rate).' covers '.Wei::toRm((string) $stage->amount_wei, $rate), 'ok' => $enough];
 
         $releasable = collect($checks)->every(fn ($c) => $c['ok']);
         $canMarkUnfunded = $campaign->type === CampaignType::Weekly && ! $enough && $isNext && ($stage->release_at?->isPast() ?? false);
@@ -97,6 +98,7 @@ class FundReleaseService
             'stage' => $stage->sequence,
             'amount_wei' => (string) $stage->amount_wei,
             'amount_eth' => Wei::toEth((string) $stage->amount_wei),
+            'amount_myr' => $stage->amount_myr !== null ? (string) $stage->amount_myr : null,
             'fundraiser' => $campaign->organization->user->wallet_address,
             'escrow_wei' => $escrow,
             'checks' => $checks,

@@ -10,7 +10,7 @@ const items: AppNotification[] = [
     { id: 'n1', data: { type: 'refund_available', campaign_id: 'c9', campaign_title: 'Roof repair', reason: 'The campaign was cancelled.' }, read_at: null, created_at: '2026-12-07T10:00:00+08:00' },
     {
         id: 'n2',
-        data: { type: 'stage_released', campaign_id: 'c1', campaign_title: 'New mattresses', stage: 0, stage_title: 'Buy mattresses', amount_eth: '0.25', tx_hash: null },
+        data: { type: 'stage_released', campaign_id: 'c1', campaign_title: 'New mattresses', stage: 0, stage_title: 'Buy mattresses', amount_eth: '0.25', amount_myr: '2700.00', tx_hash: null },
         read_at: '2026-12-06T10:00:00+08:00',
         created_at: '2026-12-06T09:00:00+08:00',
     },
@@ -30,7 +30,7 @@ describe('Notifications (Q120)', () => {
         expect(screen.getByText('Refund available')).toBeInTheDocument();
         expect(screen.getByText('The campaign was cancelled. Claim it from My donations.')).toBeInTheDocument();
         expect(screen.getByText('Buy mattresses released')).toBeInTheDocument();
-        expect(screen.getByText('0.25 ETH from “New mattresses” went to the organisation.')).toBeInTheDocument();
+        expect(screen.getByText('RM 2,700.00 from “New mattresses” went to the organisation.')).toBeInTheDocument();
         const nav = screen.getByRole('navigation', { name: 'Dashboard' });
         expect(within(nav).getByRole('link', { name: /Notifications/ })).toHaveTextContent('1');
         // A donor's refund notice opens My donations.

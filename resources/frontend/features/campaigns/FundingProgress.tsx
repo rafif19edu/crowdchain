@@ -9,7 +9,7 @@ export function daysLeft(deadline: string | null, now = new Date()): number | nu
     return Math.max(0, Math.ceil((new Date(deadline).getTime() - now.getTime()) / 86_400_000));
 }
 
-/** Raised vs goal with a progress bar (exact ETH, approximate RM). */
+/** Raised vs goal with a progress bar (in ringgit). */
 export function FundingProgress({ campaign, size = 'md' }: { campaign: Campaign; size?: 'sm' | 'md' }) {
     const raised = campaign.raised.wei ?? '0';
     const goal = campaign.goal.wei ?? '0';
@@ -32,7 +32,7 @@ export function FundingProgress({ campaign, size = 'md' }: { campaign: Campaign;
                 <span className="grid">
                     <MoneyDisplay wei={raised} myrPerEth={campaign.rate_myr_per_eth ?? undefined} layout="inline" className={size === 'sm' ? 'text-sm' : ''} />
                     <span className="text-xs text-muted-foreground">
-                        {pct}% of {campaign.goal.myr_approx ? `≈ RM ${Number(campaign.goal.myr_approx).toLocaleString('en-MY', { minimumFractionDigits: 2 })}` : `${campaign.goal.eth} ETH`} goal
+                        {pct}% of {campaign.goal.myr_approx ? `≈ RM ${Number(campaign.goal.myr_approx).toLocaleString('en-MY', { minimumFractionDigits: 2 })}` : 'RM —'} goal
                     </span>
                 </span>
                 {days !== null && <span className="text-xs font-medium text-muted-foreground">{days === 0 ? 'Ends today' : `${days} day${days === 1 ? '' : 's'} left`}</span>}

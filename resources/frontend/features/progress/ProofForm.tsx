@@ -103,8 +103,7 @@ export function ProofForm({ campaignId, stage, label, open, onOpenChange }: Proo
                     <DialogHeader>
                         <DialogTitle>Proof of spending: {label}</DialogTitle>
                         <DialogDescription>
-                            Released: RM {stage.amount_myr ?? '—'}
-                            {stage.amount_eth ? ` (${stage.amount_eth} ETH)` : ''}. The next stage can be released only after this proof is approved and recorded on the blockchain.
+                            Released: RM {stage.amount_myr ?? '—'}. The next stage can be released only after this proof is approved and recorded on the blockchain.
                         </DialogDescription>
                     </DialogHeader>
                     <FormError message={formError} />
@@ -127,7 +126,7 @@ export function ProofForm({ campaignId, stage, label, open, onOpenChange }: Proo
                     </Field>
                     {file('invoice', 'Invoice or receipt', true)}
                     {file('transfer_slip', 'Bank transfer slip', true)}
-                    {file('exchange_statement', 'ETH to RM exchange statement (optional)', false, 'If you converted the released ETH to ringgit.')}
+                    {file('exchange_statement', 'Currency exchange statement (optional)', false, 'If you converted the released funds to ringgit.')}
                     <Alert variant="warning">
                         <ShieldAlert aria-hidden />
                         <AlertDescription>

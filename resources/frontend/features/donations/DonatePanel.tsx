@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useMe } from '@/features/auth/hooks';
 import { useEthMyrRate, useMetaOptions } from '@/features/meta/hooks';
-import { formatEth, myrToWei, weiToMyr } from '@/lib/money';
+import { formatMyr, myrToWei, weiToMyr } from '@/lib/money';
 import { networkName } from '@/lib/web3/network';
 import { useWallet } from '@/lib/web3/useWallet';
 import { WalletError } from '@/lib/web3/errors';
@@ -20,11 +20,6 @@ import type { Campaign } from '@/types/campaign';
 import { useDonate } from './useDonate';
 
 const PRESETS = ['20', '50', '100', '200'];
-
-/** Every wei, without trailing zeros: "0.00000000000000005" (for the exact final donation). */
-function exactEth(wei: string): string {
-    return formatEth(wei, 18).replace(/\.?0+$/, '');
-}
 
 function minutesAgo(iso: string): number {
     return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -98,7 +93,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
                 <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
                     <li>Function: donate</li>
                     <li>Contract: {shortHash(meta?.chain.contract_address ?? '')}</li>
-                    <li>Amount: {wei ? (completesGoal ? exactEth(wei) : formatEth(wei, 6)) : '…'} ETH plus a small gas fee</li>
+                    <li>Amount: {wei && ratePerEth ? `≈ RM ${weiToMyr(wei, ratePerEth)}` : '…'} plus a small network fee (MetaMask shows it in crypto)</li>
                     <li>Network: {networkName(meta?.chain.chain_id)}</li>
                 </ul>
             </div>
@@ -280,13 +275,13 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
                     {amountError ??
                         (wei
                             ? completesGoal
-                                ? `Only ≈ RM ${remainingMyr} (${exactEth(wei)} ETH) is left. We will send exactly that amount to complete the goal.`
-                                : `= ${formatEth(wei, 6)} ETH`
+                                ? `Only ≈ RM ${remainingMyr} is left. We will send exactly that amount to complete the goal.`
+                                : `You donate RM ${formatMyr(myr.trim())}.`
                             : 'Loading the exchange rate…')}
                 </p>
                 {rate.data && (
                     <p className="text-xs text-muted-foreground">
-                        Rate RM {Number(rate.data.myr_per_eth).toLocaleString('en-MY')} per ETH, updated {minutesAgo(rate.data.fetched_at)} min ago
+                        Converted at today&apos;s exchange rate, updated {minutesAgo(rate.data.fetched_at)} min ago
                         {rate.data.is_stale && ' (the live rate is unavailable; this is the last known rate)'}.
                     </p>
                 )}
@@ -304,7 +299,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
 
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                Your ETH is held by the escrow smart contract and released to the organisation only stage by stage, after the admin checks the proof of spending.
+                Your donation is held by the escrow smart contract and released to the organisation only stage by stage, after the admin checks the proof of spending.
             </p>
         </div>
     );

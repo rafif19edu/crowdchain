@@ -13,10 +13,10 @@ import { TrustScoreBadge } from './TrustScoreBadge';
 import { TxLink } from './TxLink';
 
 describe('MoneyDisplay', () => {
-    it('shows ≈ RM from the live rate with the exact ETH amount', async () => {
+    it('shows ≈ RM from the live rate and never ETH', async () => {
         renderWithProviders(<MoneyDisplay wei="250000000000000000" />);
         expect(await screen.findByText('≈ RM 2,700.00')).toBeInTheDocument();
-        expect(screen.getByText('0.2500 ETH')).toBeInTheDocument();
+        expect(screen.queryByText(/ETH/)).not.toBeInTheDocument();
     });
 
     it('uses a fixed rate when given (e.g. the rate stored with a donation)', () => {
@@ -24,11 +24,11 @@ describe('MoneyDisplay', () => {
         expect(screen.getByText('≈ RM 9,000.00')).toBeInTheDocument();
     });
 
-    it('falls back to ETH only when the rate is unavailable', async () => {
+    it('shows a dash, not ETH, when the rate is unavailable', async () => {
         server.use(http.get(api('rates/eth-myr'), () => HttpResponse.json({ message: 'Rate unavailable.', errors: null }, { status: 503 })));
         renderWithProviders(<MoneyDisplay wei="250000000000000000" />);
-        expect(await screen.findByText('0.2500 ETH')).toBeInTheDocument();
-        expect(screen.queryByText(/RM/)).not.toBeInTheDocument();
+        expect(await screen.findByText('RM —')).toBeInTheDocument();
+        expect(screen.queryByText(/ETH/)).not.toBeInTheDocument();
     });
 });
 

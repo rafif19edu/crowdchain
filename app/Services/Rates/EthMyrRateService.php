@@ -42,7 +42,7 @@ class EthMyrRateService
             $last = ExchangeRate::latest('fetched_at')->first();
 
             if (! $last) {
-                throw new RuntimeException('The ETH/MYR rate is unavailable right now.', previous: $e);
+                throw new RuntimeException('The exchange rate is unavailable right now.', previous: $e);
             }
 
             return ['myr_per_eth' => $last->myr_per_eth, 'fetched_at' => $last->fetched_at, 'source' => $last->source, 'is_stale' => true];

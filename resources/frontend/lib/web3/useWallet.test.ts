@@ -80,7 +80,7 @@ describe('toWalletError', () => {
         expect(toWalletError(rpcError(-32002)).message).toMatch(/already waiting/);
         expect(toWalletError(rpcError(4100)).message).toMatch(/locked/);
         expect(toWalletError({ code: 'ACTION_REJECTED' }).message).toMatch(/cancelled/);
-        expect(toWalletError(new Error('insufficient funds for gas * price + value')).message).toMatch(/enough test ETH/);
+        expect(toWalletError(new Error('insufficient funds for gas * price + value')).message).toMatch(/enough test funds/);
         expect(toWalletError({ info: { error: { code: 4001 } } }).message).toMatch(/cancelled/);
     });
 });

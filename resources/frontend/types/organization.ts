@@ -64,7 +64,7 @@ export const DOCUMENT_LABELS: Record<string, string> = {
     premises_photo: 'Premises photo',
     proof_invoice: 'Invoice or receipt',
     proof_transfer_slip: 'Bank transfer slip',
-    proof_exchange_statement: 'ETH to RM exchange statement',
+    proof_exchange_statement: 'Currency exchange statement',
     campaign_support: 'Supporting document',
 };
 

@@ -18,3 +18,10 @@ it('does exact big-number arithmetic and hex conversion', function () {
         ->and(Wei::fromHex('0x0'))->toBe('0')
         ->and(Wei::toHex('255'))->toBe('0xff');
 });
+
+it('formats amounts as ringgit for text users read', function () {
+    expect(Wei::rm('1234.5'))->toBe('RM 1,234.50')
+        ->and(Wei::rm('0'))->toBe('RM 0.00')
+        ->and(Wei::toRm('250000000000000000', '10800.00'))->toBe('RM 2,700.00')
+        ->and(Wei::toRm('250000000000000000', null))->toBe('RM —');
+});

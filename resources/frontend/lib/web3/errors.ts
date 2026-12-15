@@ -29,7 +29,7 @@ export function toWalletError(error: unknown): WalletError {
     if (code === -32002) return new WalletError('MetaMask is already waiting for you. Open the MetaMask window to continue.', code);
     if (code === 4100) return new WalletError('MetaMask is locked or this site is not connected. Unlock MetaMask and connect again.', code);
     if (code === 4902) return new WalletError('This network is not in MetaMask yet.', code);
-    if (code === 'INSUFFICIENT_FUNDS' || /insufficient funds/i.test(raw)) return new WalletError('Your wallet does not have enough test ETH for this transaction and its gas fee.', code);
+    if (code === 'INSUFFICIENT_FUNDS' || /insufficient funds/i.test(raw)) return new WalletError('Your wallet does not have enough test funds for this transaction and its gas fee.', code);
 
     return new WalletError(raw ? `MetaMask error: ${raw}` : 'MetaMask could not complete the request. Please try again.', code);
 }

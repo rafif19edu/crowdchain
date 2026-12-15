@@ -41,7 +41,7 @@ describe('Cancel campaign (Q118)', () => {
         renderRoute(`/admin/campaigns/${campaign.id}`);
         await userEvent.click(await screen.findByRole('button', { name: 'Cancel campaign' }));
         const form = await screen.findByRole('dialog');
-        expect(within(form).getByText('0.100000 ETH becomes claimable by donors.')).toBeInTheDocument();
+        expect(within(form).getByText('RM 1,080.00 becomes claimable by donors.')).toBeInTheDocument();
 
         await userEvent.click(within(form).getByRole('button', { name: 'Continue' }));
         expect(within(form).getByText('Choose why the campaign is cancelled.')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('Restore', () => {
 
 describe('Emergency stop (FR-FR-09)', () => {
     const dashboard = (paused: boolean) =>
-        envelope({ pending: emptyCounts, held_in_contract_eth: '0', released_total_eth: '0', released_this_week_eth: '0', campaigns: {}, contract_paused: paused });
+        envelope({ pending: emptyCounts, held_in_contract_eth: '0', released_total_eth: '0', released_this_week_eth: '0', held_in_contract_myr: '0.00', released_total_myr: '0.00', released_this_week_myr: '0.00', campaigns: {}, contract_paused: paused });
 
     it('pauses the contract', async () => {
         installFakeEthereum({ account: ADMIN });

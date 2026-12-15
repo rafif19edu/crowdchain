@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { formatEth } from '@/lib/money';
+import { formatRm } from '@/lib/money';
 import type { Campaign } from '@/types/campaign';
 import { ChainActionDialog } from './ChainActionDialog';
 import { CANCEL_CATEGORIES, confirmCancel, useRefreshAdmin } from './hooks';
@@ -30,6 +30,7 @@ export function CancelCampaign({ campaign }: { campaign: Campaign }) {
     const raised = BigInt(campaign.raised.wei ?? '0');
     const released = BigInt(campaign.released.wei ?? '0');
     const refundPool = raised > released ? raised - released : 0n;
+    const refundRm = campaign.rate_myr_per_eth ? formatRm(refundPool, campaign.rate_myr_per_eth) : 'The unreleased balance';
     const errors = {
         category: touched && !category ? 'Choose why the campaign is cancelled.' : undefined,
         reason: touched && reason.trim().length < 10 ? 'Write at least 10 characters.' : undefined,
@@ -78,7 +79,7 @@ export function CancelCampaign({ campaign }: { campaign: Campaign }) {
                         <Alert variant="destructive">
                             <AlertTriangle aria-hidden />
                             <AlertDescription>
-                                <p>{formatEth(refundPool, 6)} ETH becomes claimable by donors.</p>
+                                <p>{refundRm} becomes claimable by donors.</p>
                             </AlertDescription>
                         </Alert>
                         <Field id="cancel-category" label="Why" required error={errors.category}>
@@ -127,7 +128,7 @@ export function CancelCampaign({ campaign }: { campaign: Campaign }) {
                         ['Campaign', `#${campaign.onchain_id}`],
                         ['Category', CANCEL_CATEGORIES.find((c) => c.value === category)?.label ?? category],
                         ['Reason', reason.trim()],
-                        ['Refund pool', `${formatEth(refundPool, 6)} ETH`],
+                        ['Refund pool', refundRm],
                     ],
                     signLabel: 'Cancel in MetaMask',
                     confirm: (hash) => confirmCancel(campaign.id, { tx_hash: hash, category, reason: reason.trim() }),

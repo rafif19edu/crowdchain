@@ -11,7 +11,7 @@ import { useMe } from '@/features/auth/hooks';
 import { useMetaOptions } from '@/features/meta/hooks';
 import { apiGet, apiSend } from '@/lib/api/client';
 import { toApiError } from '@/lib/api/errors';
-import { formatEth } from '@/lib/money';
+import { formatRm } from '@/lib/money';
 import { sendEscrowCall, waitForReceipt } from '@/lib/web3/escrow';
 import { WalletError } from '@/lib/web3/errors';
 import { networkName } from '@/lib/web3/network';
@@ -20,7 +20,7 @@ import { shortHash } from '@/lib/utils';
 import type { CampaignStatus } from '@/types/api';
 
 interface OpenRefund {
-    campaign: { id: string; onchain_id: number; title: string; status: CampaignStatus; cancel_category: string | null };
+    campaign: { id: string; onchain_id: number; title: string; status: CampaignStatus; cancel_category: string | null; rate_myr_per_eth: string | null };
     refundable_wei: string;
     refundable_eth: string;
 }
@@ -47,6 +47,8 @@ function RefundRow({ refund }: { refund: OpenRefund }) {
         queryFn: () => apiGet<{ refundable_wei: string }>(`campaigns/${refund.campaign.id}/refundable`),
     });
     const amount = live.data?.refundable_wei ?? refund.refundable_wei;
+    const rate = refund.campaign.rate_myr_per_eth;
+    const amountRm = rate ? formatRm(amount, rate) : null;
     const linked = user?.wallet_address?.toLowerCase() ?? null;
     const chainId = meta?.chain.chain_id ?? null;
 
@@ -96,7 +98,7 @@ function RefundRow({ refund }: { refund: OpenRefund }) {
         action = (
             <Button size="sm" onClick={() => void claim()} disabled={state.step !== 'idle' || amount === '0'}>
                 <RotateCcw aria-hidden />
-                {state.step === 'sign' ? 'Confirm in MetaMask…' : `Claim ${formatEth(amount, 6)} ETH`}
+                {state.step === 'sign' ? 'Confirm in MetaMask…' : amountRm ? `Claim ${amountRm}` : 'Claim refund'}
             </Button>
         );
 
@@ -109,7 +111,7 @@ function RefundRow({ refund }: { refund: OpenRefund }) {
                     </Link>
                     <p className="text-sm text-muted-foreground">{WHY[refund.campaign.status] ?? 'Part of your donation can be claimed back.'}</p>
                 </div>
-                <p className="font-semibold tabular-nums">{formatEth(amount, 6)} ETH</p>
+                <p className="font-semibold tabular-nums">{amountRm ?? '—'}</p>
             </div>
             <FormError message={error} />
             {state.step === 'pending' && (

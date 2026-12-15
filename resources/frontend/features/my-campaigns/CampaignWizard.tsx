@@ -281,7 +281,7 @@ export function CampaignWizard({ campaign, initialStep = 0 }: WizardProps) {
                             </div>
                         )}
                         <p className="text-sm text-muted-foreground">
-                            After you submit you cannot change the plan. The admin checks your documents, converts the amounts to ETH and creates the campaign on the blockchain.
+                            After you submit you cannot change the plan. The admin checks your documents, fixes the amounts at the exchange rate and creates the campaign on the blockchain.
                         </p>
                     </section>
                 )}

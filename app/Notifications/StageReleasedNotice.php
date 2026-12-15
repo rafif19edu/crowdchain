@@ -19,12 +19,12 @@ class StageReleasedNotice extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $eth = Wei::toEth((string) $this->stage->amount_wei);
+        $rm = Wei::rm((string) $this->stage->amount_myr);
 
         return (new MailMessage)
             ->subject("{$this->stage->title} released")
             ->greeting('Hello '.$notifiable->name.',')
-            ->line("{$eth} ETH for {$this->stage->title} was sent to your organisation wallet.")
+            ->line("{$rm} for {$this->stage->title} was sent to your organisation wallet.")
             ->line('Upload the supplier invoice and bank transfer slip within 30 days.')
             ->action('Submit proof', url("/dashboard/campaigns/{$this->stage->campaign->ulid}"));
     }
@@ -38,6 +38,7 @@ class StageReleasedNotice extends Notification
             'stage' => $this->stage->sequence,
             'stage_title' => $this->stage->title,
             'amount_eth' => Wei::toEth((string) $this->stage->amount_wei),
+            'amount_myr' => (string) $this->stage->amount_myr,
             'tx_hash' => $this->stage->release_tx_hash,
         ];
     }

@@ -1,3 +1,4 @@
+import { formatMyr } from '@/lib/money';
 import type { Role } from '@/types/api';
 import type { AppNotification } from './hooks';
 
@@ -37,7 +38,7 @@ export function describeNotification(n: AppNotification, role: Role): { title: s
         case 'stage_released':
             return {
                 title: `${str(d.stage_title) || `Stage ${stageNo(d.stage)}`} released`,
-                body: `${str(d.amount_eth)} ETH from “${title}” went to the organisation.`,
+                body: d.amount_myr ? `RM ${formatMyr(str(d.amount_myr))} from “${title}” went to the organisation.` : `Funds from “${title}” went to the organisation.`,
                 to: campaignLink,
             };
         case 'refund_available':

@@ -9,7 +9,7 @@ import { useCampaigns } from './hooks';
 
 const STEPS = [
     { icon: ShieldCheck, title: 'Verified organisations', text: 'Only care centres and tahfiz schools registered with JKM or a state Islamic religious council can raise funds. The admin checks every certificate.' },
-    { icon: HandCoins, title: 'Donations held in escrow', text: 'Your test ETH goes to a smart contract on Ethereum, not to a person. Anyone can check the balance on the blockchain.' },
+    { icon: HandCoins, title: 'Donations held in escrow', text: 'Your donation goes to a smart contract on Ethereum, not to a person. Anyone can check the balance on the blockchain.' },
     { icon: FileCheck2, title: 'Released stage by stage', text: 'Each milestone or week is released only after the proof of spending for the previous one is approved and its fingerprint recorded on-chain.' },
 ];
 
