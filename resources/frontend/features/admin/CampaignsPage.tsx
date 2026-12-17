@@ -53,7 +53,7 @@ export function CampaignsPage() {
                     {
                         header: 'Campaign',
                         cell: (c) => (
-                            <Link to={`/admin/campaigns/${c.id}`} className="font-semibold text-primary hover:underline">
+                            <Link to={`/admin/campaigns/${c.id}`} className="font-semibold text-link hover:underline">
                                 {c.title}
                             </Link>
                         ),

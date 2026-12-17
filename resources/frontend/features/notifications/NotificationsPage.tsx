@@ -44,7 +44,7 @@ export function NotificationsPage() {
                     {items.map((n) => {
                         const d = describeNotification(n, user.role);
                         return (
-                            <li key={n.id} className={cn('flex flex-wrap items-start gap-3 rounded-xl border bg-background p-4', !n.read_at && 'border-primary/30 bg-accent/40')}>
+                            <li key={n.id} className={cn('flex flex-wrap items-start gap-3 rounded-xl border bg-card p-4', !n.read_at && 'border-primary/30 bg-accent/40')}>
                                 <div className="grid min-w-0 flex-1 gap-1">
                                     <p className="flex items-center gap-2 font-semibold">
                                         {!n.read_at && <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden />}

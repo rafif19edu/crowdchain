@@ -87,7 +87,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
         return (
             <div className="grid gap-3" role="status">
                 <p className="flex items-center gap-2 font-semibold">
-                    <Wallet className="size-5 text-primary" aria-hidden />
+                    <Wallet className="size-5 text-link" aria-hidden />
                     Confirm in your MetaMask window
                 </p>
                 <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
@@ -103,7 +103,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
         return (
             <div className="grid gap-3 rounded-xl bg-accent p-4" role="status">
                 <p className="flex items-center gap-2 font-semibold">
-                    <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+                    <Loader2 className="size-5 animate-spin text-link" aria-hidden />
                     Waiting for 1 confirmation…
                 </p>
                 <TxLink hash={state.hash} />
@@ -155,7 +155,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
             <Notice>
                 <p>
                     Verify your email before donating.{' '}
-                    <Link to="/verify-email" className="font-semibold text-primary hover:underline">
+                    <Link to="/verify-email" className="font-semibold text-link hover:underline">
                         Verify email
                     </Link>
                 </p>
@@ -167,7 +167,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
             <Notice>
                 <p>
                     Link your MetaMask wallet first. Donations must come from your linked wallet.{' '}
-                    <Link to="/dashboard/profile" className="font-semibold text-primary hover:underline">
+                    <Link to="/dashboard/profile" className="font-semibold text-link hover:underline">
                         Link wallet
                     </Link>
                 </p>
@@ -200,7 +200,7 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
             <Notice>
                 <p>
                     Install MetaMask to donate.{' '}
-                    <Link to="/guide/metamask" className="font-semibold text-primary hover:underline">
+                    <Link to="/guide/metamask" className="font-semibold text-link hover:underline">
                         MetaMask guide
                     </Link>
                 </p>

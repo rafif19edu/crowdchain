@@ -19,7 +19,7 @@ export function DonationFeed({ campaignId }: { campaignId: string }) {
 
     return (
         <div className="grid gap-4">
-            <ul className="divide-y rounded-xl border bg-background">
+            <ul className="divide-y rounded-xl border bg-card">
                 {donations.data.data.map((d) => (
                     <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                         <span className="grid">

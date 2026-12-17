@@ -92,7 +92,7 @@ export function OverviewPage() {
                 <CardContent>
                     <ol className="grid gap-3">
                         {tasks.map((t) => (
-                            <li key={t.title} className={cn('flex flex-wrap items-center gap-3 rounded-xl border p-4', !t.done && 'bg-background')}>
+                            <li key={t.title} className={cn('flex flex-wrap items-center gap-3 rounded-xl border p-4', !t.done && 'bg-card')}>
                                 {t.done ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
                                 <div className="min-w-0 flex-1">
                                     <p className="flex flex-wrap items-center gap-2 font-semibold">

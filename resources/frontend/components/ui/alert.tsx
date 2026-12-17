@@ -10,7 +10,7 @@ const alertVariants = cva('relative grid w-full grid-cols-[0_1fr] items-start ga
             success: 'border-success/20 bg-success-soft text-foreground [&>svg]:text-success',
             warning: 'border-warning/20 bg-warning-soft text-foreground [&>svg]:text-warning',
             destructive: 'border-destructive/20 bg-destructive-soft text-foreground [&>svg]:text-destructive',
-            accent: 'border-primary/15 bg-accent text-foreground [&>svg]:text-primary',
+            accent: 'border-primary/15 bg-accent text-foreground [&>svg]:text-link',
         },
     },
     defaultVariants: { variant: 'default' },

@@ -70,13 +70,13 @@ export function MyCampaignsPage() {
                         <p>
                             Before creating a campaign:{' '}
                             {!verified && (
-                                <Link to="/dashboard/organization" className="font-semibold text-primary hover:underline">
+                                <Link to="/dashboard/organization" className="font-semibold text-link hover:underline">
                                     get your organisation verified
                                 </Link>
                             )}
                             {!verified && !user?.wallet_address && ' and '}
                             {!user?.wallet_address && (
-                                <Link to="/dashboard/profile" className="font-semibold text-primary hover:underline">
+                                <Link to="/dashboard/profile" className="font-semibold text-link hover:underline">
                                     link the wallet that receives the funds
                                 </Link>
                             )}
@@ -104,7 +104,7 @@ export function MyCampaignsPage() {
                     {
                         header: 'Campaign',
                         cell: (c) => (
-                            <Link to={`/dashboard/campaigns/${c.id}`} className="font-semibold text-primary hover:underline">
+                            <Link to={`/dashboard/campaigns/${c.id}`} className="font-semibold text-link hover:underline">
                                 {c.title}
                             </Link>
                         ),

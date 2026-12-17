@@ -42,7 +42,7 @@ export function UpdatesTab({ campaign }: { campaign: Campaign }) {
     return (
         <div className="grid gap-4">
             {updates.data.data.map((u) => (
-                <article key={u.id} className="grid gap-3 rounded-xl border bg-background p-4">
+                <article key={u.id} className="grid gap-3 rounded-xl border bg-card p-4">
                     <p className="text-xs text-muted-foreground">
                         {formatDateTime(u.posted_at)}
                         {u.stage && ` · ${stageLabel(campaign, u.stage)}`}

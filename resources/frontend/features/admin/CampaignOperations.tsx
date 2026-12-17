@@ -134,7 +134,7 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <CalendarPlus className="size-5 text-primary" aria-hidden /> Extension requested
+                            <CalendarPlus className="size-5 text-link" aria-hidden /> Extension requested
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-3 text-sm">

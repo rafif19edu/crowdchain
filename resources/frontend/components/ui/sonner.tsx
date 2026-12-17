@@ -1,11 +1,11 @@
 import type * as React from 'react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
-// shadcn/ui toaster (Sonner), light theme only (Option A).
+// shadcn/ui toaster (Sonner), dark brand theme.
 function Toaster(props: ToasterProps) {
     return (
         <Sonner
-            theme="light"
+            theme="dark"
             position="top-right"
             richColors
             closeButton

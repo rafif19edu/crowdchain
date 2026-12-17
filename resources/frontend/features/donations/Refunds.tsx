@@ -79,8 +79,8 @@ function RefundRow({ refund }: { refund: OpenRefund }) {
 
     let action: React.ReactNode;
     if (meta?.chain.paused) action = <p className="text-sm text-warning">Refunds are paused by the CrowdChain admin.</p>;
-    else if (!linked) action = <Link to="/dashboard/profile" className="text-sm font-semibold text-primary hover:underline">Link your wallet to claim</Link>;
-    else if (!wallet.installed) action = <Link to="/guide/metamask" className="text-sm font-semibold text-primary hover:underline">Install MetaMask to claim</Link>;
+    else if (!linked) action = <Link to="/dashboard/profile" className="text-sm font-semibold text-link hover:underline">Link your wallet to claim</Link>;
+    else if (!wallet.installed) action = <Link to="/guide/metamask" className="text-sm font-semibold text-link hover:underline">Install MetaMask to claim</Link>;
     else if (!wallet.account)
         action = (
             <Button size="sm" variant="soft" onClick={() => void wallet.connect().catch((e: unknown) => setError(e instanceof WalletError ? e.message : 'MetaMask could not connect.'))}>
@@ -103,10 +103,10 @@ function RefundRow({ refund }: { refund: OpenRefund }) {
         );
 
     return (
-        <li className="grid gap-2 rounded-xl border bg-background p-4">
+        <li className="grid gap-2 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <Link to={`/campaigns/${refund.campaign.id}`} className="font-semibold text-primary hover:underline">
+                    <Link to={`/campaigns/${refund.campaign.id}`} className="font-semibold text-link hover:underline">
                         {refund.campaign.title}
                     </Link>
                     <p className="text-sm text-muted-foreground">{WHY[refund.campaign.status] ?? 'Part of your donation can be claimed back.'}</p>

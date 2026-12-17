@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 // shadcn/ui table. Wide tables scroll inside their own box (docs/20 §7).
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
     return (
-        <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-xl border bg-background">
+        <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-xl border bg-card">
             <table data-slot="table" className={cn('w-full caption-bottom text-sm', className)} {...props} />
         </div>
     );

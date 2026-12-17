@@ -49,7 +49,7 @@ export function ProofsPage() {
                     {
                         header: 'Proof',
                         cell: (p) => (
-                            <Link to={`/admin/proofs/${p.id}`} className="font-semibold text-primary hover:underline">
+                            <Link to={`/admin/proofs/${p.id}`} className="font-semibold text-link hover:underline">
                                 Stage {stageNumber(p.stage.sequence)}: {p.stage.title}
                             </Link>
                         ),

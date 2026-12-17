@@ -123,7 +123,7 @@ export function DashboardPage() {
                     <AlertDescription>
                         <p>
                             {s.pending.urgent} urgent item{s.pending.urgent === 1 ? '' : 's'} (overdue proofs, ended campaigns or weekly releases due).{' '}
-                            <Link to="/admin/pending" className="font-semibold text-primary hover:underline">
+                            <Link to="/admin/pending" className="font-semibold text-link hover:underline">
                                 Open the queue
                             </Link>
                         </p>

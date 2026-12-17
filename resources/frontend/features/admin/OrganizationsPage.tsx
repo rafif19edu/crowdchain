@@ -59,7 +59,7 @@ export function OrganizationsPage() {
                     {
                         header: 'Organisation',
                         cell: (o) => (
-                            <Link to={`/admin/organizations/${o.id}`} className="font-semibold text-primary hover:underline">
+                            <Link to={`/admin/organizations/${o.id}`} className="font-semibold text-link hover:underline">
                                 {o.name}
                             </Link>
                         ),

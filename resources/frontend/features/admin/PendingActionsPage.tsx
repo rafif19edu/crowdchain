@@ -77,7 +77,7 @@ export function PendingActionsPage() {
                     {shown.map((item, i) => {
                         const link = actionLink(item);
                         return (
-                            <li key={`${item.type}-${item.campaign_id ?? item.organization_id}-${item.stage ?? item.proof_id ?? i}`} className={cn('flex flex-wrap items-center gap-4 rounded-xl border bg-background p-4', item.urgent && 'border-destructive/30')}>
+                            <li key={`${item.type}-${item.campaign_id ?? item.organization_id}-${item.stage ?? item.proof_id ?? i}`} className={cn('flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4', item.urgent && 'border-destructive/30')}>
                                 <div className="grid min-w-0 flex-1 gap-1">
                                     <p className="flex flex-wrap items-center gap-2">
                                         <Badge variant={item.urgent ? 'destructive' : 'neutral'}>

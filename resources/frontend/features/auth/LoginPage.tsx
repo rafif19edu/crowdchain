@@ -57,7 +57,7 @@ export function LoginPage() {
             footer={
                 <>
                     New to CrowdChain?{' '}
-                    <Link to="/register" className="font-semibold text-primary hover:underline">
+                    <Link to="/register" className="font-semibold text-link hover:underline">
                         Create an account
                     </Link>
                 </>
@@ -84,7 +84,7 @@ export function LoginPage() {
                             </div>
                         )}
                     />
-                    <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+                    <Link to="/forgot-password" className="text-sm font-medium text-link hover:underline">
                         Forgot password?
                     </Link>
                 </div>
