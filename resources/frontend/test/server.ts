@@ -51,6 +51,9 @@ export const handlers = [
     http.get(api('admin/dashboard'), () =>
         envelope({ pending: emptyCounts, held_in_contract_eth: '0', released_total_eth: '0', released_this_week_eth: '0', held_in_contract_myr: '0.00', released_total_myr: '0.00', released_this_week_myr: '0.00', campaigns: {}, contract_paused: false }),
     ),
+    // The admin dashboard lists active campaigns to watch and the latest audit entries.
+    http.get(api('admin/campaigns'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, per_page: 20, total: 0, last_page: 1 } })),
+    http.get(api('admin/audit-logs'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, per_page: 20, total: 0, last_page: 1 } })),
     // Every logged-in page polls notifications (Q120); My donations lists refunds (Q119).
     http.get(api('notifications'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, total: 0, last_page: 1, unread_count: 0 } })),
     http.get(api('my/refunds'), () => envelope([])),

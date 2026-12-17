@@ -21,6 +21,8 @@ const TYPES: { type: PendingAction['type']; label: string }[] = [
     { type: 'extension', label: 'Extensions' },
 ];
 
+export const PENDING_TYPE_LABELS: Record<string, string> = Object.fromEntries(TYPES.map((t) => [t.type, t.label]));
+
 /** Where each item is resolved (Q116). Release and settle open their dialog directly. */
 export function actionLink(item: PendingAction): { to: string; label: string } {
     const campaign = `/admin/campaigns/${item.campaign_id}`;
