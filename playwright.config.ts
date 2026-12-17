@@ -14,6 +14,9 @@ export default defineConfig({
     fullyParallel: false,
     workers: 1,
     retries: 0,
+    // php artisan serve answers one request at a time (no workers on Windows), so a
+    // logged-in page that fires several API calls can need more than the default 5 s.
+    expect: { timeout: 15_000 },
     forbidOnly: !!process.env.CI,
     reporter: [['list'], ['html', { open: 'never' }]],
     use: {
