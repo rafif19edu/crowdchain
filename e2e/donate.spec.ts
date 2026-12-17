@@ -18,7 +18,7 @@ test('a donor donates RM 50 through the escrow contract', async ({ page }) => {
 
     await page.getByRole('button', { name: 'Connect MetaMask' }).click();
     await page.getByRole('button', { name: 'RM 50' }).click();
-    await expect(page.getByText('= 0.004630 ETH')).toBeVisible();
+    await expect(page.getByText('You donate RM 50.00.')).toBeVisible();
     await page.getByLabel(/Donate anonymously/).click();
     await page.getByRole('button', { name: 'Continue in MetaMask' }).click();
 
@@ -48,7 +48,7 @@ test('the final donation sends exactly the wei left, so the goal is reached (D-1
 
     await page.getByRole('button', { name: 'Connect MetaMask' }).click();
     await page.getByRole('button', { name: 'RM 50' }).click();
-    await expect(page.getByText('Only ≈ RM 0.00 (0.00000000000000005 ETH) is left. We will send exactly that amount to complete the goal.')).toBeVisible();
+    await expect(page.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeVisible();
     await page.getByRole('button', { name: 'Complete the goal in MetaMask' }).click();
 
     await expect(page.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
