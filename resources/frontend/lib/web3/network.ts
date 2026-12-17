@@ -42,3 +42,10 @@ export function addChainParams(chainId: number) {
         ...(net.blockExplorerUrls ? { blockExplorerUrls: net.blockExplorerUrls } : {}),
     };
 }
+
+/** "the Ethereum Sepolia test network" — for footers and notes that say no real money is involved. */
+export function networkDescription(chainId: number | null | undefined): string {
+    if (chainId === 11155111) return 'the Ethereum Sepolia test network';
+    if (chainId === 31337) return 'a local Ethereum test network (Hardhat)';
+    return chainId == null ? 'an Ethereum test network' : `Ethereum network ${networkName(chainId)}`;
+}

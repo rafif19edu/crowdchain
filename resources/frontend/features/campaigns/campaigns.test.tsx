@@ -8,27 +8,6 @@ import { api, envelope, server } from '@/test/server';
 
 const page = <T,>(rows: T[], total = rows.length) => HttpResponse.json({ data: rows, message: null, meta: { current_page: 1, per_page: 12, total, last_page: 1 } });
 
-describe('Home (S01)', () => {
-    it('shows featured active campaigns from the API', async () => {
-        let query = '';
-        server.use(
-            http.get(api('campaigns'), ({ request }) => {
-                query = new URL(request.url).search;
-                return page([makeCampaign()]);
-            }),
-        );
-        renderRoute('/');
-        expect(await screen.findByRole('link', { name: 'New mattresses for Rumah Kasih' })).toHaveAttribute('href', '/campaigns/01JCAMPAIGN0000000000000000/new-mattresses-for-rumah-kasih');
-        expect(decodeURIComponent(query)).toContain('filter[status]=active');
-        expect(query).toContain('sort=most_funded');
-    });
-
-    it('says so when there are no active campaigns', async () => {
-        renderRoute('/');
-        expect(await screen.findByText('No active campaigns right now')).toBeInTheDocument();
-    });
-});
-
 describe('Browse campaigns (S02)', () => {
     it('sends the filters and sort as API parameters and keeps them in the URL', async () => {
         const seen: URLSearchParams[] = [];

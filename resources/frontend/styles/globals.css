@@ -1,12 +1,13 @@
-/* CrowdChain theme: Option A "Light Purple" (docs/20-design-system.md). */
+/* CrowdChain theme: Option A "Light Purple" (docs/20-design-system.md), with the
+   brand typefaces (Unbounded + Manrope). The landing page uses the dark brand scope below. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/700.css';
-@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/unbounded/600.css';
+@import '@fontsource/unbounded/700.css';
 
 @source '../';
 
@@ -50,11 +51,52 @@
     --admin-sidebar-foreground: #c9c2d9;
 
     --shadow-raised: 0 8px 24px rgba(23, 20, 31, 0.08);
+
+    /* Brand palette (CrowdChain logo guide). */
+    --cc-deep: #0f0a1f;
+    --cc-violet: #500060;
+    --cc-purple: #8000a0;
+    --cc-magenta: #c026d3;
+    --cc-glow: #e879f9;
+}
+
+/*
+ * Dark brand scope for the landing page. It swaps the semantic tokens, so the
+ * shared components (buttons, cards, badges, skeletons) follow without forks.
+ */
+.theme-landing {
+    color-scheme: dark;
+    --background: var(--cc-deep);
+    --foreground: #ffffff;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-foreground: #ffffff;
+    --primary: var(--cc-purple);
+    --primary-hover: #9512b8;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(255, 255, 255, 0.06);
+    --secondary-foreground: #ffffff;
+    --accent: rgba(232, 121, 249, 0.14);
+    --accent-foreground: var(--cc-glow);
+    --muted: rgba(255, 255, 255, 0.06);
+    --muted-foreground: #b8aecb;
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.14);
+    --ring: var(--cc-glow);
+
+    --success: #4ade80;
+    --success-soft: rgba(74, 222, 128, 0.14);
+    --warning: #fbbf24;
+    --warning-soft: rgba(251, 191, 36, 0.14);
+    --destructive-soft: rgba(248, 113, 113, 0.14);
+    --info: #93c5fd;
+    --info-soft: rgba(147, 197, 253, 0.14);
+
+    --shadow-raised: 0 18px 48px rgba(128, 0, 160, 0.28);
 }
 
 @theme inline {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Unbounded', 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
     --radius-sm: calc(var(--radius) - 2px);
     --radius-md: var(--radius);
@@ -94,6 +136,12 @@
     --color-admin-sidebar-foreground: var(--admin-sidebar-foreground);
 
     --shadow-raised: var(--shadow-raised);
+
+    --color-cc-deep: var(--cc-deep);
+    --color-cc-violet: var(--cc-violet);
+    --color-cc-purple: var(--cc-purple);
+    --color-cc-magenta: var(--cc-magenta);
+    --color-cc-glow: var(--cc-glow);
 }
 
 @layer base {
@@ -113,11 +161,29 @@
     h1,
     h2 {
         @apply font-display;
+        letter-spacing: -0.02em;
     }
 
     /* Visible focus ring for keyboard users (docs/20 §7). */
     :focus-visible {
-        outline: 2px solid var(--primary);
+        outline: 2px solid var(--ring);
         outline-offset: 2px;
+    }
+}
+
+@layer utilities {
+    /* Magenta-to-glow text used for brand accents on dark grounds. */
+    .text-brand-gradient {
+        background: linear-gradient(100deg, #f5b8ff 0%, var(--cc-glow) 45%, var(--cc-magenta) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    /* Subtle glass panel for cards on the dark landing page. */
+    .glass {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
     }
 }
