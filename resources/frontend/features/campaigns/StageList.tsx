@@ -23,7 +23,7 @@ export function StageList({ campaign, stages, renderAction }: { campaign: Campai
     return (
         <ol className="grid gap-3">
             {stages.map((stage) => (
-                <li key={stage.sequence} className={cn('flex gap-4 rounded-xl border bg-background p-4', stage.status === 'released' && 'border-success/30')}>
+                <li key={stage.sequence} className={cn('flex gap-4 rounded-xl border bg-card p-4', stage.status === 'released' && 'border-success/30')}>
                     <span
                         className={cn(
                             'flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',

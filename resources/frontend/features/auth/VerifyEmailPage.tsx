@@ -25,7 +25,7 @@ export function VerifyEmailPage() {
         >
             <div className="grid gap-4">
                 <div className="flex items-start gap-3 rounded-xl bg-accent p-4 text-sm">
-                    <MailCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    <MailCheck className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />
                     <p>Until your email is verified you can browse campaigns, but you cannot link a wallet, donate or submit an organisation.</p>
                 </div>
                 <Button

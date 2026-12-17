@@ -13,7 +13,7 @@ import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { Brand } from './Brand';
 import { PausedBanner } from './PausedBanner';
 
-/** Public pages: top navigation bar + max-width content (docs/20 §6). The home page uses the dark brand theme. */
+/** Public pages: top navigation bar + max-width content (docs/20 §6), on the dark brand theme. */
 export function PublicLayout() {
     const { data: user } = useMe();
     const { data: meta } = useMetaOptions();
@@ -36,18 +36,18 @@ export function PublicLayout() {
     );
 
     return (
-        <div className={cn('flex min-h-dvh flex-col', isHome && 'theme-landing bg-background text-foreground')}>
+        <div className={cn('flex min-h-dvh flex-col', isHome && 'theme-landing')}>
             <PausedBanner />
             <header className={cn('sticky top-0 z-40 border-b backdrop-blur', isHome ? 'bg-background/70' : 'bg-background/95')}>
                 <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 sm:px-6">
-                    <Brand tone={isHome ? 'dark' : 'light'} />
+                    <Brand tone="dark" />
                     <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
                         {PUBLIC_NAV.map((item) => (
                             <NavLink
                                 key={item.to}
                                 to={item.to}
                                 className={({ isActive }) =>
-                                    cn('rounded-md px-3 py-2 text-sm font-medium hover:bg-muted', isActive ? 'text-primary' : 'text-muted-foreground')
+                                    cn('rounded-md px-3 py-2 text-sm font-medium hover:bg-muted', isActive ? 'text-link' : 'text-muted-foreground')
                                 }
                             >
                                 {item.label}
@@ -56,7 +56,7 @@ export function PublicLayout() {
                     </nav>
                     {/* One bell for every screen size: beside the account links, or beside the phone menu button. */}
                     <div className="ml-auto flex items-center gap-2">
-                        <NotificationBell tone={isHome ? 'dark' : 'light'} />
+                        <NotificationBell tone="dark" />
                         <div className="hidden items-center gap-2 md:flex">{accountLinks}</div>
                     </div>
 
@@ -88,7 +88,7 @@ export function PublicLayout() {
                 <Outlet />
             </main>
 
-            <footer className={cn('border-t', isHome ? 'bg-black/20' : 'bg-muted')}>
+            <footer className={'border-t bg-black/20'}>
                 <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
                     <p>CrowdChain · Final Year Project, UPSI</p>
                     <p>Runs on {networkDescription(meta?.chain.chain_id)}. No real money is involved.</p>

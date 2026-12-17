@@ -93,7 +93,7 @@ export function WalletCard() {
                         <AlertDescription>
                             <p>
                                 Verify your email before linking a wallet.{' '}
-                                <Link to="/verify-email" className="font-semibold text-primary hover:underline">
+                                <Link to="/verify-email" className="font-semibold text-link hover:underline">
                                     Verify email
                                 </Link>
                             </p>
@@ -110,7 +110,7 @@ export function WalletCard() {
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <Wallet className="size-5 text-primary" aria-hidden />
+                    <Wallet className="size-5 text-link" aria-hidden />
                     Wallet
                 </CardTitle>
                 <CardDescription>
@@ -186,12 +186,12 @@ export function WalletCard() {
                                 {!wallet.installed && (
                                     <p className="text-sm text-muted-foreground">
                                         Install the MetaMask browser extension, then reload this page.{' '}
-                                        <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                                        <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
                                             Get MetaMask
                                             <ExternalLink className="size-3.5" aria-hidden />
                                         </a>{' '}
                                         ·{' '}
-                                        <Link to="/guide/metamask" className="font-semibold text-primary hover:underline">
+                                        <Link to="/guide/metamask" className="font-semibold text-link hover:underline">
                                             Step-by-step guide
                                         </Link>
                                     </p>

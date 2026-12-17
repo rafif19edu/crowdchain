@@ -47,7 +47,7 @@ export function RegisterPage() {
             footer={
                 <>
                     Already have an account?{' '}
-                    <Link to="/login" className="font-semibold text-primary hover:underline">
+                    <Link to="/login" className="font-semibold text-link hover:underline">
                         Log in
                     </Link>
                 </>
@@ -69,7 +69,7 @@ export function RegisterPage() {
                                         className={cn('flex cursor-pointer items-start gap-3 rounded-xl border p-4 font-normal', field.value === value && 'border-primary bg-accent')}
                                     >
                                         <RadioGroupItem id={`role-${value}`} value={value} className="mt-0.5" />
-                                        <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                                        <Icon className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />
                                         <span className="grid gap-1">
                                             <span className="font-semibold">{title}</span>
                                             <span className="text-sm text-muted-foreground">{text}</span>

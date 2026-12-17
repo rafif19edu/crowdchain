@@ -1,5 +1,5 @@
-/* CrowdChain theme: Option A "Light Purple" (docs/20-design-system.md), with the
-   brand typefaces (Unbounded + Manrope). The landing page uses the dark brand scope below. */
+/* CrowdChain theme: dark brand theme across the app (brand guide colours), with the
+   brand typefaces (Unbounded + Manrope). Replaces Option A "Light Purple" from docs/20. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource/manrope/400.css';
@@ -14,62 +14,17 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+    color-scheme: dark;
     --radius: 0.5rem;
 
-    --background: #ffffff;
-    --foreground: #17141f;
-    --card: #ffffff;
-    --card-foreground: #17141f;
-    --popover: #ffffff;
-    --popover-foreground: #17141f;
-
-    --primary: #6d28d9;
-    --primary-hover: #5b21b6;
-    --primary-foreground: #ffffff;
-    --secondary: #ffffff;
-    --secondary-foreground: #17141f;
-    --accent: #f3eeff;
-    --accent-foreground: #5b21b6;
-    --muted: #f8f7fb;
-    --muted-foreground: #5c5768;
-    --border: #e6e3ee;
-    --input: #e6e3ee;
-    --ring: #6d28d9;
-
-    --success: #15803d;
-    --success-soft: #ecfdf3;
-    --warning: #b45309;
-    --warning-soft: #fff7ed;
-    --destructive: #b91c1c;
-    --destructive-soft: #fef2f2;
-    --destructive-foreground: #ffffff;
-    --info: #1d4ed8;
-    --info-soft: #eff6ff;
-
-    --brand-night: #1b0b33;
-    --admin-sidebar: #17141f;
-    --admin-sidebar-foreground: #c9c2d9;
-
-    --shadow-raised: 0 8px 24px rgba(23, 20, 31, 0.08);
-
-    /* Brand palette (CrowdChain logo guide). */
-    --cc-deep: #0f0a1f;
-    --cc-violet: #500060;
-    --cc-purple: #8000a0;
-    --cc-magenta: #c026d3;
-    --cc-glow: #e879f9;
-}
-
-/*
- * Dark brand scope for the landing page. It swaps the semantic tokens, so the
- * shared components (buttons, cards, badges, skeletons) follow without forks.
- */
-.theme-landing {
-    color-scheme: dark;
+    /* Dark brand theme for the whole app (Deep Purple grounds, Vibrant Purple primary). */
     --background: var(--cc-deep);
     --foreground: #ffffff;
-    --card: rgba(255, 255, 255, 0.04);
+    --card: #160e2b;
     --card-foreground: #ffffff;
+    --popover: #1b1233;
+    --popover-foreground: #ffffff;
+
     --primary: var(--cc-purple);
     --primary-hover: #9512b8;
     --primary-foreground: #ffffff;
@@ -80,18 +35,40 @@
     --muted: rgba(255, 255, 255, 0.06);
     --muted-foreground: #b8aecb;
     --border: rgba(255, 255, 255, 0.1);
-    --input: rgba(255, 255, 255, 0.14);
+    --input: rgba(255, 255, 255, 0.16);
     --ring: var(--cc-glow);
+    /* Text in the primary colour (links, active items): Neon Pink reads on dark grounds, Vibrant Purple does not. */
+    --link: var(--cc-glow);
 
     --success: #4ade80;
     --success-soft: rgba(74, 222, 128, 0.14);
     --warning: #fbbf24;
     --warning-soft: rgba(251, 191, 36, 0.14);
+    --destructive: #f87171;
     --destructive-soft: rgba(248, 113, 113, 0.14);
+    --destructive-foreground: #1a0510;
     --info: #93c5fd;
     --info-soft: rgba(147, 197, 253, 0.14);
 
+    --brand-night: #1b0b33;
+    /* Dashboard sidebars: a shade off the page ground; the admin one is darker so admins know where they are. */
+    --sidebar: #130b25;
+    --admin-sidebar: #08050f;
+    --admin-sidebar-foreground: #c9c2d9;
+
     --shadow-raised: 0 18px 48px rgba(128, 0, 160, 0.28);
+
+    /* Brand palette (CrowdChain logo guide). */
+    --cc-deep: #0f0a1f;
+    --cc-violet: #500060;
+    --cc-purple: #8000a0;
+    --cc-magenta: #c026d3;
+    --cc-glow: #e879f9;
+}
+
+/* The landing page keeps its see-through glass cards over the hero visuals. */
+.theme-landing {
+    --card: rgba(255, 255, 255, 0.04);
 }
 
 @theme inline {
@@ -113,6 +90,7 @@
     --color-primary: var(--primary);
     --color-primary-hover: var(--primary-hover);
     --color-primary-foreground: var(--primary-foreground);
+    --color-link: var(--link);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-accent: var(--accent);
@@ -132,6 +110,7 @@
     --color-info: var(--info);
     --color-info-soft: var(--info-soft);
     --color-brand-night: var(--brand-night);
+    --color-sidebar: var(--sidebar);
     --color-admin-sidebar: var(--admin-sidebar);
     --color-admin-sidebar-foreground: var(--admin-sidebar-foreground);
 
@@ -156,6 +135,11 @@
     body {
         @apply bg-background text-foreground font-sans antialiased;
         font-variant-numeric: tabular-nums;
+        /* Faint brand glow at the top of every page. */
+        background-image:
+            radial-gradient(60rem 28rem at 85% -10%, rgba(192, 38, 211, 0.1), transparent 70%),
+            radial-gradient(50rem 24rem at 0% -5%, rgba(128, 0, 160, 0.12), transparent 70%);
+        background-repeat: no-repeat;
     }
 
     h1,

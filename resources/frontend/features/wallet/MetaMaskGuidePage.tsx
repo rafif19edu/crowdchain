@@ -51,7 +51,7 @@ export function MetaMaskGuidePage() {
                             <CardContent className="grid gap-2 text-muted-foreground">
                                 <p>{step.body}</p>
                                 {step.link && (
-                                    <a href={step.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 font-semibold text-primary hover:underline">
+                                    <a href={step.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 font-semibold text-link hover:underline">
                                         {step.link.label}
                                         <ExternalLink className="size-3.5" aria-hidden />
                                         <span className="sr-only">(opens in a new tab)</span>

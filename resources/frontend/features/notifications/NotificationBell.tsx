@@ -26,7 +26,7 @@ export function NotificationBell({ tone = 'light' }: { tone?: 'light' | 'dark' }
                 <Button variant="ghost" size="icon" className={cn('relative', tone === 'dark' && 'text-white hover:bg-white/10')} aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}>
                     <Bell />
                     {unread > 0 && (
-                        <span className="absolute top-1.5 right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-white" aria-hidden>
+                        <span className="absolute top-1.5 right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground" aria-hidden>
                             {unread > 9 ? '9+' : unread}
                         </span>
                     )}
@@ -71,7 +71,7 @@ export function NotificationBell({ tone = 'light' }: { tone?: 'light' | 'dark' }
                     </ul>
                 )}
                 <div className="border-t px-4 py-2 text-center">
-                    <Link to="/notifications" className="text-sm font-semibold text-primary hover:underline" onClick={() => setOpen(false)}>
+                    <Link to="/notifications" className="text-sm font-semibold text-link hover:underline" onClick={() => setOpen(false)}>
                         See all notifications
                     </Link>
                 </div>

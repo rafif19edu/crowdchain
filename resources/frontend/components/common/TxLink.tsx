@@ -35,7 +35,7 @@ export function TxLink({ hash, kind = 'tx', className }: TxLinkProps) {
             target="_blank"
             rel="noopener noreferrer"
             title={hash}
-            className={cn('inline-flex items-center gap-1 font-mono text-sm text-primary hover:underline', className)}
+            className={cn('inline-flex items-center gap-1 font-mono text-sm text-link hover:underline', className)}
         >
             {label}
             <ExternalLink className="size-3.5" aria-hidden />

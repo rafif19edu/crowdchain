@@ -15,7 +15,7 @@ export function differenceText(proof: Proof): string {
 /** An approved proof as donors see it (FR-PP-07, FR-PP-08). */
 export function ProofCard({ proof, label }: { proof: Proof; label: string }) {
     return (
-        <article className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border bg-background p-4">
+        <article className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border bg-card p-4">
             <header className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold">{label}</h3>
                 <span className="text-xs text-muted-foreground">Approved {formatDate(proof.reviewed_at)}</span>

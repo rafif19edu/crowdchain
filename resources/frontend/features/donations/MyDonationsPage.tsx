@@ -49,7 +49,7 @@ export function MyDonationsPage() {
                         cell: (d) =>
                             d.campaign ? (
                                 <span className="grid gap-1">
-                                    <Link to={`/campaigns/${d.campaign.id}`} className="font-semibold text-primary hover:underline">
+                                    <Link to={`/campaigns/${d.campaign.id}`} className="font-semibold text-link hover:underline">
                                         {d.campaign.title}
                                     </Link>
                                     <StatusBadge kind="campaign" status={d.campaign.status} />

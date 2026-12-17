@@ -45,7 +45,7 @@ export function ProofReviewPage() {
                     <span className="flex flex-wrap items-center gap-2">
                         <StatusBadge kind="proof" status={p.status} />
                         {p.campaign && (
-                            <Link to={`/admin/campaigns/${p.campaign.id}`} className="text-primary hover:underline">
+                            <Link to={`/admin/campaigns/${p.campaign.id}`} className="text-link hover:underline">
                                 {p.campaign.title}
                             </Link>
                         )}

@@ -2,8 +2,8 @@ import { Link } from 'react-router';
 import { LogoMark } from '@/components/brand/LogoMark';
 import { cn } from '@/lib/utils';
 
-/** CrowdChain logo: cube mark + Unbounded wordmark. `tone="dark"` is for dark grounds (admin sidebar, landing page). */
-export function Brand({ tone = 'light', subtitle, className }: { tone?: 'light' | 'dark'; subtitle?: string; className?: string }) {
+/** CrowdChain logo: cube mark + Unbounded wordmark. `tone="light"` is for light grounds; the app is dark, so "dark" is the default. */
+export function Brand({ tone = 'dark', subtitle, className }: { tone?: 'light' | 'dark'; subtitle?: string; className?: string }) {
     return (
         <Link to="/" className={cn('flex items-center gap-2.5 rounded-md', className)} aria-label="CrowdChain home">
             <LogoMark className="w-8 shrink-0" />

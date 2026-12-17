@@ -12,21 +12,21 @@ import { UserMenu } from './UserMenu';
 
 interface SidebarLayoutProps {
     items: NavItem[];
-    /** "light" for donors and fundraisers, "dark" for the admin area (docs/20 §1). */
+    /** "light" for donors and fundraisers (brand sidebar), "dark" for the admin area (near-black sidebar). */
     tone: 'light' | 'dark';
     subtitle: string;
     /** Counts for items with a `badge` key. */
     badges?: Partial<Record<NonNullable<NavItem['badge']>, number>>;
 }
 
-/** Dashboard shell: left sidebar (240–260 px) + light grey content (docs/20 §6). */
+/** Dashboard shell: left sidebar (240–260 px) + content on the dark brand ground. */
 export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutProps) {
     const [open, setOpen] = useState(false);
     const dark = tone === 'dark';
 
     const sidebar = (
-        <div className={cn('flex h-full flex-col gap-6 p-4', dark ? 'bg-admin-sidebar' : 'bg-background')}>
-            <Brand tone={tone} subtitle={subtitle} className="px-2 pt-1" />
+        <div className={cn('flex h-full flex-col gap-6 p-4', dark ? 'bg-admin-sidebar' : 'bg-sidebar')}>
+            <Brand tone="dark" subtitle={subtitle} className="px-2 pt-1" />
             <nav aria-label="Dashboard" className="flex flex-1 flex-col gap-1" onClick={() => setOpen(false)}>
                 {items.map(({ to, label, icon: Icon, end, badge }) => (
                     <NavLink
@@ -36,13 +36,11 @@ export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutPr
                         className={({ isActive }) =>
                             cn(
                                 'flex h-11 items-center gap-3 rounded-md px-3 text-[15px] font-medium transition-colors',
-                                dark
-                                    ? isActive
+                                isActive
+                                    ? dark
                                         ? 'bg-white/10 text-white'
-                                        : 'text-admin-sidebar-foreground hover:bg-white/5 hover:text-white'
-                                    : isActive
-                                      ? 'bg-accent text-accent-foreground'
-                                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                        : 'bg-accent text-accent-foreground'
+                                    : 'text-admin-sidebar-foreground hover:bg-white/5 hover:text-white',
                             )
                         }
                     >
@@ -57,20 +55,20 @@ export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutPr
                     </NavLink>
                 ))}
             </nav>
-            <UserMenu tone={tone} className={cn('border-t pt-4', dark && 'border-white/10')} />
+            <UserMenu tone="dark" className="border-t pt-4" />
         </div>
     );
 
     return (
-        <div className="flex min-h-dvh bg-muted">
-            <aside className={cn('sticky top-0 hidden h-dvh w-[248px] shrink-0 lg:block', !dark && 'border-r')}>{sidebar}</aside>
+        <div className="flex min-h-dvh">
+            <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 border-r lg:block">{sidebar}</aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <PausedBanner />
-                <header className={cn('flex h-14 items-center gap-3 border-b px-4 lg:hidden', dark ? 'bg-admin-sidebar' : 'bg-background')}>
+                <header className={cn('flex h-14 items-center gap-3 border-b px-4 lg:hidden', dark ? 'bg-admin-sidebar' : 'bg-sidebar')}>
                     <Sheet open={open} onOpenChange={setOpen}>
                         <SheetTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label="Open menu" className={cn(dark && 'text-white hover:bg-white/10')}>
+                            <Button variant="ghost" size="icon" aria-label="Open menu" className="text-white hover:bg-white/10">
                                 <Menu />
                             </Button>
                         </SheetTrigger>
@@ -80,9 +78,9 @@ export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutPr
                             {sidebar}
                         </SheetContent>
                     </Sheet>
-                    <Brand tone={tone} />
+                    <Brand tone="dark" />
                     <div className="ml-auto">
-                        <NotificationBell tone={tone} />
+                        <NotificationBell tone="dark" />
                     </div>
                 </header>
                 <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 lg:py-8">

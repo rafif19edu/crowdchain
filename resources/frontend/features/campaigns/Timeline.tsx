@@ -36,7 +36,7 @@ export function Timeline({ campaignId }: { campaignId: string }) {
                     const Icon = ICONS[entry.type as keyof typeof ICONS] ?? CircleDot;
                     return (
                         <li key={`${entry.type}-${entry.at}-${i}`} className="relative">
-                            <span className="absolute top-0.5 -left-[37px] flex size-7 items-center justify-center rounded-full border bg-background text-primary" aria-hidden>
+                            <span className="absolute top-0.5 -left-[37px] flex size-7 items-center justify-center rounded-full border bg-background text-link" aria-hidden>
                                 <Icon className="size-3.5" />
                             </span>
                             <p className="font-medium">{entry.title}</p>

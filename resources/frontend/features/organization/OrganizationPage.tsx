@@ -49,7 +49,7 @@ function StatusAlert({ org }: { org: Organization }) {
                     <AlertDescription>
                         <p>
                             Verified on {formatDate(org.verified_at)}. The registration is valid until {formatDate(org.expiry_date)}. You can now{' '}
-                            <Link to="/dashboard/campaigns" className="font-semibold text-primary hover:underline">
+                            <Link to="/dashboard/campaigns" className="font-semibold text-link hover:underline">
                                 create campaigns
                             </Link>
                             .
@@ -87,7 +87,7 @@ export function OrganizationPage() {
                     <AlertDescription>
                         <p>
                             Verify your email before submitting your organisation.{' '}
-                            <Link to="/verify-email" className="font-semibold text-primary hover:underline">
+                            <Link to="/verify-email" className="font-semibold text-link hover:underline">
                                 Verify email
                             </Link>
                         </p>
@@ -136,7 +136,7 @@ export function OrganizationPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <RefreshCw className="size-5 text-primary" aria-hidden />
+                            <RefreshCw className="size-5 text-link" aria-hidden />
                             Renew registration
                         </CardTitle>
                     </CardHeader>

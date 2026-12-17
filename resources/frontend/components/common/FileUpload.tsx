@@ -120,7 +120,7 @@ export function FileUpload({ label, files, onChange, rules, error, hint, require
             {files.length > 0 && (
                 <ul className="grid gap-2">
                     {files.map((file, index) => (
-                        <li key={`${file.name}-${index}`} className="flex items-center gap-3 rounded-md border bg-background px-3 py-2 text-sm">
+                        <li key={`${file.name}-${index}`} className="flex items-center gap-3 rounded-md border bg-card px-3 py-2 text-sm">
                             {file.type.startsWith('image/') ? <ImageIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden /> : <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
                             <span className="min-w-0 flex-1 truncate">{file.name}</span>
                             <span className="text-xs text-muted-foreground">{formatBytes(file.size)}</span>
