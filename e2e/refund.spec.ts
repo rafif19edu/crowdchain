@@ -44,9 +44,9 @@ test.describe('Cancel, refund and emergency stop', () => {
 
         const refund = page.getByRole('listitem').filter({ hasText: CAMPAIGN }).filter({ hasText: 'The campaign was cancelled.' });
         await refund.getByRole('button', { name: 'Connect MetaMask' }).click();
-        await expect(refund.getByRole('button', { name: 'Claim 0.004630 ETH' })).toBeVisible();
+        await expect(refund.getByRole('button', { name: 'Claim RM 50.00' })).toBeVisible();
         const before = await balanceOf(WALLETS.payer);
-        await refund.getByRole('button', { name: 'Claim 0.004630 ETH' }).click();
+        await refund.getByRole('button', { name: 'Claim RM 50.00' }).click();
         await expect(refund.getByText(/Refund sent to your wallet/)).toBeVisible({ timeout: 20_000 });
 
         // The whole donation comes back: RM 50 at RM 10,800 / ETH = 4,629,629,629,629,629 wei,
