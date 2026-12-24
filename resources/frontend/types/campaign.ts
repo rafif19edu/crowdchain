@@ -63,6 +63,10 @@ export interface Campaign {
     deadline_at: string | null;
     duration_days: number | null;
     extension_used: boolean;
+    /** How many 30-day extensions were approved (extensions repeat until the goal is reached). */
+    extensions_count?: number;
+    /** Distinct donor wallets. */
+    donors_count?: number;
     weekly: { amount_myr: string; weeks: number; release_weekday: number | null; start_date: string | null } | null;
     trust: Trust | null;
     stages?: Stage[];
@@ -81,7 +85,14 @@ export interface Campaign {
     /** Owner and admin only. */
     supporting_documents?: DocumentInfo[];
     rejection_reason?: string | null;
-    extension_request?: { status: 'pending' | 'approved' | 'rejected'; reason: string; rejection_reason: string | null };
+    extension_request?: {
+        status: 'pending' | 'approved' | 'rejected';
+        reason: string;
+        rejection_reason: string | null;
+        requested_days: number;
+        /** Unix time the admin signs as extendDeadline(id, newDeadline), while pending. */
+        proposed_deadline: number | null;
+    };
     submitted_at?: string | null;
 }
 
@@ -211,4 +222,32 @@ export interface DashboardStats {
     released_this_week_myr: string;
     campaigns: Record<string, number>;
     contract_paused: boolean;
+}
+
+/** GET /proofs/recent — approved proofs for the landing page. */
+export interface RecentProof {
+    id: string;
+    campaign: { id: string; title: string; slug: string };
+    organization: { id: string; name: string };
+    stage: { sequence: number; title: string };
+    amount_spent_myr: string;
+    thumbnail: DocumentInfo | null;
+    record_tx_hash: string | null;
+    reviewed_at: string;
+}
+
+/** GET /my/donations/{id} — what the receipt shows. */
+export interface DonationReceipt {
+    id: string;
+    donor_name: string;
+    donor_email: string;
+    wallet_address: string;
+    amount_myr: string;
+    rate_myr_per_eth: string;
+    campaign: { id: string; title: string; slug: string };
+    organization: { name: string; registration_authority: RegistrationAuthority; main_state: string | null; registration_no: string };
+    tx_hash: string;
+    block_number: number;
+    confirmed_at: string;
+    explorer_url: string;
 }

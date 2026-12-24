@@ -100,6 +100,7 @@ Every on-chain action uses the same two steps:
 | GET | `/campaigns` | P | List with `q`, `filter[category\|institution\|risk\|status\|type]`, `sort=newest\|most_funded\|ending_soon` | FR-CC-10 |
 | GET | `/campaigns/{campaign}` | P | Details, stages, item list, Trust Score breakdown, organisation summary | FR-CC-11 |
 | GET | `/campaigns/{campaign}/timeline` | P | Merged events (donations, releases, proofs, updates, edits), paginated | FR-PP-07 |
+| GET | `/proofs/recent?limit=` | P | Latest approved proofs of listed campaigns (limit 1–12, default 6) with a thumbnail, for the landing page | D-123 |
 | GET | `/campaigns/{campaign}/donations` | P | Public donation feed (anonymous donors shown as "Anonymous") | FR-CC-11 |
 | GET | `/campaigns/{campaign}/updates` | P | Progress updates | FR-PP-01 |
 | GET | `/campaigns/{campaign}/proofs` | P | Approved proofs with file hashes and on-chain hashes | FR-PP-08 |
@@ -116,7 +117,7 @@ Every on-chain action uses the same two steps:
 | DELETE | `/my/campaigns/{campaign}` | F own | Delete a draft only | FR-CC-05 |
 | POST | `/my/campaigns/{campaign}/documents` | F own | Upload a supporting document or image | FR-CC-01 |
 | POST | `/my/campaigns/{campaign}/submit` | F own | `draft\|rejected → pending_review` | FR-CC-05, -08 |
-| POST | `/my/campaigns/{campaign}/extension` | F own | `{reason}` — request an extension | FR-CC-15 |
+| POST | `/my/campaigns/{campaign}/extension` | F own | `{reason, days}` (days 1–365) — request an extension; 422 while one is pending | FR-CC-15 |
 | POST | `/my/campaigns/{campaign}/stages/{sequence}/release-request` | F own | Project: request the release of a stage | FR-FR-03 |
 | POST | `/my/campaigns/{campaign}/stages/{sequence}/proofs` | F own | Multipart: invoice, slip, exchange statement (optional), `amount_spent_myr`, `description` | FR-PP-02, -03 |
 | POST | `/my/campaigns/{campaign}/updates` | F own | Multipart: `body`, up to 5 images, optional `stage_sequence` | FR-PP-01 |
@@ -126,6 +127,7 @@ Every on-chain action uses the same two steps:
 |---|---|---|---|---|
 | POST | `/campaigns/{campaign}/donations/confirm` | D | `{tx_hash, is_anonymous}` → verify `DonationReceived` | FR-CC-12, -13 |
 | GET | `/my/donations` | D | History with refund eligibility (`refundable_wei` read from the contract view) | FR-CC-16 |
+| GET | `/my/donations/{donation}` | D own | Receipt: donor, wallet, RM amount and rate, campaign, organisation registration, tx hash, block, explorer link; 404 for someone else's | D-122 |
 | POST | `/campaigns/{campaign}/refunds/confirm` | D | `{tx_hash}` → verify `RefundClaimed` | FR-FR-08 |
 
 ### 2.8 Admin
@@ -177,6 +179,7 @@ Every on-chain action uses the same two steps:
 | DELETE | `/my/campaigns/{campaign}/documents/{document}` | F own | Removes a file uploaded by mistake while the campaign is **draft or rejected** (Q105); 403 otherwise, 404 for a file of another campaign. The stored file is deleted too |
 | GET | `/campaigns?filter[organization]={ulid}` | Public | Campaigns of one organisation, for its public profile (Q106) |
 | — | `CampaignResource.duration_days` | — | The planned fundraising period, so a draft can be edited again (Q98) |
+| — | `CampaignResource.donors_count`, `extensions_count`; `extension_request.requested_days`, `proposed_deadline` | — | Distinct donor wallets; extensions so far; the new deadline the admin signs (D-121, D-123) |
 | — | `StageResource.proof_due_at` (F3) | — | 30 days after release; null before (Q112) |
 | — | `ProofResource.campaign` (F3) | — | `{id, title, slug}` when the stage's campaign is loaded (admin queue and review) (Q112) |
 

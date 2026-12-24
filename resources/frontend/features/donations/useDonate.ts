@@ -9,7 +9,7 @@ export type DonateState =
     | { step: 'amount' }
     | { step: 'sign' }
     | { step: 'pending'; hash: string }
-    | { step: 'success'; hash: string; blockNumber: number }
+    | { step: 'success'; hash: string; blockNumber: number; donationId: string | null }
     /** On-chain but the API confirm failed: chain:sync records it within 10 minutes (Q99). */
     | { step: 'recorded-later'; hash: string; reason: string }
     | { step: 'error'; message: string };
@@ -40,8 +40,8 @@ export function useDonate() {
                 setState({ step: 'pending', hash });
                 const receipt = await waitForReceipt(tx);
                 try {
-                    await apiSend('post', `campaigns/${campaignUlid}/donations/confirm`, { tx_hash: receipt.hash, is_anonymous: anonymous });
-                    setState({ step: 'success', hash: receipt.hash, blockNumber: receipt.blockNumber });
+                    const res = await apiSend<{ id: string }>('post', `campaigns/${campaignUlid}/donations/confirm`, { tx_hash: receipt.hash, is_anonymous: anonymous });
+                    setState({ step: 'success', hash: receipt.hash, blockNumber: receipt.blockNumber, donationId: res.data?.id ?? null });
                 } catch (error) {
                     setState({ step: 'recorded-later', hash: receipt.hash, reason: toApiError(error).message });
                 }

@@ -171,3 +171,48 @@
         backdrop-filter: blur(12px);
     }
 }
+
+/* Campaign page and landing motion (supervisor review, D-12x). All loops stop with reduced motion. */
+@keyframes cc-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes cc-marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes cc-pulse-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.55);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(232, 121, 249, 0);
+    }
+}
+
+@keyframes cc-ghost {
+    0%,
+    100% {
+        opacity: 0.45;
+    }
+    50% {
+        opacity: 0.9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-loop {
+        animation: none !important;
+    }
+}

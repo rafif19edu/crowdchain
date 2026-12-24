@@ -52,9 +52,8 @@ class TimelineService
             $rows->push($this->entry('funded', $c->funded_at, 'Goal reached'));
         }
 
-        $extension = $c->extensionRequest;
-        if ($extension?->tx_hash) {
-            $rows->push($this->entry('extended', $extension->updated_at, 'Deadline extended by 30 days', 'New deadline '.$extension->new_deadline_at?->toDateString(), $extension->tx_hash));
+        foreach ($c->extensionRequests()->whereNotNull('tx_hash')->get() as $extension) {
+            $rows->push($this->entry('extended', $extension->updated_at, "Deadline extended by {$extension->requested_days} days", 'New deadline '.$extension->new_deadline_at?->toDateString(), $extension->tx_hash));
         }
 
         return $rows;

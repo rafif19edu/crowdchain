@@ -41,9 +41,8 @@ class FundReleaseService
             $fail('Weekly stages are released on their scheduled day; no request is needed.');
         }
 
-        $ended = $campaign->status === CampaignStatus::Active && $campaign->deadline_at?->isPast();
-        if ($campaign->status !== CampaignStatus::Funded && ! $ended) {
-            $fail('Releases start once the goal is reached or the deadline has passed.');
+        if (! $this->fundsReady($campaign, $stage)) {
+            $fail('Donations do not cover this milestone yet.');
         }
 
         if ($stage->status !== StageStatus::Pending || $stage->sequence !== $this->nextStage($campaign)?->sequence) {
@@ -78,7 +77,7 @@ class FundReleaseService
 
         $checks = $campaign->type === CampaignType::Project
             ? [
-                ['label' => 'Goal reached or deadline passed', 'ok' => $campaign->status === CampaignStatus::Funded || $campaign->deadline_at?->isPast()],
+                ['label' => 'Donations cover this milestone and every one before it', 'ok' => $this->fundsReady($campaign, $stage)],
                 ['label' => 'Fundraiser requested this milestone', 'ok' => $stage->status === StageStatus::ReleaseRequested],
             ]
             : [
@@ -104,6 +103,29 @@ class FundReleaseService
             'checks' => $checks,
             'action' => $releasable ? 'release' : ($canMarkUnfunded ? 'mark_unfunded' : null),
         ];
+    }
+
+    /**
+     * A project milestone can be released once donations cover it and every
+     * milestone before it (D-120), once the goal is reached, or after the
+     * deadline (the contract settles first and decides what is fundable).
+     */
+    public function fundsReady(Campaign $campaign, CampaignStage $stage): bool
+    {
+        if ($campaign->status === CampaignStatus::Funded) {
+            return true;
+        }
+        if ($campaign->status !== CampaignStatus::Active) {
+            return false;
+        }
+        if ($campaign->deadline_at?->isPast()) {
+            return true;
+        }
+
+        $cumulative = $campaign->stages()->where('sequence', '<=', $stage->sequence)->pluck('amount_wei')
+            ->reduce(fn (string $sum, $wei) => Wei::add($sum, (string) $wei), '0');
+
+        return Wei::compare($cumulative, (string) $campaign->raised_wei) <= 0;
     }
 
     public function confirmRelease(User $admin, Campaign $campaign, CampaignStage $stage, string $txHash): CampaignStage

@@ -8,11 +8,13 @@ import { Field, FormError, fieldA11y } from '@/components/common/Field';
 import { FileUpload } from '@/components/common/FileUpload';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useMetaOptions } from '@/features/meta/hooks';
 import { StageList } from '@/features/campaigns/StageList';
-import { ReasonDialog } from '@/components/common/ActionDialogs';
+import { stageFunding } from '@/features/campaigns/stageFunding';
 import { toApiError } from '@/lib/api/errors';
 import { applyServerErrors } from '@/lib/forms';
 import { formatDate } from '@/lib/utils';
@@ -77,8 +79,9 @@ function ProofStatus({ campaign, stage, proofs, onSubmit }: { campaign: Campaign
 }
 
 /**
- * Request release (Project only, FR-FR-03). Shown on the next milestone once the
- * goal is reached or the deadline has passed and the previous proof is on-chain.
+ * Request release (Project only, FR-FR-03). Shown on the next milestone once
+ * donations cover it (D-120), the goal is reached or the deadline has passed,
+ * and the previous proof is on-chain.
  * The server checks the same rules; its message is shown if it refuses.
  */
 function ReleaseRequest({ campaign, stage }: { campaign: Campaign; stage: Stage }) {
@@ -99,12 +102,15 @@ function ReleaseRequest({ campaign, stage }: { campaign: Campaign; stage: Stage 
     if (next?.sequence !== stage.sequence) return null;
 
     const previous = stages.find((s) => s.sequence === stage.sequence - 1);
-    const started = campaign.status === 'funded' || (campaign.deadline_at !== null && new Date(campaign.deadline_at).getTime() <= Date.now());
+    // D-120: a milestone can be requested once donations cover it and every one before it.
+    const covered = stageFunding(campaign, stages).find((f) => f.stage.sequence === stage.sequence)?.funded ?? false;
+    const ended = campaign.deadline_at !== null && new Date(campaign.deadline_at).getTime() <= Date.now();
+    const started = campaign.status === 'funded' || ended || covered;
     const proofDone = !previous || previous.proof_recorded_at !== null;
     if (!started || !proofDone) {
         return (
             <p className="text-sm text-muted-foreground">
-                {!started ? 'You can request this milestone once the goal is reached or the fundraising period ends.' : 'Request it once the proof for the previous milestone is approved.'}
+                {!started ? 'You can request this milestone as soon as donations cover it.' : 'Request it once the proof for the previous milestone is approved.'}
             </p>
         );
     }
@@ -223,49 +229,53 @@ export function UpdateForm({ campaign }: { campaign: Campaign }) {
 }
 
 /**
- * Project campaigns may ask once for 30 more days (FR-CC-15, D-24). The admin
- * approves it on-chain with extendDeadline().
+ * Project campaigns may ask for more time as often as needed while the goal is
+ * not reached, choosing the number of days (FR-CC-15, D-121). The admin
+ * approves each request on-chain with extendDeadline().
  */
 export function ExtensionRequest({ campaign }: { campaign: Campaign }) {
     const request = useRequestExtension(campaign.id);
     const [open, setOpen] = useState(false);
     const existing = campaign.extension_request;
+    const pending = existing?.status === 'pending';
 
     if (campaign.type !== 'project' || campaign.status !== 'active') return null;
 
     return (
         <div className="grid gap-3 text-sm">
-            {existing?.status === 'pending' && (
+            {pending && (
                 <p className="flex items-center gap-1 text-warning">
-                    <Clock className="size-4" aria-hidden /> Extension requested — waiting for the admin
+                    <Clock className="size-4" aria-hidden /> Extension of {existing.requested_days} days requested — waiting for the admin
                 </p>
             )}
-            {existing?.status === 'approved' && <p className="text-success">Extended by 30 days. New deadline {formatDate(campaign.deadline_at)}.</p>}
-            {existing?.status === 'rejected' && <p className="text-destructive">Extension not approved: {existing.rejection_reason}</p>}
-            {!existing && !campaign.extension_used && (
+            {existing?.status === 'approved' && (
+                <p className="text-success">
+                    Last extension approved ({existing.requested_days} days). Deadline now {formatDate(campaign.deadline_at)}.
+                </p>
+            )}
+            {existing?.status === 'rejected' && <p className="text-destructive">Last extension not approved: {existing.rejection_reason}</p>}
+            {!pending && (
                 <>
-                    <p className="text-muted-foreground">Deadline {formatDate(campaign.deadline_at)}. If donations are slow you can ask once for 30 more days.</p>
+                    <p className="text-muted-foreground">
+                        Deadline {formatDate(campaign.deadline_at)}. If donations are slow you can ask the admin for more time, as many times as needed until the goal is reached.
+                    </p>
                     <Button size="sm" variant="outline" className="w-fit" onClick={() => setOpen(true)}>
                         <CalendarPlus aria-hidden />
-                        Request a 30-day extension
+                        Request an extension
                     </Button>
                 </>
             )}
-            <ReasonDialog
-                minLength={10}
+            <ExtensionDialog
                 open={open}
                 onOpenChange={(o) => {
                     setOpen(o);
                     if (!o) request.reset();
                 }}
-                title="Request a 30-day extension"
-                description="Tell the admin why the campaign needs more time. You can ask only once."
-                confirmLabel="Send request"
-                destructive={false}
+                deadline={campaign.deadline_at}
                 pending={request.isPending}
                 error={request.error}
-                onSubmit={(reason) =>
-                    request.mutate(reason, {
+                onSubmit={(body) =>
+                    request.mutate(body, {
                         onSuccess: () => {
                             setOpen(false);
                             toast.success('Extension requested. The admin will review it.');
@@ -274,5 +284,67 @@ export function ExtensionRequest({ campaign }: { campaign: Campaign }) {
                 }
             />
         </div>
+    );
+}
+
+const MAX_EXTENSION_DAYS = 365;
+
+function ExtensionDialog({
+    open,
+    onOpenChange,
+    deadline,
+    pending,
+    error,
+    onSubmit,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    deadline: string | null;
+    pending: boolean;
+    error: unknown;
+    onSubmit: (body: { reason: string; days: number }) => void;
+}) {
+    const [days, setDays] = useState('30');
+    const [reason, setReason] = useState('');
+    const [touched, setTouched] = useState(false);
+    const apiError = error ? toApiError(error) : null;
+    const n = Number(days);
+    const daysError = (touched && (!Number.isInteger(n) || n < 1 || n > MAX_EXTENSION_DAYS) ? `Enter a whole number of days from 1 to ${MAX_EXTENSION_DAYS}.` : undefined) ?? apiError?.fieldError('days');
+    const reasonError = (touched && reason.trim().length < 10 ? 'Write at least 10 characters.' : undefined) ?? apiError?.fieldError('reason');
+    const newDeadline = deadline && Number.isInteger(n) && n > 0 ? new Date(new Date(deadline).getTime() + n * 86_400_000).toISOString() : null;
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <form
+                    className="grid gap-4"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        setTouched(true);
+                        if (Number.isInteger(n) && n >= 1 && n <= MAX_EXTENSION_DAYS && reason.trim().length >= 10) onSubmit({ reason: reason.trim(), days: n });
+                    }}
+                >
+                    <DialogHeader>
+                        <DialogTitle>Request an extension</DialogTitle>
+                        <DialogDescription>Choose how many days to add and tell the admin why the campaign needs more time.</DialogDescription>
+                    </DialogHeader>
+                    <Field id="extension-days" label="Days to add" required error={daysError} hint={newDeadline ? `New deadline ${formatDate(newDeadline)}` : undefined}>
+                        <Input {...fieldA11y('extension-days', daysError)} inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))} />
+                    </Field>
+                    <Field id="extension-reason" label="Reason" required error={reasonError}>
+                        <Textarea {...fieldA11y('extension-reason', reasonError)} value={reason} maxLength={2000} onChange={(e) => setReason(e.target.value)} />
+                    </Field>
+                    <FormError message={apiError && !apiError.fieldError('reason') && !apiError.fieldError('days') ? apiError.message : null} />
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={pending}>
+                            {pending ? 'Working…' : 'Send request'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }

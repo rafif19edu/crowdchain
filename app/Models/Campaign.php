@@ -57,6 +57,7 @@ class Campaign extends Model
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'extension_used' => 'boolean',
+            'extensions_count' => 'integer',
             'proof_overdue' => 'boolean',
             'trust_breakdown' => 'array',
         ];
@@ -104,9 +105,15 @@ class Campaign extends Model
         return $this->hasManyThrough(Proof::class, CampaignStage::class);
     }
 
+    public function extensionRequests(): HasMany
+    {
+        return $this->hasMany(ExtensionRequest::class);
+    }
+
+    /** The latest extension request (pending, approved or rejected). */
     public function extensionRequest(): HasOne
     {
-        return $this->hasOne(ExtensionRequest::class);
+        return $this->hasOne(ExtensionRequest::class)->latestOfMany();
     }
 
     public function edits(): HasMany

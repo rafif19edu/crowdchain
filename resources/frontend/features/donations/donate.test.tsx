@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +17,9 @@ function show(campaign: Campaign = makeCampaign()) {
     server.use(http.get(api(`campaigns/${campaign.id}`), () => envelope(campaign)));
     return renderRoute(`/campaigns/${campaign.id}/${campaign.slug}`);
 }
+
+/** The donate section at the bottom of the page (the other "Donate now" buttons only scroll to it). */
+const donateSection = () => within(screen.getByRole('region', { name: /Ready to help/ }));
 
 const donor = (overrides = {}) => loginAs(makeUser({ role: 'donor', wallet_address: LINKED, ...overrides }));
 
@@ -62,7 +65,7 @@ describe('Donate guards (S04)', () => {
         show();
         await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
         expect(await screen.findByText(/but your linked wallet is 0x7099…79c8/)).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Continue in MetaMask' })).not.toBeInTheDocument();
+        expect(donateSection().queryByRole('button', { name: 'Donate now' })).not.toBeInTheDocument();
     });
 });
 
@@ -81,16 +84,16 @@ describe('Donate amount', () => {
         await userEvent.clear(input);
         await userEvent.type(input, '3');
         expect(screen.getByText('The minimum donation is RM 5.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeDisabled();
+        expect(donateSection().getByRole('button', { name: 'Donate now' })).toBeDisabled();
 
         await userEvent.clear(input);
         await userEvent.type(input, '5000');
         expect(screen.getByText('Only ≈ RM 4,320.00 is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Complete the goal in MetaMask' })).toBeEnabled();
+        expect(donateSection().getByRole('button', { name: 'Donate now and complete the goal' })).toBeEnabled();
 
         await userEvent.click(screen.getByRole('button', { name: 'RM 100' }));
         expect(screen.getByText('You donate RM 100.00.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeEnabled();
+        expect(donateSection().getByRole('button', { name: 'Donate now' })).toBeEnabled();
     });
 });
 
@@ -127,7 +130,7 @@ describe('Final donation (D-119)', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
         await userEvent.click(await screen.findByRole('button', { name: 'RM 50' }));
         expect(screen.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
-        await userEvent.click(screen.getByRole('button', { name: 'Complete the goal in MetaMask' }));
+        await userEvent.click(donateSection().getByRole('button', { name: 'Donate now and complete the goal' }));
 
         expect(await screen.findByText('Thank you for your donation!')).toBeInTheDocument();
         expect(send).toHaveBeenCalledWith(meta.chain.contract_address, 7, '50');
@@ -143,11 +146,11 @@ describe('Final donation (D-119)', () => {
         await userEvent.clear(input);
         await userEvent.type(input, '0');
         expect(screen.getByText('Only ≈ RM 0.00 is left. Enter RM 5 to complete the goal.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeDisabled();
+        expect(donateSection().getByRole('button', { name: 'Donate now' })).toBeDisabled();
 
         await userEvent.clear(input);
         await userEvent.type(input, '5');
-        expect(screen.getByRole('button', { name: 'Complete the goal in MetaMask' })).toBeEnabled();
+        expect(donateSection().getByRole('button', { name: 'Donate now and complete the goal' })).toBeEnabled();
     });
 
     it('keeps the minimum for ordinary donations below what is left', async () => {
@@ -177,7 +180,7 @@ describe('Donate transaction', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Connect MetaMask' }));
         await userEvent.click(await screen.findByRole('button', { name: amount }));
         await userEvent.click(screen.getByLabelText(/Donate anonymously/));
-        await userEvent.click(screen.getByRole('button', { name: 'Continue in MetaMask' }));
+        await userEvent.click(donateSection().getByRole('button', { name: 'Donate now' }));
     }
 
     it('sends donate(), waits for the block and confirms with the API', async () => {
@@ -210,7 +213,7 @@ describe('Donate transaction', () => {
         vi.spyOn(escrow, 'sendDonation').mockRejectedValue(new WalletError('This amount is more than the campaign still needs. Choose a smaller amount.', 'GoalExceeded'));
         await donate();
         expect(await screen.findByText('This amount is more than the campaign still needs. Choose a smaller amount.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Continue in MetaMask' })).toBeEnabled();
+        expect(donateSection().getByRole('button', { name: 'Donate now' })).toBeEnabled();
     });
 
     it('reassures the donor when the money is on-chain but the API confirm failed', async () => {

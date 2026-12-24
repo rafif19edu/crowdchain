@@ -300,15 +300,15 @@ class CampaignService
     }
 
     // ------------------------------------------------------------------
-    // Extension (D-24, D-59)
+    // Extension (D-59, D-121: any number of requests, the fundraiser picks the length)
     // ------------------------------------------------------------------
 
-    public function requestExtension(Campaign $campaign, string $reason): ExtensionRequest
+    public function requestExtension(Campaign $campaign, string $reason, int $days): ExtensionRequest
     {
         $errors = match (true) {
             $campaign->type !== CampaignType::Project => 'Only project campaigns can be extended.',
             $campaign->status !== CampaignStatus::Active => 'Only active campaigns can be extended.',
-            $campaign->extensionRequest()->exists() => 'This campaign has already used its one extension request.',
+            $campaign->extensionRequests()->where('status', ExtensionStatus::Pending)->exists() => 'This campaign already has an extension request waiting for the admin.',
             $campaign->deadline_at->isPast() => 'The deadline has already passed.',
             Wei::compare((string) $campaign->raised_wei, (string) $campaign->goal_wei) >= 0 => 'The goal has already been reached.',
             default => null,
@@ -318,7 +318,7 @@ class CampaignService
             throw ValidationException::withMessages(['extension' => $errors]);
         }
 
-        return $campaign->extensionRequest()->create(['reason' => $reason]);
+        return $campaign->extensionRequests()->create(['reason' => $reason, 'requested_days' => $days]);
     }
 
     public function rejectExtension(User $admin, Campaign $campaign, string $reason): ExtensionRequest
@@ -343,6 +343,9 @@ class CampaignService
 
         if ($event['args']['id'] !== (string) $campaign->id) {
             throw ValidationException::withMessages(['tx_hash' => 'This extension is for a different campaign.']);
+        }
+        if ((int) $event['args']['newDeadline'] !== $this->proposedDeadline($campaign, $request)) {
+            throw ValidationException::withMessages(['tx_hash' => 'The new deadline on-chain does not match the requested number of days.']);
         }
 
         $this->ingestor->ingestReceipt($result['receipt']);
@@ -450,6 +453,12 @@ class CampaignService
         $hashes = $campaign->documentsOfType(DocumentType::CampaignSupport)->pluck('sha256')->sort()->implode('');
 
         return '0x'.hash('sha256', $hashes);
+    }
+
+    /** Unix time of the deadline an approved request moves to: current deadline + requested days. */
+    public function proposedDeadline(Campaign $campaign, ExtensionRequest $request): int
+    {
+        return $campaign->deadline_at->getTimestamp() + $request->requested_days * 86400;
     }
 
     private function pendingExtension(Campaign $campaign): ExtensionRequest

@@ -7,7 +7,9 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 /// @title CrowdChainEscrow
 /// @notice Holds donations for CrowdChain campaigns and releases them stage by
-///         stage. A stage can only be released after the proof for the
+///         stage. A project milestone can be released as soon as donations
+///         cover it and every milestone before it, without waiting for the
+///         whole goal. A stage can only be released after the proof for the
 ///         previous stage has been recorded. Shortfalls and cancellations are
 ///         refunded pro-rata, and donors pull their own refunds.
 /// @dev Design: docs/12-smart-contract-design.md. Campaign ids are the
@@ -43,7 +45,7 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
         CampaignType ctype;
         CampaignState state;
         uint64 deadline;
-        bool extended;
+        uint16 extensionCount;
         bool awaitingProof;
         uint8 stageCount;
         uint8 nextStage;
@@ -59,7 +61,6 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
     // Constants
     // ------------------------------------------------------------------
 
-    uint64 public constant EXTENSION_PERIOD = 30 days;
     uint8 public constant MAX_PROJECT_STAGES = 5;
     uint8 public constant MIN_WEEKLY_STAGES = 4;
     uint8 public constant MAX_WEEKLY_STAGES = 12;
@@ -114,7 +115,6 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
     error DeadlineNotReached();
     error ZeroAmount();
     error GoalExceeded();
-    error AlreadyExtended();
     error GoalAlreadyReached();
     error WrongStage();
     error StageNotDue();
@@ -197,16 +197,18 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
         emit CampaignCreated(id, fundraiser, ctype, goal, deadline, docsHash);
     }
 
-    /// @notice Extends a project's deadline by 30 days, once, before it passes.
-    function extendDeadline(uint256 id) external onlyOwner {
+    /// @notice Moves a project's deadline to `newDeadline`. Any number of
+    ///         extensions, each of any length the fundraiser asked for and the
+    ///         admin approved, while the goal is not reached.
+    function extendDeadline(uint256 id, uint64 newDeadline) external onlyOwner {
         Campaign storage c = _existing(id);
         if (c.ctype != CampaignType.Project || c.state != CampaignState.Active) revert InvalidState();
-        if (c.extended) revert AlreadyExtended();
         if (block.timestamp >= c.deadline) revert DeadlinePassed();
         if (c.raised >= c.goal) revert GoalAlreadyReached();
+        if (newDeadline <= c.deadline) revert InvalidDeadline();
 
-        c.deadline += EXTENSION_PERIOD;
-        c.extended = true;
+        c.deadline = newDeadline;
+        c.extensionCount += 1;
         emit DeadlineExtended(id, c.deadline);
     }
 
@@ -215,13 +217,19 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
         Campaign storage c = _existing(id);
         _finalizeIfDue(id, c);
 
-        if (stage != c.nextStage) revert WrongStage();
+        if (stage != c.nextStage || stage >= c.stageCount) revert WrongStage();
         if (c.awaitingProof) revert ProofOutstanding();
         if (_stageState[id][stage] != StageState.Pending) revert InvalidState();
 
         if (c.ctype == CampaignType.Project) {
-            if (c.state != CampaignState.Funded) revert InvalidState();
-            if (stage >= c.fundableStages) revert StageNotFundable();
+            if (c.state == CampaignState.Funded) {
+                if (stage >= c.fundableStages) revert StageNotFundable();
+            } else if (c.state == CampaignState.Active) {
+                // Early release: donations must cover this milestone and every one before it.
+                if (_cumulativeAmount(id, stage) > c.raised) revert StageNotFundable();
+            } else {
+                revert InvalidState();
+            }
         } else {
             if (c.state != CampaignState.Active) revert InvalidState();
             if (block.timestamp < _stageTime[id][stage]) revert StageNotDue();
@@ -417,11 +425,16 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
         c.refundPool = c.raised - cumulative;
         c.state = k == 0 ? CampaignState.Refunding : CampaignState.Funded;
         emit CampaignFinalized(id, c.state, k, c.refundPool);
+
+        // Milestones released early may already cover every fundable one.
+        _completeIfDone(id, c);
     }
 
     function _completeIfDone(uint256 id, Campaign storage c) private {
         if (c.awaitingProof) return;
         if (c.state != CampaignState.Active && c.state != CampaignState.Funded) return;
+        // A project still raising funds is not done, even if every milestone so far is.
+        if (c.ctype == CampaignType.Project && c.state == CampaignState.Active) return;
 
         uint8 last = c.ctype == CampaignType.Project ? c.fundableStages : c.stageCount;
         if (c.nextStage < last) return;
@@ -429,6 +442,14 @@ contract CrowdChainEscrow is Ownable, ReentrancyGuard, Pausable {
         c.refundPool = c.raised - c.released;
         c.state = CampaignState.Completed;
         emit CampaignCompleted(id, c.refundPool);
+    }
+
+    /// @dev Sum of milestone amounts 0..stage (inclusive).
+    function _cumulativeAmount(uint256 id, uint8 stage) private view returns (uint256 total) {
+        uint256[] storage amounts = _stageAmount[id];
+        for (uint8 i = 0; i <= stage; i++) {
+            total += amounts[i];
+        }
     }
 
     function _send(address to, uint256 amount) private {

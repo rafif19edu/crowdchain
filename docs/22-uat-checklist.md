@@ -88,12 +88,12 @@ Playwright database, or release with a Hardhat script).
 
 | # | Step | Expected result | Pass/Fail |
 |---|---|---|---|
-| L1 | Fundraiser: Project, goal not reached, deadline not passed | Next milestone says it can be requested once the goal is reached or the period ends | |
+| L1 | Fundraiser: Project, goal not reached, deadline not passed | Each milestone shows its own progress bar; a milestone that donations already cover can be requested ("Funded · ready to release"), later ones say how much is still needed | |
 | L2 | Fundraiser: goal reached, previous proof recorded → **Request release** | "Release requested — waiting for the admin"; Pending Actions lists it | |
 | L3 | Admin: Pending Actions → **Review release** | The release dialog opens with every contract rule ✓, amount, escrow balance and fundraiser wallet | |
 | L4 | Release in MetaMask (releaseStage, no ETH sent by the admin) | "Released to the organisation wallet."; the fundraiser's MetaMask balance rises by the stage amount; a proof is now due | |
 | L5 | Weekly: a week is due but the escrow is short | The dialog offers **Mark unfunded** instead of Release | |
-| L6 | Fundraiser requests a 30-day extension (≥ 10 characters); admin approves with extendDeadline | New deadline shown to the fundraiser; the button does not come back | |
+| L6 | Fundraiser requests an extension with their own number of days and a reason (≥ 10 characters); admin approves with extendDeadline | New deadline shown to the fundraiser; "Request an extension" is offered again while the goal is not reached | |
 | L7 | Project whose deadline has passed | Pending Actions shows "Settle ended campaign"; **Settle** calls finalize(); the status becomes Funded or Refunding | |
 
 ## F4b — Cancel, refunds, emergency stop, restore, notifications

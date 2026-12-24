@@ -1,11 +1,13 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useCampaigns } from '@/features/campaigns/hooks';
 import { useRecentChainActivity } from './hooks';
+import { AuthoritiesSection } from './sections/AuthoritiesSection';
 import { CtaSection } from './sections/CtaSection';
 import { FeaturedCampaignsSection } from './sections/FeaturedCampaignsSection';
 import { FeaturesSection } from './sections/FeaturesSection';
 import { HeroSection } from './sections/HeroSection';
 import { HowItWorksSection } from './sections/HowItWorksSection';
+import { ProofShowcaseSection } from './sections/ProofShowcaseSection';
 import { StatsSection } from './sections/StatsSection';
 import { TransparencySection } from './sections/TransparencySection';
 
@@ -22,9 +24,11 @@ export function HomePage() {
         <MotionConfig reducedMotion="user">
             <LazyMotion features={domAnimation} strict>
                 <HeroSection activity={activity} />
+                <AuthoritiesSection />
                 <StatsSection />
                 <HowItWorksSection />
                 <FeaturedCampaignsSection featured={featured} />
+                <ProofShowcaseSection />
                 <TransparencySection activity={activity} />
                 <FeaturesSection />
                 <CtaSection />

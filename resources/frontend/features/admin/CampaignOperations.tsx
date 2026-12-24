@@ -139,7 +139,11 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
                     </CardHeader>
                     <CardContent className="grid gap-3 text-sm">
                         <p className="whitespace-pre-line">{campaign.extension_request.reason}</p>
-                        <p className="text-muted-foreground">Current deadline {formatDate(campaign.deadline_at)}. Approving adds 30 days, once.</p>
+                        <p className="text-muted-foreground">
+                            Asks for {campaign.extension_request.requested_days} more day{campaign.extension_request.requested_days === 1 ? '' : 's'}. Current deadline {formatDate(campaign.deadline_at)}
+                            {campaign.extension_request.proposed_deadline ? `, new deadline ${formatDate(new Date(campaign.extension_request.proposed_deadline * 1000).toISOString())}` : ''}.
+                            {campaign.extensions_count ? ` Extended ${campaign.extensions_count} time${campaign.extensions_count === 1 ? '' : 's'} before.` : ''}
+                        </p>
                         <div className="flex flex-wrap gap-2">
                             <Button size="sm" onClick={() => setOpen({ kind: 'extend' })}>
                                 Approve extension
@@ -212,17 +216,22 @@ export function CampaignOperations({ campaign }: { campaign: Campaign }) {
                 open={open?.kind === 'extend'}
                 onClose={close}
                 title="Approve the extension"
-                description="extendDeadline() adds 30 days to the deadline. A campaign can be extended only once."
-                prepare={async () => ({
-                    call: { fn: 'extendDeadline', args: [campaign.onchain_id!] },
-                    summary: [
-                        ['Campaign', `#${campaign.onchain_id}`],
-                        ['Deadline now', formatDate(campaign.deadline_at)],
-                    ],
-                    signLabel: 'Extend in MetaMask',
-                    confirm: (hash) => confirmExtension(campaign.id, hash),
-                    successText: 'Deadline extended by 30 days.',
-                })}
+                description="extendDeadline() moves the deadline by the number of days the organisation asked for. A project can be extended as many times as needed while the goal is not reached."
+                prepare={async () => {
+                    const newDeadline = campaign.extension_request?.proposed_deadline;
+                    if (!newDeadline) throw new Error('There is no pending extension request.');
+                    return {
+                        call: { fn: 'extendDeadline', args: [campaign.onchain_id!, newDeadline] },
+                        summary: [
+                            ['Campaign', `#${campaign.onchain_id}`],
+                            ['Deadline now', formatDate(campaign.deadline_at)],
+                            ['New deadline', formatDate(new Date(newDeadline * 1000).toISOString())],
+                        ],
+                        signLabel: 'Extend in MetaMask',
+                        confirm: (hash) => confirmExtension(campaign.id, hash),
+                        successText: `Deadline extended by ${campaign.extension_request?.requested_days} days.`,
+                    };
+                }}
             />
             <ReasonDialog
                 minLength={10}

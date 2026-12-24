@@ -166,7 +166,7 @@ in the browser.
 
 **Implemented in F4a:** `features/admin` (ChainActionDialog — one flow for releaseStage, markUnfunded,
 finalize and extendDeadline; CampaignOperations; PendingActionsPage; DashboardPage; sidebar count),
-`features/progress` (Request release, Request a 30-day extension), `lib/web3/escrow.ts` `sendEscrowCall`.
+`features/progress` (Request release, Request an extension), `lib/web3/escrow.ts` `sendEscrowCall`.
 `e2e/progress.spec.ts` continues to a real `releaseStage()` (the NGO's wallet balance is checked) and
 `e2e/extension.spec.ts` approves an extension with a real `extendDeadline()`.
 

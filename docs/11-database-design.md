@@ -311,7 +311,8 @@ Partial unique indexes: at most one `approved` and one `pending` proof per stage
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| campaign_id | bigint FK UK | at most one per campaign (D-24) |
+| campaign_id | bigint FK | indexed; many per campaign, at most one `pending` (D-121) |
+| requested_days | smallint | days asked for, 1–365 (default 30 for old rows) |
 | reason | text | |
 | status | varchar(10) | `pending`, `approved`, `rejected` |
 | rejection_reason | text null | |

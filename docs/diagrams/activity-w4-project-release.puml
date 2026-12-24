@@ -3,16 +3,15 @@ title W4 — Project Stage Release & Proof
 skinparam shadowing false
 |System|
 start
-if (Goal reached or deadline passed?) then (yes)
+if (Deadline passed?) then (yes)
+  :finalize (on first release/claim):\ndetermine fundable stages k,\nunfunded rest, leftover -> refund pool;
 else (no)
-  :Wait;
-  stop
+  :Still raising: a stage is\nreleasable once donations cover it\nand every stage before it (D-120);
 endif
-:finalize (on first release/claim):\ndetermine fundable stages k,\nunfunded rest, leftover -> refund pool;
 |Fundraiser|
 repeat :Request release of stage N;
   |System|
-  if (Proof of stage N-1 approved\n(or N = first)?) then (yes)
+  if (Donations cover stages 1..N\n(or Funded) and proof of N-1\napproved (or N = first)?) then (yes)
   else (no)
     :Block request;
     stop
@@ -40,9 +39,9 @@ repeat :Request release of stage N;
   :Store hash; emit ProofRecorded;
   |System|
   :proof = approved;\nrecalculate Trust Score;
-repeat while (More fundable stages?) is (yes)
+repeat while (More fundable stages\n(or still raising)?) is (yes)
 ->no;
 |System|
-:status = completed;
+:status = completed\n(once Funded and every\nfundable stage proven);
 stop
 @enduml

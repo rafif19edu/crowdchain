@@ -62,6 +62,14 @@ export function MyDonationsPage() {
                     { header: 'Shown as', cell: (d) => (d.is_anonymous ? 'Anonymous' : 'Your name') },
                     { header: 'When', cell: (d) => <span className="whitespace-nowrap">{formatDateTime(d.confirmed_at)}</span> },
                     { header: 'Transaction', cell: (d) => <TxLink hash={d.tx_hash} /> },
+                    {
+                        header: 'Receipt',
+                        cell: (d) => (
+                            <Link to={`/dashboard/donations/${d.id}/receipt`} className="font-semibold text-link hover:underline">
+                                Receipt
+                            </Link>
+                        ),
+                    },
                 ]}
             />
             {donations.data && <Pagination meta={donations.data.meta} onPageChange={setPage} />}

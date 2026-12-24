@@ -42,4 +42,34 @@ class DonationController extends Controller
             meta: ['current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()],
         );
     }
+
+    /** GET /my/donations/{ulid} — the donor's own receipt (supervisor review, D-122). */
+    public function receipt(Request $request, string $donation): JsonResponse
+    {
+        $d = Donation::query()->where('ulid', $donation)->where('donor_id', $request->user()->id)
+            ->with(['campaign.organization', 'donor'])->first();
+        abort_unless($d, 404);
+
+        $org = $d->campaign->organization;
+
+        return ApiResponse::success([
+            'id' => $d->ulid,
+            'donor_name' => $d->donor->name,
+            'donor_email' => $d->donor->email,
+            'wallet_address' => $d->wallet_address,
+            'amount_myr' => (string) $d->amount_myr,
+            'rate_myr_per_eth' => (string) $d->rate_myr_per_eth,
+            'campaign' => ['id' => $d->campaign->ulid, 'title' => $d->campaign->title, 'slug' => $d->campaign->slug],
+            'organization' => [
+                'name' => $org->name,
+                'registration_authority' => $org->registration_authority->value,
+                'main_state' => $org->main_state,
+                'registration_no' => $org->registration_no,
+            ],
+            'tx_hash' => $d->tx_hash,
+            'block_number' => $d->block_number,
+            'confirmed_at' => $d->confirmed_at->toIso8601String(),
+            'explorer_url' => config('crowdchain.chain.explorer_url'),
+        ]);
+    }
 }

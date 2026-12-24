@@ -51,7 +51,7 @@ export function useRequestRelease(campaignId: string) {
 export function useRequestExtension(campaignId: string) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (reason: string) => apiSend('post', `my/campaigns/${campaignId}/extension`, { reason }),
+        mutationFn: ({ reason, days }: { reason: string; days: number }) => apiSend('post', `my/campaigns/${campaignId}/extension`, { reason, days }),
         onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['my', 'campaign', campaignId] }),
     });
 }

@@ -281,8 +281,8 @@ class EventApplier
     {
         $deadline = Carbon::createFromTimestampUTC((int) $args['newDeadline']);
 
-        $campaign->forceFill(['deadline_at' => $deadline, 'extension_used' => true])->save();
-        $campaign->extensionRequest?->forceFill([
+        $campaign->forceFill(['deadline_at' => $deadline, 'extension_used' => true, 'extensions_count' => $campaign->extensions_count + 1])->save();
+        $campaign->extensionRequests()->where('status', 'pending')->latest('id')->first()?->forceFill([
             'status' => 'approved',
             'new_deadline_at' => $deadline,
             'tx_hash' => $event->tx_hash,

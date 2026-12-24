@@ -32,7 +32,7 @@ struct Campaign {
     CampaignType ctype;
     CampaignState state;
     uint64   deadline;        // project: donation deadline; weekly: last scheduled date
-    bool     extended;        // one 30-day extension used (project only)
+    uint16   extensionCount;  // deadline extensions so far (project only, D-121)
     bool     awaitingProof;   // true after a release until recordProof()
     uint8    stageCount;      // project 1–5, weekly 4–12
     uint8    nextStage;       // index of the next stage to process
@@ -63,8 +63,8 @@ This is the money that is still available for future stages.
 | Function | Rules (`require`) | Effect | Event |
 |---|---|---|---|
 | `createCampaign(id, fundraiser, ctype, deadline, amounts[], times[], docsHash)` | `id` unused; `fundraiser ≠ 0`; project: 1–5 amounts, `times` empty, `deadline > now`; weekly: 4–12 amounts, all equal, `times` strictly increasing, `deadline = times[last]` | Stores the campaign, `state = Active`, `goal = Σ amounts` | `CampaignCreated(id, fundraiser, ctype, goal, deadline, docsHash)` |
-| `extendDeadline(id)` | project; `Active`; `!extended`; `now < deadline`; `raised < goal` | `deadline += 30 days`; `extended = true` | `DeadlineExtended(id, newDeadline)` |
-| `releaseStage(id, i)` | auto-`finalize` if needed; `i == nextStage`; `!awaitingProof`; stage is `Pending`; **project:** `state == Funded` and `i < fundableStages`; **weekly:** `state == Active`, `now ≥ times[i]`; escrow balance ≥ amount | `released += amount`; stage `Released`; `nextStage++`; `awaitingProof = true`; send ETH to `fundraiser` (last step) | `StageReleased(id, i, amount, fundraiser)` |
+| `extendDeadline(id, newDeadline)` | project; `Active`; `now < deadline`; `raised < goal`; `newDeadline > deadline` | `deadline = newDeadline`; `extensionCount++` | `DeadlineExtended(id, newDeadline)` |
+| `releaseStage(id, i)` | auto-`finalize` if needed; `i == nextStage`; `!awaitingProof`; stage is `Pending`; **project:** `state == Funded` and `i < fundableStages`, **or** `state == Active` and `Σ amounts[0..i] ≤ raised` (early release, D-120; else `StageNotFundable`); **weekly:** `state == Active`, `now ≥ times[i]`; escrow balance ≥ amount | `released += amount`; stage `Released`; `nextStage++`; `awaitingProof = true`; send ETH to `fundraiser` (last step) | `StageReleased(id, i, amount, fundraiser)` |
 | `markUnfunded(id, i)` | **weekly only**; `i == nextStage`; `now ≥ times[i]`; escrow balance < amount | Stage `Unfunded`; `nextStage++` (funds carry forward); if it was the last week and `!awaitingProof` → `_complete(id)` | `StageUnfunded(id, i)` |
 | `recordProof(id, i, hash)` | stage `i` is `Released`; `proofHash[id][i] == 0`; `hash ≠ 0` | Stores the hash; `awaitingProof = false`; if every fundable stage is processed → `_complete(id)` | `ProofRecorded(id, i, hash)` |
 | `cancelCampaign(id)` | `state ∈ {Active, Funded}` | `refundPool = raised − released`; remaining stages `Cancelled`; `state = Cancelled` | `CampaignCancelled(id, refundPool)` |

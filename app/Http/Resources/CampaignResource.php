@@ -45,6 +45,9 @@ class CampaignResource extends JsonResource
             // The planned fundraising period, so a draft can be edited again (Q98).
             'duration_days' => $this->duration_days,
             'extension_used' => $this->extension_used,
+            'extensions_count' => (int) $this->extensions_count,
+            // Distinct donor wallets (the list endpoint preloads it with withCount).
+            'donors_count' => (int) ($this->donors_count ?? $this->donations()->distinct()->count('wallet_address')),
             'weekly' => $this->type->value === 'weekly' ? [
                 'amount_myr' => $this->weekly_amount_myr,
                 'weeks' => $this->weeks_count,
@@ -66,6 +69,11 @@ class CampaignResource extends JsonResource
             'extension_request' => $this->when($private && $this->relationLoaded('extensionRequest') && $this->extensionRequest, fn () => [
                 'status' => $this->extensionRequest->status->value,
                 'reason' => $this->extensionRequest->reason,
+                'requested_days' => $this->extensionRequest->requested_days,
+                // Unix time the admin signs as extendDeadline(id, newDeadline) while the request is pending.
+                'proposed_deadline' => $this->extensionRequest->status->value === 'pending' && $this->deadline_at
+                    ? $this->deadline_at->getTimestamp() + $this->extensionRequest->requested_days * 86400
+                    : null,
                 'rejection_reason' => $this->extensionRequest->rejection_reason,
             ]),
             'refund_pool' => $money($this->refund_pool_wei),

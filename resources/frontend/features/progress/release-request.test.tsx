@@ -41,9 +41,15 @@ describe('Request release (FR-FR-03)', () => {
     });
 
     it('explains why a milestone cannot be requested yet', async () => {
+        // Raised 0.1 ETH of the 0.25 ETH first milestone.
         manage(makeCampaign({ status: 'active', stages: [makeStage({ sequence: 0 }), makeStage({ sequence: 1, title: 'Bed frames' })] }));
-        expect(await screen.findByText(/once the goal is reached or the fundraising period ends/)).toBeInTheDocument();
+        expect(await screen.findByText(/as soon as donations cover it/)).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Request release' })).not.toBeInTheDocument();
+    });
+
+    it('lets the fundraiser request M1 early once donations cover it (D-120)', async () => {
+        manage(makeCampaign({ status: 'active', raised: { wei: '250000000000000000', eth: '0.25', myr_approx: '2700.00' }, stages: [makeStage({ sequence: 0 }), makeStage({ sequence: 1, title: 'Bed frames' })] }));
+        expect(await screen.findByRole('button', { name: 'Request release' })).toBeInTheDocument();
     });
 
     it('waits for the previous proof', async () => {
@@ -58,27 +64,36 @@ describe('Request release (FR-FR-03)', () => {
     });
 });
 
-describe('Extension (FR-CC-15)', () => {
-    it('asks once for 30 more days with a reason of at least 10 characters', async () => {
-        let reason: unknown;
+describe('Extension (FR-CC-15, D-121)', () => {
+    it('asks for the number of days and a reason of at least 10 characters', async () => {
+        let body: unknown;
         const c = makeCampaign();
         server.use(
             http.post(api(`my/campaigns/${c.id}/extension`), async ({ request }) => {
-                reason = ((await request.json()) as { reason: string }).reason;
+                body = await request.json();
                 return HttpResponse.json({ data: null, message: 'Extension requested. The admin will review it.' }, { status: 201 });
             }),
         );
         manage(c);
-        await userEvent.click(await screen.findByRole('button', { name: 'Request a 30-day extension' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Request an extension' }));
         const dialog = await screen.findByRole('dialog');
+        const days = within(dialog).getByLabelText(/Days to add/);
+        await userEvent.clear(days);
+        await userEvent.type(days, '14');
         await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Floods in December slowed donations.');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Send request' }));
-        await waitFor(() => expect(reason).toBe('Floods in December slowed donations.'));
+        await waitFor(() => expect(body).toEqual({ reason: 'Floods in December slowed donations.', days: 14 }));
     });
 
-    it('shows a pending or used extension instead of the button', async () => {
-        manage(makeCampaign({ extension_used: true, extension_request: { status: 'approved', reason: 'x', rejection_reason: null } }));
-        expect(await screen.findByText(/Extended by 30 days/)).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Request a 30-day extension' })).not.toBeInTheDocument();
+    it('shows a pending request instead of the button', async () => {
+        manage(makeCampaign({ extension_request: { status: 'pending', reason: 'x', rejection_reason: null, requested_days: 14, proposed_deadline: 1_800_000_000 } }));
+        expect(await screen.findByText(/Extension of 14 days requested/)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Request an extension' })).not.toBeInTheDocument();
+    });
+
+    it('lets the fundraiser ask again after an approved extension', async () => {
+        manage(makeCampaign({ extension_used: true, extensions_count: 1, extension_request: { status: 'approved', reason: 'x', rejection_reason: null, requested_days: 30, proposed_deadline: null } }));
+        expect(await screen.findByText(/Last extension approved \(30 days\)/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Request an extension' })).toBeInTheDocument();
     });
 });

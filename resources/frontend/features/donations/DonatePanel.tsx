@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, Lock, ShieldCheck, Wallet } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, Loader2, Lock, ShieldCheck, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { FormError } from '@/components/common/Field';
@@ -35,14 +35,17 @@ function Notice({ children, tone = 'warning' }: { children: React.ReactNode; ton
 }
 
 /** S04 Donate: amount → sign → pending → success, with every guard from the spec. */
-export function DonatePanel({ campaign }: { campaign: Campaign }) {
+export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign: Campaign; myr?: string; onMyrChange?: (myr: string) => void }) {
     const { data: user } = useMe();
     const { data: meta } = useMetaOptions();
     const rate = useEthMyrRate();
     const wallet = useWallet();
     const { state, donate, reset } = useDonate();
     const location = useLocation();
-    const [myr, setMyr] = useState('50');
+    const [ownMyr, setOwnMyr] = useState('50');
+    // The donate section lifts the amount so the impact meter can follow it.
+    const myr = myrProp ?? ownMyr;
+    const setMyr = onMyrChange ?? setOwnMyr;
     const [anonymous, setAnonymous] = useState(false);
     const [busy, setBusy] = useState(false);
     const [walletError, setWalletError] = useState<string | null>(null);
@@ -125,6 +128,14 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
                 </p>
                 <TxLink hash={state.hash} />
                 <div className="flex flex-wrap gap-2">
+                    {state.step === 'success' && state.donationId && (
+                        <Button asChild>
+                            <Link to={`/dashboard/donations/${state.donationId}/receipt`}>
+                                <Download aria-hidden />
+                                Download receipt
+                            </Link>
+                        </Button>
+                    )}
                     <Button asChild variant="soft">
                         <Link to="/dashboard/donations">My donations</Link>
                     </Button>
@@ -231,14 +242,14 @@ export function DonatePanel({ campaign }: { campaign: Campaign }) {
         action = (
             <Button
                 size="lg"
-                className="w-full"
+                className="motion-loop w-full animate-[cc-pulse-glow_2.2s_ease-in-out_infinite] text-base"
                 disabled={!!amountError || !wei || !meta?.chain.contract_address || busy}
                 onClick={() =>
                     void donate({ contractAddress: meta!.chain.contract_address!, campaignUlid: campaign.id, onchainId: campaign.onchain_id!, wei: wei!, anonymous })
                 }
             >
                 <Wallet aria-hidden />
-                {completesGoal ? 'Complete the goal in MetaMask' : 'Continue in MetaMask'}
+                {completesGoal ? 'Donate now and complete the goal' : 'Donate now'}
             </Button>
         );
     }

@@ -3,9 +3,9 @@ title W7 — Deadline Extension (Project only)
 skinparam shadowing false
 |Fundraiser|
 start
-:Request 30-day extension\nwith reason;
+:Request extension:\nnumber of days (1–365) + reason;
 |System|
-if (Project, active, before deadline,\ngoal not reached, never extended?) then (yes)
+if (Project, active, before deadline,\ngoal not reached,\nno request pending?) then (yes)
   :extension = pending;\nadd to Pending Actions;
 else (no)
   :Reject request;
@@ -13,14 +13,15 @@ else (no)
 endif
 |Admin|
 if (Approve?) then (yes)
-  :Sign extendDeadline(id);
+  :Sign extendDeadline(id,\n deadline + days);
   |Ethereum|
-  :deadline += 30 days;\nemit DeadlineExtended;
+  :deadline = newDeadline;\nextensionCount++;\nemit DeadlineExtended;
   |System|
   :Verify; update deadline;\naudit log; notify Fundraiser;
 else (no)
   |System|
   :extension = rejected (reason);\nnotify Fundraiser;
 endif
+note right: Can be requested again\nafter each decision (D-121)
 stop
 @enduml

@@ -56,8 +56,9 @@ describe('Campaign detail (S03)', () => {
         expect(screen.getByRole('link', { name: 'Rumah Kasih Ipoh' })).toHaveAttribute('href', '/organizations/01JORG000000000000000000000');
 
         await userEvent.click(screen.getByRole('tab', { name: 'Milestones' }));
-        expect(await screen.findByText('Buy new mattresses')).toBeInTheDocument();
-        expect(screen.getByText('Bed frames')).toBeInTheDocument();
+        const tabpanel = await screen.findByRole('tabpanel');
+        expect(within(tabpanel).getByText('Buy new mattresses')).toBeInTheDocument();
+        expect(within(tabpanel).getByText('Bed frames')).toBeInTheDocument();
         // Stage numbers from the API start at 0; people see 1 and 2.
         const items = within(screen.getByRole('tabpanel')).getAllByRole('listitem');
         expect(items[0]).toHaveTextContent(/^1/);

@@ -9,7 +9,7 @@ pending_review --> rejected : admin rejects (reason)
 rejected --> pending_review : edit & resubmit
 pending_review --> active : admin approves\n+ createCampaign tx verified
 
-active --> funded : [project] goal reached\nor deadline with raised >= M1
+active --> funded : [project] goal reached\nor deadline with raised >= M1\n(milestones may already be released\nwhile active, D-120)
 active --> refunding : [project] deadline with raised < M1
 active --> completed : [weekly] last week processed\nand last proof approved
 active --> under_review : organisation expired\nor fundraiser suspended

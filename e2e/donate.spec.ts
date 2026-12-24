@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { logIn, useHardhatWallet, WALLETS } from './support';
 
 /**
@@ -8,6 +8,9 @@ import { logIn, useHardhatWallet, WALLETS } from './support';
  * eth_sendTransaction is signed by Hardhat account #2, the payer's linked wallet.
  * The server then verifies the real receipt (TransactionVerifier).
  */
+/** The big funding card (one for mobile, one for desktop; only one is visible). */
+const fundingBar = (page: Page) => page.getByRole('progressbar', { name: 'Funding progress' }).filter({ visible: true });
+
 test('a donor donates RM 50 through the escrow contract', async ({ page }) => {
     await useHardhatWallet(page, WALLETS.payer);
 
@@ -16,20 +19,31 @@ test('a donor donates RM 50 through the escrow contract', async ({ page }) => {
     await page.getByRole('link', { name: 'New mattresses for Rumah Kasih E2E' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'New mattresses for Rumah Kasih E2E' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Connect MetaMask' }).click();
-    await page.getByRole('button', { name: 'RM 50' }).click();
-    await expect(page.getByText('You donate RM 50.00.')).toBeVisible();
-    await page.getByLabel(/Donate anonymously/).click();
-    await page.getByRole('button', { name: 'Continue in MetaMask' }).click();
+    // The funding card's "Donate now" scrolls to the donate section at the bottom.
+    await page.getByRole('button', { name: 'Donate now' }).filter({ visible: true }).first().click();
+    const donate = page.getByRole('region', { name: /Ready to help/ });
+    await expect(donate).toBeInViewport();
 
-    await expect(page.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/block \d+/)).toBeVisible();
+    await donate.getByRole('button', { name: 'Connect MetaMask' }).click();
+    await donate.getByRole('button', { name: 'RM 50' }).click();
+    await expect(donate.getByText('You donate RM 50.00.')).toBeVisible();
+    await donate.getByLabel(/Donate anonymously/).click();
+    await donate.getByRole('button', { name: 'Donate now' }).click();
+
+    await expect(donate.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
+    await expect(donate.getByText(/block \d+/)).toBeVisible();
+
+    // D-122: the receipt opens from the thank-you panel.
+    await donate.getByRole('link', { name: /Download receipt/ }).click();
+    await expect(page.getByText('New mattresses for Rumah Kasih E2E').first()).toBeVisible();
+    await expect(page.getByText(/RM 50\.00/).first()).toBeVisible();
+    await page.goBack();
 
     // The feed hides the name (anonymous) and the campaign total moved.
     await page.getByRole('tab', { name: 'Donations' }).click();
     await expect(page.getByRole('tabpanel').getByText('Anonymous')).toBeVisible();
     // 50 / 1,080 = 4.6%; the bar rounds down.
-    await expect(page.getByText(/^4% of ≈ RM 1,080.00 goal$/).filter({ visible: true })).toBeVisible();
+    await expect(fundingBar(page)).toHaveAttribute('aria-valuenow', '4');
 
     await page.goto('/dashboard/donations');
     await expect(page.getByRole('link', { name: 'New mattresses for Rumah Kasih E2E' })).toBeVisible();
@@ -44,16 +58,17 @@ test('the final donation sends exactly the wei left, so the goal is reached (D-1
     await page.goto('/campaigns');
     await page.getByRole('link', { name: 'Water tank for Rumah Sejahtera E2E' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Water tank for Rumah Sejahtera E2E' })).toBeVisible();
-    await expect(page.getByText(/^99% of ≈ RM 1,080.00 goal$/).filter({ visible: true })).toBeVisible();
+    await expect(fundingBar(page)).toHaveAttribute('aria-valuenow', '99');
 
-    await page.getByRole('button', { name: 'Connect MetaMask' }).click();
-    await page.getByRole('button', { name: 'RM 50' }).click();
-    await expect(page.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeVisible();
-    await page.getByRole('button', { name: 'Complete the goal in MetaMask' }).click();
+    const donate = page.getByRole('region', { name: /Ready to help/ });
+    await donate.getByRole('button', { name: 'Connect MetaMask' }).click();
+    await donate.getByRole('button', { name: 'RM 50' }).click();
+    await expect(donate.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeVisible();
+    await donate.getByRole('button', { name: 'Donate now and complete the goal' }).click();
 
-    await expect(page.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
+    await expect(donate.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
     await page.reload();
-    await expect(page.getByText(/^100% of ≈ RM 1,080.00 goal$/).filter({ visible: true })).toBeVisible();
+    await expect(fundingBar(page)).toHaveAttribute('aria-valuenow', '100');
     await expect(page.getByText(/This campaign is not accepting donations: the goal has been reached/)).toBeVisible();
 });
 

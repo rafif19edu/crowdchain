@@ -1,4 +1,5 @@
 import { ArrowLeft, BadgeCheck, CalendarDays, MapPin, Users } from 'lucide-react';
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -10,18 +11,19 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DonatePanel } from '@/features/donations/DonatePanel';
+import { ImpactMeter } from '@/features/donations/ImpactMeter';
 import { ProofsTab, UpdatesTab } from '@/features/progress/PublicProgress';
-import { useMediaQuery } from '@/lib/useMediaQuery';
 import { formatDate } from '@/lib/utils';
 import { AUTHORITY_SHORT, INSTITUTION_LABELS } from '@/types/organization';
 import { CATEGORY_LABELS, type Campaign } from '@/types/campaign';
 import { CampaignImage } from './CampaignImage';
 import { campaignPath } from './CampaignCard';
 import { DonationFeed } from './DonationFeed';
-import { FundingProgress } from './FundingProgress';
+import { ActiveStageCard } from './ActiveStageCard';
+import { FundingHeroCard } from './FundingHeroCard';
+import { scrollToDonate } from './stageFunding';
 import { useCampaign } from './hooks';
 import { StageList } from './StageList';
 import { Timeline } from './Timeline';
@@ -56,13 +58,13 @@ function OrganizationBox({ campaign }: { campaign: Campaign }) {
     );
 }
 
-/** S03 Campaign detail (FR-CC-11) with the S04 donate card (sticky on desktop, bottom sheet on phones). */
+/** S03 Campaign detail (FR-CC-11): big funding card, details, then the S04 donate section at the very end. */
 export function CampaignDetailPage() {
     const { id = '', slug } = useParams();
     const navigate = useNavigate();
     const campaign = useCampaign(id);
-    const desktop = useMediaQuery('(min-width: 1024px)');
-    const [donateOpen, setDonateOpen] = useState(false);
+    const [tab, setTab] = useState('about');
+    const [myr, setMyr] = useState('50');
 
     // Keep the address readable: /campaigns/:id/:slug.
     useEffect(() => {
@@ -82,18 +84,9 @@ export function CampaignDetailPage() {
     const stages = c.stages ?? [];
     const accepting = c.status === 'active';
 
-    const donateCard = (
-        <Card className="shadow-raised">
-            <CardHeader>
-                <CardTitle>Donate</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <DonatePanel campaign={c} />
-            </CardContent>
-        </Card>
-    );
-
     return (
+        <MotionConfig reducedMotion="user">
+        <LazyMotion features={domAnimation} strict>
         <div className="mx-auto w-full max-w-[1280px] px-4 py-6 pb-28 sm:px-6 lg:pb-10">
             <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4">
                 <Link to="/campaigns">
@@ -126,11 +119,9 @@ export function CampaignDetailPage() {
                         </Alert>
                     )}
 
-                    <div className="lg:hidden">
-                        <FundingProgress campaign={c} />
-                    </div>
+                    <FundingHeroCard campaign={c} className="lg:hidden" />
 
-                    <Tabs defaultValue="about">
+                    <Tabs value={tab} onValueChange={setTab}>
                         <TabsList>
                             <TabsTrigger value="about">About</TabsTrigger>
                             <TabsTrigger value="stages">{c.type === 'weekly' ? 'Weeks' : 'Milestones'}</TabsTrigger>
@@ -140,6 +131,7 @@ export function CampaignDetailPage() {
                             <TabsTrigger value="donations">Donations</TabsTrigger>
                         </TabsList>
                         <TabsContent value="about" className="grid gap-6">
+                            <ActiveStageCard campaign={c} onSeeAll={() => setTab('stages')} />
                             <div className="grid gap-3 leading-relaxed whitespace-pre-line">{c.description}</div>
                             {c.type === 'weekly' && c.items && c.items.length > 0 && (
                                 <section className="grid gap-2">
@@ -201,12 +193,7 @@ export function CampaignDetailPage() {
                 </div>
 
                 <aside className="grid content-start gap-6 lg:sticky lg:top-24 lg:self-start">
-                    <Card className="hidden lg:flex">
-                        <CardContent className="grid gap-5">
-                            <FundingProgress campaign={c} />
-                        </CardContent>
-                    </Card>
-                    {desktop && donateCard}
+                    <FundingHeroCard campaign={c} className="hidden lg:flex" />
                     <Card>
                         <CardHeader>
                             <CardTitle>Trust Score</CardTitle>
@@ -219,26 +206,31 @@ export function CampaignDetailPage() {
                 </aside>
             </div>
 
-            {!desktop && (
-                <>
-                    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-3 backdrop-blur">
-                        <Button size="lg" className="w-full" onClick={() => setDonateOpen(true)} disabled={!accepting}>
-                            {accepting ? 'Donate' : 'Not accepting donations'}
-                        </Button>
-                    </div>
-                    <Sheet open={donateOpen} onOpenChange={setDonateOpen}>
-                        <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto">
-                            <SheetHeader>
-                                <SheetTitle>Donate to {c.title}</SheetTitle>
-                                <SheetDescription>On a phone, open CrowdChain inside the MetaMask app browser to sign.</SheetDescription>
-                            </SheetHeader>
-                            <div className="px-4 pb-6">
-                                <DonatePanel campaign={c} />
-                            </div>
-                        </SheetContent>
-                    </Sheet>
-                </>
-            )}
+            {/* Donate at the very end, after the visitor has read the details. */}
+            <section id="donate" aria-labelledby="donate-heading" className="mt-12 scroll-mt-24 grid gap-4">
+                <h2 id="donate-heading" className="text-2xl font-bold sm:text-[28px]">
+                    Ready to help? <span className="text-brand-gradient">Donate now</span>
+                </h2>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+                    <ImpactMeter campaign={c} myr={myr} />
+                    <Card className="shadow-raised">
+                        <CardHeader>
+                            <CardTitle>Donate to {c.title}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <DonatePanel campaign={c} myr={myr} onMyrChange={setMyr} />
+                        </CardContent>
+                    </Card>
+                </div>
+            </section>
+
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-3 backdrop-blur lg:hidden">
+                <Button size="lg" className="w-full" onClick={scrollToDonate} disabled={!accepting}>
+                    {accepting ? 'Donate now' : 'Not accepting donations'}
+                </Button>
+            </div>
         </div>
+        </LazyMotion>
+        </MotionConfig>
     );
 }

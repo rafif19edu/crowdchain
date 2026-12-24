@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ExtensionRequest extends Model
 {
-    protected $fillable = ['reason'];
+    protected $fillable = ['reason', 'requested_days'];
 
     protected $attributes = ['status' => 'pending'];
 
     protected function casts(): array
     {
-        return ['status' => ExtensionStatus::class, 'new_deadline_at' => 'datetime', 'reviewed_at' => 'datetime'];
+        return ['status' => ExtensionStatus::class, 'requested_days' => 'integer', 'new_deadline_at' => 'datetime', 'reviewed_at' => 'datetime'];
     }
 
     public function campaign(): BelongsTo
