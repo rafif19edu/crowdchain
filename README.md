@@ -138,6 +138,24 @@ and run `php artisan migrate:fresh --seed` afterwards.
 
 `php artisan chain:sync` reads contract events the app has not seen yet.
 
+### Demo campaigns
+
+With the local node running, the contract deployed and the database seeded, fill the app with
+three verified NGOs and eight campaigns:
+
+```bash
+php artisan demo:campaigns
+```
+
+It goes through the real services and creates the live campaigns on the local chain, so donating
+and releasing work as normal. You get four active campaigns at different stages of funding, one
+funded with stage 1 released and its proof waiting for the admin, one completed, one waiting
+for admin review and one draft. The fundraisers log in with the `DevSeeder` password as
+`kasih@`, `harapan@` and `sejahtera@crowdchain.test`. If anything fails, nothing is saved. To
+start again, restart the node with an empty chain, redeploy and run `php artisan migrate:fresh --seed`.
+The content lives in `database/seeders/Demo/DemoCampaignData.php`, and the photo credits in
+`database/seeders/assets/demo-campaigns/CREDITS.md`.
+
 After changing the contract, copy its ABI to the frontend:
 
 ```bash
