@@ -38,10 +38,10 @@ function LogoTile({ authority }: { authority: Authority }) {
             {authority.logo ? (
                 <img src={authority.logo} alt="" className="h-14 w-auto max-w-[180px] object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.55)]" />
             ) : (
-                <span className="flex size-14 items-center justify-center rounded-full border border-white/30 text-xs font-black text-white">{authority.short}</span>
+                <span className="flex size-14 items-center justify-center rounded-full border border-input text-xs font-black text-foreground">{authority.short}</span>
             )}
             <span className="grid text-left leading-tight">
-                <span className="text-sm font-semibold text-white">{authority.short}</span>
+                <span className="text-sm font-semibold text-foreground">{authority.short}</span>
                 <span className="max-w-[170px] text-xs text-muted-foreground">{authority.name}</span>
             </span>
         </li>
@@ -62,10 +62,10 @@ export function AuthoritiesSection() {
     const loop = [...AUTHORITIES, ...AUTHORITIES];
 
     return (
-        <section aria-labelledby="scope-heading" className="relative overflow-hidden border-b border-white/10 py-12">
+        <section aria-labelledby="scope-heading" className="relative overflow-hidden border-b border-border py-12">
             <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-8 px-4 sm:px-6">
                 <Reveal className="grid justify-items-center gap-3 text-center">
-                    <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.18em] text-cc-glow uppercase">
+                    <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.18em] text-link uppercase">
                         <Landmark className="size-4" aria-hidden />
                         Trusted by
                     </p>
@@ -86,8 +86,8 @@ export function AuthoritiesSection() {
 
                 <ul className={cn('mx-auto flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm')}>
                     {POINTS.map(({ icon: Icon, label }) => (
-                        <li key={label} className="flex items-center gap-2 text-white/90">
-                            <Icon className="size-4 text-cc-glow" aria-hidden />
+                        <li key={label} className="flex items-center gap-2 text-foreground/90">
+                            <Icon className="size-4 text-link" aria-hidden />
                             {label}
                         </li>
                     ))}

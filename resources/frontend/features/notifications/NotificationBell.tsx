@@ -9,7 +9,7 @@ import { describeNotification } from './describe';
 import { useMarkRead, useNotifications } from './hooks';
 
 /** Header bell: unread count and the 5 latest notifications (Q120). */
-export function NotificationBell({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+export function NotificationBell() {
     const { data: user } = useMe();
     const list = useNotifications(1, !!user);
     const { one, all } = useMarkRead();
@@ -23,7 +23,7 @@ export function NotificationBell({ tone = 'light' }: { tone?: 'light' | 'dark' }
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className={cn('relative', tone === 'dark' && 'text-white hover:bg-white/10')} aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}>
+                <Button variant="ghost" size="icon" className="relative" aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}>
                     <Bell />
                     {unread > 0 && (
                         <span className="absolute top-1.5 right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground" aria-hidden>

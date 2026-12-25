@@ -21,7 +21,7 @@ export function FeaturesSection() {
                         key={title}
                         className="glass group grid content-start gap-3 rounded-2xl p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-cc-glow/40 hover:shadow-raised motion-reduce:hover:translate-y-0"
                     >
-                        <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-cc-glow transition-colors group-hover:bg-cc-purple group-hover:text-white">
+                        <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-link transition-colors group-hover:bg-cc-purple group-hover:text-white">
                             <Icon className="size-5" aria-hidden />
                         </span>
                         <h3 className="font-semibold">{title}</h3>

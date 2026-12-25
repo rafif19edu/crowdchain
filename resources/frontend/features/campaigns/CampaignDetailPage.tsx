@@ -225,7 +225,7 @@ export function CampaignDetailPage() {
             </section>
 
             <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-3 backdrop-blur lg:hidden">
-                <Button size="lg" className="w-full" onClick={scrollToDonate} disabled={!accepting}>
+                <Button size="lg" className="donate-glow w-full" onClick={scrollToDonate} disabled={!accepting}>
                     {accepting ? 'Donate now' : 'Not accepting donations'}
                 </Button>
             </div>

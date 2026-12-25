@@ -32,11 +32,11 @@ export function ImpactMeter({ campaign, myr }: { campaign: Campaign; myr: string
     const title = campaign.type === 'weekly' ? `Week ${stageNumber(stage.sequence)}` : stage.title;
 
     return (
-        <div className="relative grid content-start gap-5 overflow-hidden rounded-2xl border border-cc-magenta/30 bg-gradient-to-br from-cc-violet/60 via-cc-deep to-cc-deep p-6">
+        <div className="theme-dark relative grid content-start gap-5 overflow-hidden rounded-2xl border border-cc-magenta/30 bg-gradient-to-br from-cc-violet/60 via-cc-deep to-cc-deep p-6">
             <div aria-hidden className="motion-loop pointer-events-none absolute -top-16 -right-16 size-56 animate-pulse rounded-full bg-cc-magenta/25 blur-3xl" />
 
             <div className="relative grid gap-1">
-                <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-cc-glow uppercase">
+                <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-link uppercase">
                     <Sparkles className="size-4" aria-hidden />
                     Your impact
                 </p>
@@ -65,7 +65,7 @@ export function ImpactMeter({ campaign, myr }: { campaign: Campaign; myr: string
                         ))}
                 </AnimatePresence>
                 <div className="absolute inset-x-0 bottom-0 grid gap-2">
-                    <div className="relative h-5 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
+                    <div className="relative h-5 overflow-hidden rounded-full bg-track ring-1 ring-border">
                         <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cc-purple to-cc-magenta" style={{ width: `${filledPct}%` }} />
                         <m.div
                             className="motion-loop absolute inset-y-0 animate-[cc-ghost_1.6s_ease-in-out_infinite] rounded-r-full bg-[repeating-linear-gradient(135deg,var(--cc-glow)_0_6px,#f5b8ff_6px_12px)]"
@@ -95,7 +95,7 @@ export function ImpactMeter({ campaign, myr }: { campaign: Campaign; myr: string
                     transition={{ duration: 0.25 }}
                     aria-live="polite"
                 >
-                    <HandHeart className="mt-0.5 size-6 shrink-0 text-cc-glow" aria-hidden />
+                    <HandHeart className="mt-0.5 size-6 shrink-0 text-link" aria-hidden />
                     {!valid
                         ? 'Pick an amount to see what it does.'
                         : completes
@@ -104,12 +104,12 @@ export function ImpactMeter({ campaign, myr }: { campaign: Campaign; myr: string
                 </m.p>
             </AnimatePresence>
 
-            <div className="relative grid grid-cols-3 gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-center">
+            <div className="relative grid grid-cols-3 gap-3 rounded-xl border border-border bg-panel p-4 text-center">
                 <div className="grid gap-0.5">
                     <span className="font-display text-2xl font-bold text-white/70">{Math.floor(filledPct)}%</span>
                     <span className="text-xs text-muted-foreground">milestone now</span>
                 </div>
-                <div className="grid place-items-center text-2xl text-cc-glow" aria-hidden>
+                <div className="grid place-items-center text-2xl text-link" aria-hidden>
                     →
                 </div>
                 <div className="grid gap-0.5">

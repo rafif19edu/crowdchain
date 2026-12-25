@@ -11,7 +11,7 @@ export function CtaSection() {
 
     return (
         <section aria-labelledby="cta-heading" className="mx-auto max-w-[1280px] px-4 pb-24 sm:px-6">
-            <Reveal className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-cc-purple via-cc-violet to-cc-deep px-6 py-14 sm:px-12 lg:py-20">
+            <Reveal className="theme-dark relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-cc-purple via-cc-violet to-cc-deep px-6 py-14 sm:px-12 lg:py-20">
                 <div className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-cc-magenta/40 blur-[100px]" aria-hidden />
                 <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 w-72 opacity-20 sm:w-96" />
                 <div className="relative grid max-w-2xl gap-5">
@@ -27,11 +27,11 @@ export function CtaSection() {
                             </Link>
                         </Button>
                         {user ? (
-                            <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent hover:bg-white/10">
+                            <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent hover:bg-track">
                                 <Link to={homePathFor(user.role)}>Go to my dashboard</Link>
                             </Button>
                         ) : (
-                            <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent hover:bg-white/10">
+                            <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent hover:bg-track">
                                 <Link to="/register">Register your organisation</Link>
                             </Button>
                         )}

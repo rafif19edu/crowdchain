@@ -35,7 +35,7 @@ export function TransparencySection({ activity }: { activity: ChainActivity[] })
                     <Stagger as="ul" className="grid gap-5">
                         {POINTS.map(({ icon: Icon, title, text }) => (
                             <StaggerItem as="li" key={title} className="flex gap-4">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-cc-glow/25 bg-cc-glow/10 text-cc-glow">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-cc-glow/25 bg-cc-glow/10 text-link">
                                     <Icon className="size-5" aria-hidden />
                                 </span>
                                 <span className="grid gap-1">
@@ -49,22 +49,22 @@ export function TransparencySection({ activity }: { activity: ChainActivity[] })
 
                 <Reveal className="glass grid content-start gap-5 self-start rounded-3xl p-6 sm:p-8" delay={0.1}>
                     {contract && meta && (
-                        <div className="grid gap-1 rounded-2xl border border-white/10 bg-cc-deep/60 p-4">
+                        <div className="grid gap-1 rounded-2xl border border-border bg-background/60 p-4">
                             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Escrow contract · {networkName(meta.chain.chain_id)}</p>
-                            <TxLink hash={contract} kind="address" className="text-base text-white" />
+                            <TxLink hash={contract} kind="address" className="text-base text-foreground" />
                         </div>
                     )}
                     <div className="grid gap-3">
                         <h3 className="flex items-center gap-2 font-semibold">
-                            <Activity className="size-4 text-cc-glow" aria-hidden />
+                            <Activity className="size-4 text-link" aria-hidden />
                             Latest donations on-chain
                         </h3>
                         {activity.length === 0 ? (
-                            <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-muted-foreground">
+                            <p className="rounded-xl border border-dashed border-input p-4 text-sm text-muted-foreground">
                                 No donations recorded yet. The first one will appear here as soon as it is confirmed.
                             </p>
                         ) : (
-                            <ul className="grid divide-y divide-white/10">
+                            <ul className="grid divide-y divide-border">
                                 {activity.map((a) => (
                                     <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                                         <span className="grid min-w-0">
@@ -75,7 +75,7 @@ export function TransparencySection({ activity }: { activity: ChainActivity[] })
                                         </span>
                                         <span className="grid justify-items-end">
                                             <MoneyDisplay wei={a.amount.wei ?? '0'} myr={a.amount.myr_approx} className="text-sm" />
-                                            <TxLink hash={a.tx_hash} className="text-xs text-cc-glow" />
+                                            <TxLink hash={a.tx_hash} className="text-xs text-link" />
                                         </span>
                                     </li>
                                 ))}
@@ -84,7 +84,7 @@ export function TransparencySection({ activity }: { activity: ChainActivity[] })
                     </div>
                     <p className="text-xs text-muted-foreground">
                         New to wallets?{' '}
-                        <Link to="/guide/metamask" className="font-semibold text-cc-glow hover:underline">
+                        <Link to="/guide/metamask" className="font-semibold text-link hover:underline">
                             Read the MetaMask guide
                         </Link>
                     </p>

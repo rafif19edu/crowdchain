@@ -53,7 +53,7 @@ export function StageList({ campaign, stages, renderAction }: { campaign: Campai
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="font-semibold">{weekly ? `Week ${stageNumber(stage.sequence)}` : stage.title}</p>
                             <span className="flex flex-wrap items-center gap-2">
-                                {f?.active && !renderAction && <span className="rounded-full bg-cc-magenta/20 px-2.5 py-0.5 text-xs font-semibold text-cc-glow">Your donation goes here</span>}
+                                {f?.active && !renderAction && <span className="rounded-full bg-cc-magenta/20 px-2.5 py-0.5 text-xs font-semibold text-link">Your donation goes here</span>}
                                 {f?.funded && stage.status === 'pending' ? (
                                     <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">Funded · ready to release</span>
                                 ) : (
@@ -63,7 +63,7 @@ export function StageList({ campaign, stages, renderAction }: { campaign: Campai
                         </div>
                         {f && stage.status !== 'unfunded' && stage.status !== 'cancelled' && (
                             <div className="mt-1 grid gap-1">
-                                <div className="h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={`${stage.title} funding`} aria-valuenow={f.pct} aria-valuemin={0} aria-valuemax={100}>
+                                <div className="h-2 overflow-hidden rounded-full bg-track" role="progressbar" aria-label={`${stage.title} funding`} aria-valuenow={f.pct} aria-valuemin={0} aria-valuemax={100}>
                                     <div
                                         className={cn('h-full rounded-full transition-[width] duration-700', f.funded ? 'bg-success' : 'bg-gradient-to-r from-cc-purple via-cc-magenta to-cc-glow')}
                                         style={{ width: `${f.pct}%` }}

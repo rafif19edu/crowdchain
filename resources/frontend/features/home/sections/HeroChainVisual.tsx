@@ -36,12 +36,12 @@ export function HeroChainVisual({ activity }: { activity: ChainActivity[] }) {
                     </linearGradient>
                 </defs>
                 <circle cx="200" cy="200" r="170" fill="none" stroke="url(#hero-orbit)" strokeWidth="1" strokeDasharray="2 8" />
-                <circle cx="200" cy="200" r="128" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                <circle cx="200" cy="200" r="128" fill="none" stroke="var(--border)" strokeWidth="1" />
                 {[0, 72, 144, 216, 288].map((deg) => {
                     const rad = (deg * Math.PI) / 180;
                     const x = 200 + 170 * Math.cos(rad);
                     const y = 200 + 170 * Math.sin(rad);
-                    return <rect key={deg} x={x - 7} y={y - 7} width="14" height="14" rx="3" transform={`rotate(45 ${x} ${y})`} fill="#0F0A1F" stroke="#E879F9" strokeOpacity="0.8" />;
+                    return <rect key={deg} x={x - 7} y={y - 7} width="14" height="14" rx="3" transform={`rotate(45 ${x} ${y})`} fill="var(--background)" stroke="#E879F9" strokeOpacity="0.8" />;
                 })}
                 {[36, 180, 252].map((deg) => {
                     const rad = (deg * Math.PI) / 180;

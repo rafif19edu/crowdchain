@@ -13,11 +13,11 @@ import { SectionHeading } from './SectionHeading';
 export function FeaturedCampaignsSection({ featured }: { featured: ReturnType<typeof useCampaigns> }) {
     return (
         <section aria-labelledby="featured-heading" className="relative">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" aria-hidden />
             <div className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-28">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <SectionHeading id="featured-heading" eyebrow="Featured campaigns" title="Campaigns that need you now" />
-                    <Button asChild variant="link" className="px-0 text-cc-glow">
+                    <Button asChild variant="link" className="px-0 text-link">
                         <Link to="/campaigns">
                             See all campaigns
                             <ArrowRight aria-hidden />

@@ -242,7 +242,7 @@ export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign:
         action = (
             <Button
                 size="lg"
-                className="motion-loop w-full animate-[cc-pulse-glow_2.2s_ease-in-out_infinite] text-base"
+                className="donate-glow w-full text-base"
                 disabled={!!amountError || !wei || !meta?.chain.contract_address || busy}
                 onClick={() =>
                     void donate({ contractAddress: meta!.chain.contract_address!, campaignUlid: campaign.id, onchainId: campaign.onchain_id!, wei: wei!, anonymous })

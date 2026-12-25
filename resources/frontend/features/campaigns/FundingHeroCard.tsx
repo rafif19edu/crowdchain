@@ -10,8 +10,8 @@ import { scrollToDonate } from './stageFunding';
 function Stat({ icon: Icon, value, label }: { icon: typeof Users; value: string; label: string }) {
     return (
         <div className="grid justify-items-start gap-0.5">
-            <span className="flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.02em] text-white">
-                <Icon className="size-4 text-cc-glow" aria-hidden />
+            <span className="flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.02em] text-foreground">
+                <Icon className="size-4 text-link" aria-hidden />
                 {value}
             </span>
             <span className="text-xs text-muted-foreground">{label}</span>
@@ -40,13 +40,13 @@ export function FundingHeroCard({ campaign, className }: { campaign: Campaign; c
             <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-56 rounded-full bg-cc-magenta/20 blur-3xl" />
             <CardContent className="relative grid gap-5">
                 <div className="grid gap-1">
-                    <span className="text-xs font-semibold tracking-[0.16em] text-cc-glow uppercase">Raised so far</span>
-                    <span className="font-display text-[34px] leading-tight font-bold tracking-[-0.03em] text-white tabular-nums sm:text-[40px]">≈ RM {raised}</span>
+                    <span className="text-xs font-semibold tracking-[0.16em] text-link uppercase">Raised so far</span>
+                    <span className="font-display text-[34px] leading-tight font-bold tracking-[-0.03em] text-foreground tabular-nums sm:text-[40px]">≈ RM {raised}</span>
                     <span className="text-sm text-muted-foreground">of RM {goal} goal</span>
                 </div>
 
                 <div
-                    className="h-4 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10"
+                    className="h-4 overflow-hidden rounded-full bg-track ring-1 ring-border"
                     role="progressbar"
                     aria-label="Funding progress"
                     aria-valuenow={pct}
@@ -69,7 +69,7 @@ export function FundingHeroCard({ campaign, className }: { campaign: Campaign; c
                     <Stat icon={CalendarClock} value={days === null ? '—' : String(days)} label={days === null ? 'closed' : days === 1 ? 'day left' : 'days left'} />
                 </div>
 
-                <Button size="lg" className="w-full text-base" onClick={scrollToDonate} disabled={!accepting}>
+                <Button size="lg" className="donate-glow w-full text-base" onClick={scrollToDonate} disabled={!accepting}>
                     {accepting ? 'Donate now' : 'Not accepting donations'}
                 </Button>
             </CardContent>

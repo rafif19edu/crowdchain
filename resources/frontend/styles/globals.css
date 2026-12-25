@@ -1,5 +1,6 @@
-/* CrowdChain theme: dark brand theme across the app (brand guide colours), with the
-   brand typefaces (Unbounded + Manrope). Replaces Option A "Light Purple" from docs/20. */
+/* CrowdChain theme: dark brand theme by default, with a light theme the user can pick
+   (html.light, saved in localStorage by lib/theme.ts). Brand typefaces Unbounded + Manrope.
+   `.theme-dark` re-applies the dark tokens inside a light page (Your impact card, brand CTA band). */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource/manrope/400.css';
@@ -13,7 +14,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
+:root,
+.theme-dark {
     color-scheme: dark;
     --radius: 0.5rem;
 
@@ -39,6 +41,11 @@
     --ring: var(--cc-glow);
     /* Text in the primary colour (links, active items): Neon Pink reads on dark grounds, Vibrant Purple does not. */
     --link: var(--cc-glow);
+    /* Progress bar tracks, hairline grids and soft panels on the page ground. */
+    --track: rgba(255, 255, 255, 0.1);
+    --grid-line: rgba(255, 255, 255, 0.045);
+    --panel: rgba(255, 255, 255, 0.03);
+    --glow-strength: 1;
 
     --success: #4ade80;
     --success-soft: rgba(74, 222, 128, 0.14);
@@ -53,8 +60,14 @@
     --brand-night: #1b0b33;
     /* Dashboard sidebars: a shade off the page ground; the admin one is darker so admins know where they are. */
     --sidebar: #130b25;
+    --sidebar-foreground: #c9c2d9;
+    --sidebar-hover: rgba(255, 255, 255, 0.05);
     --admin-sidebar: #08050f;
     --admin-sidebar-foreground: #c9c2d9;
+    --admin-sidebar-strong: #ffffff;
+    --admin-sidebar-active: rgba(255, 255, 255, 0.1);
+    --admin-sidebar-active-foreground: #ffffff;
+    --admin-sidebar-hover: rgba(255, 255, 255, 0.05);
 
     --shadow-raised: 0 18px 48px rgba(128, 0, 160, 0.28);
 
@@ -66,9 +79,73 @@
     --cc-glow: #e879f9;
 }
 
+/* Light theme: soft lavender ground, white cards, Vibrant Purple for primary and links.
+   Every text colour here passes WCAG AA (4.5:1) on both --background and --card. */
+:root.light {
+    color-scheme: light;
+
+    --background: #f8f5fc;
+    --foreground: #1a1030;
+    --card: #ffffff;
+    --card-foreground: #1a1030;
+    --popover: #ffffff;
+    --popover-foreground: #1a1030;
+
+    --primary: var(--cc-purple);
+    --primary-hover: #6a0085;
+    --primary-foreground: #ffffff;
+    --secondary: #efe8f7;
+    --secondary-foreground: #1a1030;
+    --accent: rgba(128, 0, 160, 0.08);
+    --accent-foreground: var(--cc-purple);
+    --muted: #f1ecf7;
+    --muted-foreground: #5d5370;
+    --border: rgba(26, 16, 48, 0.1);
+    --input: rgba(26, 16, 48, 0.18);
+    --ring: var(--cc-magenta);
+    --link: var(--cc-purple);
+
+    --track: rgba(26, 16, 48, 0.08);
+    --grid-line: rgba(80, 0, 96, 0.06);
+    --panel: rgba(128, 0, 160, 0.03);
+    --glow-strength: 0.45;
+
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --warning: #b45309;
+    --warning-soft: #fef3c7;
+    --destructive: #dc2626;
+    --destructive-soft: #fee2e2;
+    --destructive-foreground: #ffffff;
+    --info: #1d4ed8;
+    --info-soft: #dbeafe;
+
+    --sidebar: #ffffff;
+    --sidebar-foreground: #5d5370;
+    --sidebar-hover: rgba(128, 0, 160, 0.05);
+    /* Admin sidebar: a lavender tint (donor and fundraiser sidebars are white) so admins still know where they are. */
+    --admin-sidebar: #efe6f8;
+    --admin-sidebar-foreground: #4f4563;
+    --admin-sidebar-strong: #1a1030;
+    --admin-sidebar-active: #ffffff;
+    --admin-sidebar-active-foreground: var(--cc-purple);
+    --admin-sidebar-hover: rgba(128, 0, 160, 0.07);
+
+    --shadow-raised: 0 18px 40px rgba(80, 0, 96, 0.12);
+}
+
+/* The Your impact card and the CTA band keep their dark look inside a light page. */
+.theme-dark {
+    color: var(--foreground);
+}
+
 /* The landing page keeps its see-through glass cards over the hero visuals. */
 .theme-landing {
     --card: rgba(255, 255, 255, 0.04);
+}
+
+:root.light .theme-landing {
+    --card: rgba(255, 255, 255, 0.75);
 }
 
 @theme inline {
@@ -91,6 +168,9 @@
     --color-primary-hover: var(--primary-hover);
     --color-primary-foreground: var(--primary-foreground);
     --color-link: var(--link);
+    --color-track: var(--track);
+    --color-grid-line: var(--grid-line);
+    --color-panel: var(--panel);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-accent: var(--accent);
@@ -111,8 +191,14 @@
     --color-info-soft: var(--info-soft);
     --color-brand-night: var(--brand-night);
     --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-hover: var(--sidebar-hover);
     --color-admin-sidebar: var(--admin-sidebar);
     --color-admin-sidebar-foreground: var(--admin-sidebar-foreground);
+    --color-admin-sidebar-strong: var(--admin-sidebar-strong);
+    --color-admin-sidebar-active: var(--admin-sidebar-active);
+    --color-admin-sidebar-active-foreground: var(--admin-sidebar-active-foreground);
+    --color-admin-sidebar-hover: var(--admin-sidebar-hover);
 
     --shadow-raised: var(--shadow-raised);
 
@@ -142,6 +228,18 @@
         background-repeat: no-repeat;
     }
 
+    :root.light body {
+        background-image:
+            radial-gradient(60rem 28rem at 85% -10%, rgba(192, 38, 211, 0.08), transparent 70%),
+            radial-gradient(50rem 24rem at 0% -5%, rgba(128, 0, 160, 0.07), transparent 70%);
+    }
+
+    /* Swap themes without a slow colour fade on every element. */
+    .theme-switching,
+    .theme-switching * {
+        transition: none !important;
+    }
+
     h1,
     h2 {
         @apply font-display;
@@ -164,11 +262,22 @@
         color: transparent;
     }
 
-    /* Subtle glass panel for cards on the dark landing page. */
+    /* On light grounds the pale pink end is too faint; run Vibrant Purple to Magenta instead. */
+    :root.light .text-brand-gradient:not(.theme-dark *) {
+        background-image: linear-gradient(100deg, var(--cc-violet) 0%, var(--cc-purple) 45%, var(--cc-magenta) 100%);
+    }
+
+    /* Subtle glass panel for cards on the landing page. */
     .glass {
         background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
         border: 1px solid rgba(255, 255, 255, 0.1);
         backdrop-filter: blur(12px);
+    }
+
+    :root.light .glass:not(.theme-dark *) {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.7));
+        border-color: rgba(80, 0, 96, 0.1);
+        box-shadow: 0 12px 32px rgba(80, 0, 96, 0.08);
     }
 }
 
@@ -191,13 +300,20 @@
     }
 }
 
-@keyframes cc-pulse-glow {
+/* "Donate now" buttons: a magenta glow that swells and settles every 2 s to draw the eye. */
+@keyframes cc-donate-glow {
     0%,
     100% {
-        box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.55);
+        box-shadow: 0 0 0 0 rgba(192, 38, 211, 0.5);
     }
     50% {
-        box-shadow: 0 0 0 10px rgba(232, 121, 249, 0);
+        box-shadow: 0 0 22px 9px rgba(192, 38, 211, 0.5);
+    }
+}
+
+@layer utilities {
+    .donate-glow:not(:disabled) {
+        animation: cc-donate-glow 2s ease-in-out infinite;
     }
 }
 
@@ -212,7 +328,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .motion-loop {
+    .motion-loop,
+    .donate-glow {
         animation: none !important;
     }
 }
