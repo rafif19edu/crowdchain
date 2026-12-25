@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A donation in the public feed (anonymous donors are hidden, D-37) or in the
+ * A donation in the public feed (anonymous donors, and wallets with no
+ * CrowdChain account, show as "Anonymous", D-37) or in the
  * donor's own history (`mine`).
  *
  * @mixin Donation
@@ -23,7 +24,7 @@ class DonationResource extends JsonResource
 
         return [
             'id' => $this->ulid,
-            'donor_name' => $showName ? ($this->donor?->name ?? 'Wallet '.substr($this->wallet_address, 0, 8).'…') : 'Anonymous',
+            'donor_name' => $showName ? ($this->donor?->name ?? 'Anonymous') : 'Anonymous',
             'wallet_address' => $this->wallet_address,
             'amount' => [
                 'wei' => (string) $this->amount_wei,
