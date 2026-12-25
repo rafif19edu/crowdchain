@@ -178,7 +178,7 @@ export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign:
                     <Button asChild variant="soft">
                         <Link to="/dashboard/donations">My donations</Link>
                     </Button>
-                    <Button variant="ghost" onClick={reset}>
+                    <Button variant="outline" onClick={reset}>
                         Donate again
                     </Button>
                 </div>
