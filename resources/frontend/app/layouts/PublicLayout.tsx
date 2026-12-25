@@ -11,6 +11,7 @@ import { networkDescription } from '@/lib/web3/network';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { DemoDonationToasts } from '@/features/donations/DemoDonationToasts';
 import { Brand } from './Brand';
 import { PausedBanner } from './PausedBanner';
 
@@ -100,6 +101,7 @@ export function PublicLayout() {
                     <p>Runs on {networkDescription(meta?.chain.chain_id)}. No real money is involved.</p>
                 </div>
             </footer>
+            <DemoDonationToasts />
         </div>
     );
 }

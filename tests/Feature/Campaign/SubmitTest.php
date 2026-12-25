@@ -45,9 +45,9 @@ it('lists every missing requirement when submitting', function () {
         ->assertJsonValidationErrors(['organization', 'wallet', 'cover_image', 'documents']);
 });
 
-it('enforces at most 2 active project campaigns', function () {
+it('enforces at most 5 active project campaigns', function () {
     $campaign = draftWithFiles();
-    Campaign::factory()->count(2)->live()->for($campaign->organization)->create();
+    Campaign::factory()->count(5)->live()->for($campaign->organization)->create();
 
     $this->actingAs($campaign->organization->user)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/submit")
         ->assertUnprocessable()->assertJsonValidationErrors('limit');

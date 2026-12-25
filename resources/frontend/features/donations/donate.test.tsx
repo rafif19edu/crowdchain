@@ -132,11 +132,13 @@ describe('Final donation (D-119)', () => {
         expect(screen.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeInTheDocument();
         await userEvent.click(donateSection().getByRole('button', { name: 'Donate now and complete the goal' }));
 
-        expect(await screen.findByText('Thank you for your donation!')).toBeInTheDocument();
+        expect(await screen.findByText(/Thank you, |You're amazing, |you just brought this campaign closer/)).toBeInTheDocument();
         expect(send).toHaveBeenCalledWith(meta.chain.contract_address, 7, '50');
         // The result stays after the refetch (D-115), even though the campaign is now funded.
         await waitFor(() => expect(screen.getAllByText('Funded').length).toBeGreaterThan(0));
-        expect(screen.getByText('Thank you for your donation!')).toBeInTheDocument();
+        expect(screen.getByText(/Thank you, |You're amazing, |you just brought this campaign closer/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', expect.stringContaining('https://wa.me/?text='));
     });
 
     it('explains how to finish when what is left is below the minimum', async () => {
@@ -203,7 +205,7 @@ describe('Donate transaction', () => {
         expect(screen.getByText(/safe to close this page/)).toBeInTheDocument();
         release();
 
-        expect(await screen.findByText('Thank you for your donation!')).toBeInTheDocument();
+        expect(await screen.findByText(/Thank you, |You're amazing, |you just brought this campaign closer/)).toBeInTheDocument();
         expect(screen.getByText(/block 42/)).toBeInTheDocument();
         expect(send).toHaveBeenCalledWith(meta.chain.contract_address, 7, '4629629629629629');
         expect(confirmBody).toEqual({ tx_hash: HASH, is_anonymous: true });

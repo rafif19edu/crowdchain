@@ -137,7 +137,7 @@ Weekly: 8 weeks × 0.1 ETH (goal 0.8 ETH).
 | Rule | Enforced by | Why off-chain |
 |---|---|---|
 | Admin may cancel only for fraud or >30 days late | Laravel policy + audit log (reason required) | Needs human judgment |
-| Limit of 1 weekly + 2 project campaigns per fundraiser | Laravel | Business policy, cheaper off-chain |
+| Limit of 5 weekly + 5 project campaigns per fundraiser (D-125) | Laravel | Business policy, cheaper off-chain |
 | Minimum donation ≈RM 5 | Laravel + UI | RM rate is off-chain |
 | `under_review` freeze | Laravel + UI | Temporary state; the admin can cancel on-chain if needed |
 | Proof file contents valid | Admin review | Requires reading the documents |
