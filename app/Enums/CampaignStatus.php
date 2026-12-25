@@ -15,7 +15,7 @@ enum CampaignStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
-    /** Statuses that count towards the "1 weekly + 2 project" limit (D-22). */
+    /** Statuses that count towards the "5 weekly + 5 project" limit (D-22, D-125). */
     public static function occupying(): array
     {
         return [self::PendingReview, self::Active, self::Funded, self::UnderReview];

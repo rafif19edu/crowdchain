@@ -85,7 +85,7 @@ the ETH/RM rate in the mockups are sample values.
 | Steps | 1 Type → 2 Story → 3 Funding plan → 4 Documents → 5 Review & submit |
 | Weekly plan | Weekly amount, weeks, release day, first release date, item list editor with a live "items total = weekly amount" check, schedule preview |
 | Project plan | Milestone editor with a live "milestones = goal" check (error example shown) |
-| Header | Active-campaign limits ("0 of 1 weekly · 1 of 2 project") |
+| Header | Active-campaign limits ("0 of 5 weekly · 1 of 5 project") |
 | API | `POST /my/campaigns`, `PATCH /my/campaigns/:id`, `POST …/documents`, `POST …/submit` |
 | FR | FR-CC-01–05 |
 
