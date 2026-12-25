@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { AlertTriangle, CheckCircle2, Download, Loader2, Lock, ShieldCheck, Wallet } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Copy, Download, Heart, Loader2, Lock, Megaphone, ShieldCheck, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { FormError } from '@/components/common/Field';
@@ -17,6 +17,8 @@ import { useWallet } from '@/lib/web3/useWallet';
 import { WalletError } from '@/lib/web3/errors';
 import { cn, shortHash } from '@/lib/utils';
 import type { Campaign } from '@/types/campaign';
+import { campaignPath } from '@/features/campaigns/CampaignCard';
+import { donateAppeals, pickLine, SHARE_LINES, thankYouLines, whatsappShareUrl } from './appeals';
 import { useDonate } from './useDonate';
 
 const PRESETS = ['20', '50', '100', '200'];
@@ -31,6 +33,40 @@ function Notice({ children, tone = 'warning' }: { children: React.ReactNode; ton
             {tone === 'warning' ? <AlertTriangle aria-hidden /> : <Lock aria-hidden />}
             <AlertDescription>{children}</AlertDescription>
         </Alert>
+    );
+}
+
+/** "Share this campaign" box after a donation: WhatsApp and copy link (D-127). */
+function ShareCampaign({ campaign, line }: { campaign: Campaign; line: string }) {
+    const [copied, setCopied] = useState(false);
+    const url = `${window.location.origin}${campaignPath(campaign)}`;
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2000);
+        } catch {
+            setCopied(false);
+        }
+    };
+    return (
+        <div className="grid gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
+            <p className="flex items-center gap-2 font-semibold">
+                <Megaphone className="size-4 text-link" aria-hidden />
+                {line}
+            </p>
+            <div className="flex flex-wrap gap-2">
+                <Button asChild size="sm" className="bg-[#25d366] text-[#0f0a1f] hover:bg-[#1ebe5b]">
+                    <a href={whatsappShareUrl(campaign.title, url)} target="_blank" rel="noreferrer">
+                        WhatsApp
+                    </a>
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => void copy()}>
+                    {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                    {copied ? 'Link copied' : 'Copy link'}
+                </Button>
+            </div>
+        </div>
     );
 }
 
@@ -49,6 +85,8 @@ export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign:
     const [anonymous, setAnonymous] = useState(false);
     const [busy, setBusy] = useState(false);
     const [walletError, setWalletError] = useState<string | null>(null);
+    // One random pick per visit, so the line does not jump while the donor types (D-127).
+    const [seed] = useState(() => Math.random());
 
     const minMyr = Number((meta?.limits as { min_donation_myr?: number } | undefined)?.min_donation_myr ?? 5);
     const remainingWei = (() => {
@@ -118,10 +156,11 @@ export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign:
         return (
             <div className="grid gap-3" role="status">
                 <p className="flex items-center gap-2 text-lg font-semibold text-success">
-                    <CheckCircle2 className="size-6" aria-hidden />
-                    Thank you for your donation!
+                    <CheckCircle2 className="size-6 shrink-0" aria-hidden />
+                    {user ? pickLine(thankYouLines(user.name.split(' ')[0] || user.name), seed) : 'Thank you for your donation!'}
                 </p>
                 <p className="text-sm text-muted-foreground">
+                    {(campaign.donors_count ?? 0) >= 2 && `You're now one of ${campaign.donors_count} people backing this campaign. `}
                     {state.step === 'success'
                         ? `The donation is held in the escrow contract (block ${state.blockNumber}) and released stage by stage.`
                         : 'Your donation is on the blockchain. It will appear in your donations within 10 minutes.'}
@@ -143,6 +182,7 @@ export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign:
                         Donate again
                     </Button>
                 </div>
+                <ShareCampaign campaign={campaign} line={pickLine(SHARE_LINES, seed)} />
             </div>
         );
     }
@@ -305,6 +345,13 @@ export function DonatePanel({ campaign, myr: myrProp, onMyrChange }: { campaign:
                     <span className="text-xs text-muted-foreground">Your name is hidden on CrowdChain, but your wallet address is always visible on the public blockchain.</span>
                 </Label>
             </div>
+
+            {!amountError && wei && (
+                <p className="flex items-center gap-2.5 rounded-xl border border-primary/30 bg-gradient-to-r from-primary/20 to-primary/5 px-3.5 py-3 text-sm font-semibold">
+                    <Heart className="size-4 shrink-0 fill-current text-link" aria-hidden />
+                    {pickLine(donateAppeals(campaign, completesGoal ? remainingMyr : formatMyr(myr.trim()), minMyr), seed)}
+                </p>
+            )}
 
             {action}
 
