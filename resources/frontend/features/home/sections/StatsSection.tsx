@@ -22,7 +22,7 @@ export function StatsSection() {
         : null;
 
     return (
-        <section aria-labelledby="stats-heading" className="relative border-y border-white/10 bg-white/[0.02]">
+        <section aria-labelledby="stats-heading" className="relative border-y border-border bg-panel">
             <h2 id="stats-heading" className="sr-only">
                 CrowdChain in numbers
             </h2>
@@ -38,12 +38,12 @@ export function StatsSection() {
                     <Stagger as="ul" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {tiles.map(({ icon: Icon, value, format, label, note }) => (
                             <StaggerItem as="li" key={label} className="flex items-start gap-4">
-                                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-cc-glow">
+                                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-link">
                                     <Icon className="size-5" aria-hidden />
                                 </span>
                                 <span className="grid gap-0.5">
                                     <AnimatedNumber value={value} format={format} className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[28px]" />
-                                    <span className="text-sm font-semibold text-white">{label}</span>
+                                    <span className="text-sm font-semibold text-foreground">{label}</span>
                                     <span className="text-xs text-muted-foreground">{note}</span>
                                 </span>
                             </StaggerItem>

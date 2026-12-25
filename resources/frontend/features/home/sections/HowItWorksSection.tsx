@@ -22,7 +22,7 @@ export function HowItWorksSection() {
                             <span className="flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-cc-purple to-cc-violet text-white shadow-[0_8px_24px_rgba(128,0,160,0.45)]">
                                 <Icon className="size-5" aria-hidden />
                             </span>
-                            <span className="font-display text-3xl font-bold text-white/10" aria-hidden>
+                            <span className="font-display text-3xl font-bold text-foreground/10" aria-hidden>
                                 0{i + 1}
                             </span>
                         </div>

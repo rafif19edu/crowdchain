@@ -25,12 +25,12 @@ export function HeroSection({ activity }: { activity: ChainActivity[] }) {
             <div className="pointer-events-none absolute inset-0" aria-hidden>
                 <div className="absolute -top-40 -left-40 size-[620px] rounded-full bg-cc-purple/30 blur-[140px]" />
                 <div className="absolute top-20 -right-40 size-[520px] rounded-full bg-cc-magenta/20 blur-[140px]" />
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:56px_56px]" />
+                <div className="absolute inset-0 bg-[linear-gradient(var(--grid-line)_1px,transparent_1px),linear-gradient(90deg,var(--grid-line)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:56px_56px]" />
             </div>
 
             <div className="relative mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-28">
                 <div className="grid max-w-2xl gap-6">
-                    <m.p {...rise(0)} className="flex w-fit items-center gap-2 rounded-full border border-cc-glow/30 bg-cc-glow/10 px-3 py-1 text-sm font-medium text-cc-glow">
+                    <m.p {...rise(0)} className="flex w-fit items-center gap-2 rounded-full border border-cc-glow/30 bg-cc-glow/10 px-3 py-1 text-sm font-medium text-link">
                         <span className="relative flex size-2">
                             <span className="absolute inline-flex size-full animate-ping rounded-full bg-cc-glow opacity-60 motion-reduce:hidden" />
                             <span className="relative inline-flex size-2 rounded-full bg-cc-glow" />
@@ -51,19 +51,19 @@ export function HeroSection({ activity }: { activity: ChainActivity[] }) {
                                 <ArrowRight aria-hidden />
                             </Link>
                         </Button>
-                        <Button asChild size="lg" variant="outline" className="border-white/20 bg-white/5 hover:bg-white/10">
+                        <Button asChild size="lg" variant="outline" className="border-input bg-panel hover:bg-track">
                             <Link to="/register">Raise funds for your organisation</Link>
                         </Button>
                     </m.div>
-                    <m.ul {...rise(0.32)} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+                    <m.ul {...rise(0.32)} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
                         {PROOF_POINTS.map(({ icon: Icon, label }) => (
                             <li key={label} className="flex items-center gap-2">
-                                <Icon className="size-4 text-cc-glow" aria-hidden />
+                                <Icon className="size-4 text-link" aria-hidden />
                                 {label}
                             </li>
                         ))}
                     </m.ul>
-                    <m.p {...rise(0.4)} className="text-sm text-white/50">
+                    <m.p {...rise(0.4)} className="text-sm text-muted-foreground">
                         Runs on {networkDescription(meta?.chain.chain_id)}. No real money is involved.
                     </m.p>
                 </div>

@@ -38,7 +38,7 @@ export function ActiveStageCard({ campaign, onSeeAll }: { campaign: Campaign; on
         <section aria-labelledby="active-stage-heading" className="relative grid gap-4 overflow-hidden rounded-2xl border border-cc-magenta/40 bg-gradient-to-br from-cc-purple/30 via-card to-card p-5">
             <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 size-48 rounded-full bg-cc-magenta/15 blur-3xl" />
             <div className="relative flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-cc-glow uppercase">
+                <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-link uppercase">
                     <Target className="size-4" aria-hidden />
                     Active {weekly ? 'week' : 'milestone'} · {stageNumber(stage.sequence)} of {total}
                 </p>
@@ -48,11 +48,11 @@ export function ActiveStageCard({ campaign, onSeeAll }: { campaign: Campaign; on
             </div>
 
             <div className="relative flex items-start gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cc-magenta/25 font-display text-lg font-bold text-white ring-2 ring-cc-magenta/50">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cc-magenta/25 font-display text-lg font-bold text-foreground ring-2 ring-cc-magenta/50">
                     {stageNumber(stage.sequence)}
                 </span>
                 <div className="grid min-w-0 gap-1">
-                    <h2 id="active-stage-heading" className="text-lg leading-tight font-bold text-white">
+                    <h2 id="active-stage-heading" className="text-lg leading-tight font-bold text-foreground">
                         {weekly ? `Week ${stageNumber(stage.sequence)}` : stage.title}
                     </h2>
                     {!weekly && stage.description && <p className="text-sm text-muted-foreground">{stage.description}</p>}
@@ -67,7 +67,7 @@ export function ActiveStageCard({ campaign, onSeeAll }: { campaign: Campaign; on
             </div>
 
             <div className="relative grid gap-1.5">
-                <div className="h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Active milestone funding" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-3 overflow-hidden rounded-full bg-track" role="progressbar" aria-label="Active milestone funding" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                     <m.div
                         className="h-full rounded-full bg-gradient-to-r from-cc-purple via-cc-magenta to-cc-glow"
                         initial={{ width: 0 }}
@@ -77,13 +77,13 @@ export function ActiveStageCard({ campaign, onSeeAll }: { campaign: Campaign; on
                     />
                 </div>
                 <div className="flex justify-between text-sm">
-                    <span className="font-semibold text-white">{pct}% funded</span>
+                    <span className="font-semibold text-foreground">{pct}% funded</span>
                     {toGo && <span className="text-muted-foreground">≈ RM {toGo} to go</span>}
                 </div>
             </div>
 
             {campaign.status === 'active' && (
-                <Button className="relative w-full sm:w-auto sm:justify-self-start" onClick={scrollToDonate}>
+                <Button className="donate-glow relative w-full sm:w-auto sm:justify-self-start" onClick={scrollToDonate}>
                     Donate now to this {weekly ? 'week' : 'milestone'}
                 </Button>
             )}

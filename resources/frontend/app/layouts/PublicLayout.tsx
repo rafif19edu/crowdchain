@@ -8,12 +8,13 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useMe } from '@/features/auth/hooks';
 import { useMetaOptions } from '@/features/meta/hooks';
 import { networkDescription } from '@/lib/web3/network';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { Brand } from './Brand';
 import { PausedBanner } from './PausedBanner';
 
-/** Public pages: top navigation bar + max-width content (docs/20 §6), on the dark brand theme. */
+/** Public pages: top navigation bar + max-width content (docs/20 §6), in the user's light or dark theme. */
 export function PublicLayout() {
     const { data: user } = useMe();
     const { data: meta } = useMetaOptions();
@@ -40,7 +41,7 @@ export function PublicLayout() {
             <PausedBanner />
             <header className={cn('sticky top-0 z-40 border-b backdrop-blur', isHome ? 'bg-background/70' : 'bg-background/95')}>
                 <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 sm:px-6">
-                    <Brand tone="dark" />
+                    <Brand />
                     <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
                         {PUBLIC_NAV.map((item) => (
                             <NavLink
@@ -56,7 +57,8 @@ export function PublicLayout() {
                     </nav>
                     {/* One bell for every screen size: beside the account links, or beside the phone menu button. */}
                     <div className="ml-auto flex items-center gap-2">
-                        <NotificationBell tone="dark" />
+                        <ThemeToggle compact className="hidden sm:inline-flex" />
+                        <NotificationBell />
                         <div className="hidden items-center gap-2 md:flex">{accountLinks}</div>
                     </div>
 
@@ -78,6 +80,10 @@ export function PublicLayout() {
                                     </NavLink>
                                 ))}
                                 <div className="mt-4 flex flex-col gap-2">{accountLinks}</div>
+                                <div className="mt-4 border-t pt-4" onClick={(e) => e.stopPropagation()}>
+                                    <p className="mb-2 px-1 text-xs font-semibold text-muted-foreground uppercase">Theme</p>
+                                    <ThemeToggle />
+                                </div>
                             </nav>
                         </SheetContent>
                     </Sheet>
@@ -88,7 +94,7 @@ export function PublicLayout() {
                 <Outlet />
             </main>
 
-            <footer className={'border-t bg-black/20'}>
+            <footer className="border-t bg-panel">
                 <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
                     <p>CrowdChain · Final Year Project, UPSI</p>
                     <p>Runs on {networkDescription(meta?.chain.chain_id)}. No real money is involved.</p>

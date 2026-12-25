@@ -30,7 +30,7 @@ variable in `resources/frontend/styles/globals.css`.
 **Rules**
 - One primary (purple) button per view.
 - Status and risk are never shown by colour alone: there is always a text label (and a score for risk).
-- Admin screens use a dark sidebar (`#17141F`) so the admin can tell at a glance that they are in the admin area.
+- Admin screens use a darker sidebar in dark mode and a lavender one in light mode (D-124) so the admin can tell at a glance that they are in the admin area.
 
 ## 2. Typography
 

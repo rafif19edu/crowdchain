@@ -48,12 +48,12 @@ export function DonationTxCard({ activity, className, delay }: { activity: Chain
                 <CheckCircle2 className="size-3.5" aria-hidden />
                 Donation confirmed
             </p>
-            <MoneyDisplay wei={activity.amount.wei ?? '0'} myr={activity.amount.myr_approx} className="mt-2 block font-display text-lg text-white" />
+            <MoneyDisplay wei={activity.amount.wei ?? '0'} myr={activity.amount.myr_approx} className="mt-2 block font-display text-lg text-foreground" />
             <p className="mt-1 truncate text-xs text-muted-foreground" title={activity.campaignTitle}>
                 {activity.campaignTitle}
             </p>
             <p className="mt-2 flex items-center justify-between gap-2 text-xs">
-                <TxLink hash={activity.tx_hash} className="text-xs text-cc-glow" />
+                <TxLink hash={activity.tx_hash} className="text-xs text-link" />
                 <span className="text-muted-foreground">{timeAgo(activity.confirmed_at)}</span>
             </p>
         </FloatingCard>
@@ -64,12 +64,12 @@ export function DonationTxCard({ activity, className, delay }: { activity: Chain
 export function ContractCard({ address, network, className, delay }: { address: string; network: string; className?: string; delay?: number }) {
     return (
         <FloatingCard className={className} delay={delay}>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-cc-glow">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-link">
                 <FileLock2 className="size-3.5" aria-hidden />
                 Escrow smart contract
             </p>
             <p className="mt-2">
-                <TxLink hash={address} kind="address" className="text-sm text-white" />
+                <TxLink hash={address} kind="address" className="text-sm text-foreground" />
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{network}</p>
         </FloatingCard>
