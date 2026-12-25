@@ -145,26 +145,43 @@ describe("CrowdChainEscrow", () => {
   });
 
   describe("extendDeadline", () => {
-    it("extends once by 30 days", async () => {
+    it("extends any number of times, each to the deadline the admin passes", async () => {
       const { escrow, deadline } = await loadFixture(projectFixture);
-      await expect(escrow.extendDeadline(1)).to.emit(escrow, "DeadlineExtended").withArgs(1, deadline + 30 * DAY);
-      await expect(escrow.extendDeadline(1)).to.be.revertedWithCustomError(escrow, "AlreadyExtended");
+      await expect(escrow.extendDeadline(1, deadline + 7 * DAY)).to.emit(escrow, "DeadlineExtended").withArgs(1, deadline + 7 * DAY);
+      await expect(escrow.extendDeadline(1, deadline + 52 * DAY)).to.emit(escrow, "DeadlineExtended").withArgs(1, deadline + 52 * DAY);
+      await expect(escrow.extendDeadline(1, deadline + 53 * DAY)).to.emit(escrow, "DeadlineExtended").withArgs(1, deadline + 53 * DAY);
+      const c = await escrow.getCampaign(1);
+      expect(c.deadline).to.equal(deadline + 53 * DAY);
+      expect(c.extensionCount).to.equal(3);
+    });
+
+    it("rejects a new deadline that is not later than the current one", async () => {
+      const { escrow, deadline } = await loadFixture(projectFixture);
+      await expect(escrow.extendDeadline(1, deadline)).to.be.revertedWithCustomError(escrow, "InvalidDeadline");
+      await expect(escrow.extendDeadline(1, deadline - DAY)).to.be.revertedWithCustomError(escrow, "InvalidDeadline");
     });
 
     it("rejects weekly campaigns, passed deadlines, reached goals and non-owners", async () => {
       const w = await loadFixture(weeklyFixture);
-      await expect(w.escrow.extendDeadline(2)).to.be.revertedWithCustomError(w.escrow, "InvalidState");
+      await expect(w.escrow.extendDeadline(2, w.times[3] + DAY)).to.be.revertedWithCustomError(w.escrow, "InvalidState");
 
       const p = await loadFixture(projectFixture);
-      await expect(p.escrow.connect(p.stranger).extendDeadline(1)).to.be.revertedWithCustomError(p.escrow, "OwnableUnauthorizedAccount");
+      await expect(p.escrow.connect(p.stranger).extendDeadline(1, p.deadline + DAY)).to.be.revertedWithCustomError(p.escrow, "OwnableUnauthorizedAccount");
       await time.increaseTo(p.deadline);
-      await expect(p.escrow.extendDeadline(1)).to.be.revertedWithCustomError(p.escrow, "DeadlinePassed");
+      await expect(p.escrow.extendDeadline(1, p.deadline + DAY)).to.be.revertedWithCustomError(p.escrow, "DeadlinePassed");
     });
 
     it("rejects extension once the goal is reached", async () => {
-      const { escrow, donorA } = await loadFixture(projectFixture);
+      const { escrow, donorA, deadline } = await loadFixture(projectFixture);
       await escrow.connect(donorA).donate(1, { value: E("10") });
-      await expect(escrow.extendDeadline(1)).to.be.revertedWithCustomError(escrow, "InvalidState");
+      await expect(escrow.extendDeadline(1, deadline + DAY)).to.be.revertedWithCustomError(escrow, "InvalidState");
+    });
+
+    it("still extends after an early milestone release", async () => {
+      const { escrow, donorA, deadline } = await loadFixture(projectFixture);
+      await escrow.connect(donorA).donate(1, { value: E("3") });
+      await escrow.releaseStage(1, 0);
+      await expect(escrow.extendDeadline(1, deadline + 10 * DAY)).to.emit(escrow, "DeadlineExtended");
     });
   });
 
@@ -227,13 +244,80 @@ describe("CrowdChainEscrow", () => {
       await expect(escrow.releaseStage(1, 1)).to.be.revertedWithCustomError(escrow, "ProofOutstanding");
     });
 
-    it("rejects releasing out of order, before funding, or by a non-owner", async () => {
+    it("rejects releasing out of order, before the milestone is covered, or by a non-owner", async () => {
       const { escrow, donorA, stranger } = await loadFixture(projectFixture);
-      await escrow.connect(donorA).donate(1, { value: E("5") });
-      await expect(escrow.releaseStage(1, 0)).to.be.revertedWithCustomError(escrow, "InvalidState");
+      await escrow.connect(donorA).donate(1, { value: E("2.9") });
+      await expect(escrow.releaseStage(1, 0)).to.be.revertedWithCustomError(escrow, "StageNotFundable");
       await escrow.connect(donorA).donate(1, { value: E("5") });
       await expect(escrow.releaseStage(1, 1)).to.be.revertedWithCustomError(escrow, "WrongStage");
       await expect(escrow.connect(stranger).releaseStage(1, 0)).to.be.revertedWithCustomError(escrow, "OwnableUnauthorizedAccount");
+    });
+
+    describe("early release while still raising", () => {
+      it("releases M1 once donations cover it, without waiting for the goal", async () => {
+        const { escrow, fundraiser, donorA } = await loadFixture(projectFixture);
+        await escrow.connect(donorA).donate(1, { value: E("3") });
+        await expect(escrow.releaseStage(1, 0)).to.changeEtherBalances([fundraiser, escrow], [E("3"), -E("3")]);
+        const c = await escrow.getCampaign(1);
+        expect(c.state).to.equal(State.Active);
+        expect(c.awaitingProof).to.equal(true);
+      });
+
+      it("needs the cumulative amount for M2 (3 + 4 = 7) and the M1 proof", async () => {
+        const { escrow, donorA, donorB } = await loadFixture(projectFixture);
+        await escrow.connect(donorA).donate(1, { value: E("6") });
+        await escrow.releaseStage(1, 0);
+        await escrow.recordProof(1, 0, PROOF);
+        await expect(escrow.releaseStage(1, 1)).to.be.revertedWithCustomError(escrow, "StageNotFundable");
+        await escrow.connect(donorB).donate(1, { value: E("1") });
+        await escrow.releaseStage(1, 1);
+        expect((await escrow.getCampaign(1)).released).to.equal(E("7"));
+      });
+
+      it("does not complete the campaign when the proof of an early milestone is recorded", async () => {
+        const { escrow, donorA } = await loadFixture(projectFixture);
+        await escrow.connect(donorA).donate(1, { value: E("3") });
+        await escrow.releaseStage(1, 0);
+        await escrow.recordProof(1, 0, PROOF);
+        const c = await escrow.getCampaign(1);
+        expect(c.state).to.equal(State.Active);
+        expect(c.refundPool).to.equal(0);
+      });
+
+      it("keeps accepting donations after a release and finishes normally once the goal is reached", async () => {
+        const { escrow, donorA, donorB } = await loadFixture(projectFixture);
+        await escrow.connect(donorA).donate(1, { value: E("3") });
+        await escrow.releaseStage(1, 0);
+        await escrow.recordProof(1, 0, PROOF);
+        await expect(escrow.connect(donorB).donate(1, { value: E("7") })).to.emit(escrow, "CampaignFunded");
+        await escrow.releaseStage(1, 1);
+        await escrow.recordProof(1, 1, PROOF);
+        await escrow.releaseStage(1, 2);
+        await escrow.recordProof(1, 2, PROOF);
+        const c = await escrow.getCampaign(1);
+        expect(c.state).to.equal(State.Completed);
+        expect(c.released).to.equal(E("10"));
+      });
+
+      it("refunds only what was not released when the deadline passes after an early release", async () => {
+        const { escrow, donorA, deadline } = await loadFixture(projectFixture);
+        await escrow.connect(donorA).donate(1, { value: E("5") });
+        await escrow.releaseStage(1, 0);
+        await escrow.recordProof(1, 0, PROOF);
+        await time.increaseTo(deadline);
+        await escrow.finalize(1);
+        const c = await escrow.getCampaign(1);
+        expect(c.state).to.equal(State.Completed); // M1 was the only fundable milestone and it is done
+        expect(c.refundPool).to.equal(E("2"));
+        expect(await escrow.refundableOf(1, donorA.address)).to.equal(E("2"));
+      });
+
+      it("makes everything unreleased refundable when cancelled after an early release", async () => {
+        const { escrow, donorA } = await loadFixture(projectFixture);
+        await escrow.connect(donorA).donate(1, { value: E("5") });
+        await escrow.releaseStage(1, 0);
+        await expect(escrow.cancelCampaign(1)).to.emit(escrow, "CampaignCancelled").withArgs(1, E("2"));
+      });
     });
 
     it("auto-finalizes on release after the deadline and refuses unfundable stages", async () => {

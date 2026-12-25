@@ -48,7 +48,7 @@ module needs.
 | Campaign detail page | Core | FR-CC-11 |
 | Donate (RM input → ETH via MetaMask) | Core | FR-CC-12, -14 |
 | Donate anonymously | **Added** | FR-CC-13 |
-| One-time 30-day extension | **Added** (student policy) | FR-CC-15 |
+| Repeatable deadline extension, length chosen by the fundraiser | **Added** (student policy, widened in the supervisor review, D-121) | FR-CC-15 |
 | Donor history, fundraiser campaign list | Core | FR-CC-16, -17 |
 | ETH→MYR rate service (CoinGecko, cached) | Infra | FR-CC-18 |
 | Trust Score + Risk Level + breakdown | Core | FR-TS-01–04 |

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1\My;
 use App\Enums\CampaignStatus;
 use App\Enums\DocumentType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Campaign\ReasonOnlyRequest;
+use App\Http\Requests\Campaign\ExtensionRequestRequest;
 use App\Http\Requests\Campaign\SaveCampaignRequest;
 use App\Http\Requests\Campaign\UpdateLiveCampaignRequest;
 use App\Http\Requests\Campaign\UploadCampaignDocumentRequest;
@@ -106,10 +106,10 @@ class CampaignController extends Controller
         return ApiResponse::success(new CampaignResource($this->campaigns->submit($campaign, $request->user())), 'Submitted for review.');
     }
 
-    public function requestExtension(ReasonOnlyRequest $request, Campaign $campaign): JsonResponse
+    public function requestExtension(ExtensionRequestRequest $request, Campaign $campaign): JsonResponse
     {
         $this->authorize('manage', $campaign);
-        $this->campaigns->requestExtension($campaign, $request->validated('reason'));
+        $this->campaigns->requestExtension($campaign, $request->validated('reason'), (int) $request->validated('days'));
 
         return ApiResponse::success(null, 'Extension requested. The admin will review it.', 201);
     }

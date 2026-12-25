@@ -204,7 +204,8 @@ verifies it and records the donation. The scheduler's `chain:sync` catches any
 donation the frontend failed to report.
 
 ### W4 — Stage release (Project)
-The deadline passes or the goal is reached → the fundraiser requests the
+Donations cover stage N and every stage before it (D-120), or the goal is
+reached, or the deadline passes → the fundraiser requests the
 release of stage N (proof for N−1 must already be approved) → the admin
 reviews → MetaMask `releaseStage()` → ETH goes to the fundraiser's wallet →
 the fundraiser uploads proof for N → the admin approves (proof hash stored
@@ -222,5 +223,6 @@ admin → the contract computes each donor's refundable share → the donor
 clicks **Claim Refund** → MetaMask `claimRefund()`.
 
 ### W7 — Extension
-Before the deadline, with the goal not yet reached, the fundraiser requests one
-30-day extension → the admin approves → MetaMask `extendDeadline()`.
+Before the deadline, with the goal not yet reached, the fundraiser requests an
+extension and chooses its length → the admin approves → MetaMask
+`extendDeadline(id, newDeadline)`. This can be repeated, one request at a time (D-121).

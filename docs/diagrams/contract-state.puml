@@ -8,6 +8,8 @@ hide empty description
 state Active {
   Active : donate() accepted until deadline
   Active : weekly: releaseStage() / markUnfunded()\n  per scheduled week
+  Active : project: releaseStage(i) once\n  amounts[0..i] <= raised (D-120)
+  Active : project: extendDeadline(id, newDeadline)\n  any number of times (D-121)
 }
 
 Active --> Funded : [project] donate() makes raised == goal

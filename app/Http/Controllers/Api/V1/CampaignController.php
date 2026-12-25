@@ -19,6 +19,7 @@ use App\Services\Progress\TimelineService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
@@ -42,6 +43,7 @@ class CampaignController extends Controller
 
         $page = Campaign::query()
             ->with(['organization.documents', 'documents'])
+            ->withCount(['donations as donors_count' => fn ($q) => $q->select(DB::raw('count(distinct wallet_address)'))])
             ->whereIn('status', ($s = data_get($f, 'filter.status')) ? [$s] : CampaignStatus::listed())
             ->when($f['q'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w
                 ->where('title', 'ilike', "%{$term}%")

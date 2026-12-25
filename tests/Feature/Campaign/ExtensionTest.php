@@ -5,20 +5,20 @@ use App\Enums\ExtensionStatus;
 use App\Models\AuditLog;
 use App\Models\Campaign;
 
-it('lets the owner request one extension for an active project', function () {
+it('lets the owner request an extension for an active project', function () {
     $campaign = Campaign::factory()->live()->create();
     $owner = $campaign->organization->user;
 
-    $this->actingAs($owner)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/extension", ['reason' => 'Ramadan slowed down donations this month.'])
+    $this->actingAs($owner)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/extension", ['reason' => 'Ramadan slowed down donations this month.', 'days' => 30])
         ->assertCreated();
-    $this->actingAs($owner)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/extension", ['reason' => 'Asking again for more time please.'])
+    $this->actingAs($owner)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/extension", ['reason' => 'Asking again for more time please.', 'days' => 30])
         ->assertUnprocessable();
 });
 
 it('refuses extensions for weekly campaigns', function () {
     $campaign = Campaign::factory()->weekly()->live()->create();
 
-    $this->actingAs($campaign->organization->user)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/extension", ['reason' => 'We need more time for this.'])
+    $this->actingAs($campaign->organization->user)->postJson("/api/v1/my/campaigns/{$campaign->ulid}/extension", ['reason' => 'We need more time for this.', 'days' => 30])
         ->assertUnprocessable()->assertJsonPath('errors.extension.0', 'Only project campaigns can be extended.');
 });
 

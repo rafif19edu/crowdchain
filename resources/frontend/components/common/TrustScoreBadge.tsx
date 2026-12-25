@@ -37,8 +37,10 @@ export function TrustScoreBadge({ trust, showBreakdown = false, className }: Tru
         <div className={cn('space-y-4', className)}>
             <div className="flex items-center gap-3">
                 <span className={cn('flex size-14 flex-col items-center justify-center rounded-xl', risk.tile)}>
-                    <span className="font-display text-xl leading-none font-extrabold">{trust.score}</span>
-                    <span className="text-[11px] leading-tight">/ 100</span>
+                    <span className="font-display text-xl leading-none font-extrabold">
+                        {trust.score}
+                        <span className="text-sm">%</span>
+                    </span>
                 </span>
                 <span className="flex flex-col">
                     <span className="text-sm text-muted-foreground">Trust Score</span>

@@ -83,7 +83,10 @@ export const routes: RouteObject[] = [
                                 <Outlet />
                             </RequireRole>
                         ),
-                        children: [{ index: true, ...page(() => import('@/features/donations/MyDonationsPage'), (m) => m.MyDonationsPage) }],
+                        children: [
+                            { index: true, ...page(() => import('@/features/donations/MyDonationsPage'), (m) => m.MyDonationsPage) },
+                            { path: ':id/receipt', ...page(() => import('@/features/donations/ReceiptPage'), (m) => m.ReceiptPage) },
+                        ],
                     },
                     {
                         element: (

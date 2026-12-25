@@ -54,6 +54,8 @@ export const handlers = [
     // Every logged-in page polls notifications (Q120); My donations lists refunds (Q119).
     http.get(api('notifications'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, total: 0, last_page: 1, unread_count: 0 } })),
     http.get(api('my/refunds'), () => envelope([])),
+    // The landing page shows recent approved proofs (D-123).
+    http.get(api('proofs/recent'), () => envelope([])),
     http.get(api('campaigns'), () => HttpResponse.json({ data: [], message: null, meta: { current_page: 1, per_page: 12, total: 0, last_page: 1 } })),
     http.get(api('rates/eth-myr'), () =>
         envelope({ myr_per_eth: '10800.00', fetched_at: new Date().toISOString(), source: 'fixed', is_stale: false }),

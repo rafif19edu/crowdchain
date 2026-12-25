@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RateController;
+use App\Http\Controllers\Api\V1\RecentProofController;
 use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('campaigns/{campaign}/timeline', [CampaignController::class, 'timeline'])->name('campaigns.timeline');
     Route::get('campaigns/{campaign}/updates', [CampaignController::class, 'updates'])->name('campaigns.updates');
     Route::get('campaigns/{campaign}/proofs', [CampaignController::class, 'proofs'])->name('campaigns.proofs');
+    Route::get('proofs/recent', RecentProofController::class)->middleware('throttle:60,1')->name('proofs.recent');
     Route::get('rates/eth-myr', RateController::class)->middleware('throttle:60,1')->name('rates.eth-myr');
     Route::get('meta/options', MetaController::class)->name('meta.options');
     Route::get('auth/email/verify/{user}/{hash}', [EmailVerificationController::class, 'verify'])
@@ -104,6 +106,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::post('campaigns/{campaign}/donations/confirm', [DonationController::class, 'confirm'])
                     ->middleware('throttle:30,1')->name('donations.confirm');
                 Route::get('my/donations', [DonationController::class, 'mine'])->name('my.donations');
+                Route::get('my/donations/{donation}', [DonationController::class, 'receipt'])->name('my.donations.receipt');
                 Route::get('my/refunds', [RefundController::class, 'index'])->name('my.refunds');
                 Route::get('campaigns/{campaign}/refundable', [RefundController::class, 'onChain'])->name('refunds.refundable');
                 Route::post('campaigns/{campaign}/refunds/confirm', [RefundController::class, 'confirm'])->middleware('throttle:30,1')->name('refunds.confirm');

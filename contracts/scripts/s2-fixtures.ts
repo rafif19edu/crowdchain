@@ -30,7 +30,7 @@ async function main() {
 
   // Project campaign #2: extended.
   out.createProject2 = await rpc((await escrow.createCampaign(2, fundraiser.address, 0, deadline, [E("1")], [], docs)).hash);
-  out.extend = await rpc((await escrow.extendDeadline(2)).hash);
+  out.extend = await rpc((await escrow.extendDeadline(2, deadline + 30 * 86400)).hash);
 
   // Weekly campaign #3: 4 weeks x 0.1 ETH.
   const times = [1, 2, 3, 4].map((w) => now + w * 7 * 86400);

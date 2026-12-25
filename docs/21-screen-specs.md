@@ -17,8 +17,8 @@ the ETH/RM rate in the mockups are sample values.
 |---|---|
 | Route / access | `/` · public |
 | Purpose | Explain the trust model in one screen, then lead to campaigns or to organisation registration |
-| Sections | Dark hero (headline, 2 CTAs, live timeline sample) → How it works (4 steps) → Featured campaigns (3 cards) → Trust pillars → Footer with the contract address and a "testnet, no real money" notice |
-| API | `GET /campaigns?sort=newest&per_page=3` |
+| Sections | Dark hero (headline, 2 CTAs, live timeline sample) → "Trusted by" logo strip (JKM and state religious councils, no tiles, scrolling left, paused on hover) with the scope line → Stats → How it works (4 steps) → Featured campaigns (3 cards) → Proof of spending (latest approved proofs, hidden when none) → Trust pillars → Footer with the contract address and a "testnet, no real money" notice |
+| API | `GET /campaigns?sort=newest&per_page=3`, `GET /proofs/recent?limit=6` |
 | States | Campaign cards: loading skeleton / empty (hide the section) / error (hide the section) |
 
 ### S02 Browse campaigns — `Campaigns`
@@ -34,7 +34,7 @@ the ETH/RM rate in the mockups are sample values.
 | | |
 |---|---|
 | Route / access | `/campaigns/:id/:slug?` · public; Donate requires a Donor |
-| Components | Type and status badges, title, organisation line (registration authority, number, expiry, beneficiaries), cover image, About, item list (Weekly), stage list, timeline, sticky donate card (raised, progress, counts, Donate), Trust Score card with 5-row breakdown, on-chain record card |
+| Components | Type and status badges, title, organisation line (registration authority, number, expiry, beneficiaries), cover image; sidebar **funding card** (RM raised, % bar with shimmer, goal, donors, days left, Trust Score as %, "Donate now" that scrolls to the donate section); tabs About / Milestones (or Weeks) / Timeline; About holds the **active milestone card** (its own progress bar, "See all" opens the Milestones tab, Donate now); each milestone has its own progress bar; Trust Score card with 5-row breakdown; on-chain record card; **donate section at the bottom** (`#donate`, "Ready to help? Donate now", impact meter, pulse on the button, Download receipt after a confirmed donation); fixed bottom bar on mobile |
 | API | `GET /campaigns/:id`, `GET /campaigns/:id/timeline`, `GET /rates/eth-myr` |
 | States | Under review / cancelled / completed banners replace the Donate button; Proof Overdue red banner |
 | FR | FR-CC-11, FR-PP-07, FR-TS-04, FR-AU-03 |
@@ -93,7 +93,7 @@ the ETH/RM rate in the mockups are sample values.
 | | |
 |---|---|
 | Route | `/dashboard/campaigns/:id` · owner |
-| Components | Header with status and actions (View public page, Post update, Request extension when allowed), 4 stat cards, proof-due banner, milestone list with per-stage action (Request release / Submit proof / Locked), proof form (invoice*, transfer slip*, exchange statement, amount spent, description, computed hashes) |
+| Components | Header with status and actions (View public page, Post update, Request an extension when allowed: days 1–365 and a reason, repeatable), 4 stat cards, proof-due banner, milestone list with per-stage action (Request release / Submit proof / Locked), proof form (invoice*, transfer slip*, exchange statement, amount spent, description, computed hashes) |
 | API | `GET /my/campaigns/:id`, `POST …/stages/:n/release-request`, `POST …/stages/:n/proofs`, `POST …/updates`, `POST …/extension` |
 | FR | FR-PP-01–06, FR-FR-03, FR-CC-15 |
 

@@ -41,7 +41,7 @@
 | Edit text/images of own approved campaign | — | — | ✅ | — |
 | View all campaigns, including drafts under review | — | — | own only | ✅ |
 | Approve (create on-chain) / reject campaign | — | — | — | ✅ |
-| Request a 30-day extension | — | — | ⚠️³ | — |
+| Request a deadline extension (repeatable, NGO picks the days) | — | — | ⚠️³ | — |
 | Approve/reject an extension (on-chain) | — | — | — | ✅ |
 | Donate | — | ⚠️⁴ | — | — |
 | View own donation history | — | ✅ | — | — |

@@ -21,11 +21,10 @@ export const CONTRACT_ERRORS: Record<string, string> = {
     InvalidSchedule: 'The weekly release dates are not valid.',
     InvalidDeadline: 'The deadline is not valid.',
     DeadlineNotReached: 'The campaign deadline has not been reached yet.',
-    AlreadyExtended: 'This campaign has already been extended once.',
     GoalAlreadyReached: 'The campaign goal has already been reached.',
     WrongStage: 'This is not the next stage to release.',
     StageNotDue: 'This week is not due for release yet.',
-    StageNotFundable: 'The escrow does not hold enough for this stage.',
+    StageNotFundable: 'Donations do not cover this milestone yet.',
     ProofOutstanding: 'The proof for the previous stage must be recorded first.',
     InsufficientEscrow: 'The escrow does not hold enough for this action.',
     EscrowSufficient: 'The escrow holds enough; the stage cannot be marked unfunded.',
@@ -123,7 +122,7 @@ export type EscrowCall =
     | { fn: 'releaseStage'; args: [id: number, stage: number] }
     | { fn: 'markUnfunded'; args: [id: number, stage: number] }
     | { fn: 'finalize'; args: [id: number] }
-    | { fn: 'extendDeadline'; args: [id: number] }
+    | { fn: 'extendDeadline'; args: [id: number, newDeadline: number] }
     | { fn: 'cancelCampaign'; args: [id: number] }
     | { fn: 'pause'; args: [] }
     | { fn: 'unpause'; args: [] }

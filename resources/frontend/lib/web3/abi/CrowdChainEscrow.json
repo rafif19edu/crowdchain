@@ -14,11 +14,6 @@
     },
     {
       "inputs": [],
-      "name": "AlreadyExtended",
-      "type": "error"
-    },
-    {
-      "inputs": [],
       "name": "CampaignExists",
       "type": "error"
     },
@@ -480,19 +475,6 @@
     },
     {
       "inputs": [],
-      "name": "EXTENSION_PERIOD",
-      "outputs": [
-        {
-          "internalType": "uint64",
-          "name": "",
-          "type": "uint64"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [],
       "name": "MAX_PROJECT_STAGES",
       "outputs": [
         {
@@ -661,6 +643,11 @@
           "internalType": "uint256",
           "name": "id",
           "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "newDeadline",
+          "type": "uint64"
         }
       ],
       "name": "extendDeadline",
@@ -714,9 +701,9 @@
               "type": "uint64"
             },
             {
-              "internalType": "bool",
-              "name": "extended",
-              "type": "bool"
+              "internalType": "uint16",
+              "name": "extensionCount",
+              "type": "uint16"
             },
             {
               "internalType": "bool",

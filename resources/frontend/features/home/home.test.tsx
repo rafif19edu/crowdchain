@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { makeCampaign } from '@/test/fixtures';
 import { renderRoute } from '@/test/render';
-import { api, server } from '@/test/server';
+import { api, envelope, server } from '@/test/server';
 import type { Donation } from '@/types/campaign';
 import { myrToSen, summarise } from './hooks';
 
@@ -21,6 +21,28 @@ const donation: Donation = {
 };
 
 describe('Home (S01)', () => {
+    it('shows the Trusted by strip with JKM and the state councils, and the platform scope', async () => {
+        renderRoute('/');
+        expect(await screen.findByText('Trusted by')).toBeInTheDocument();
+        const strip = screen.getByRole('list', { name: 'Registration authorities' });
+        expect(within(strip).getAllByText('JKM').length).toBeGreaterThan(0);
+        expect(within(strip).getAllByText('Majlis Agama Islam Selangor').length).toBeGreaterThan(0);
+        expect(screen.getByRole('heading', { name: /only for organisations registered with JKM/ })).toBeInTheDocument();
+    });
+
+    it('shows recent approved proofs of spending, and hides the section when there are none', async () => {
+        server.use(
+            http.get(api('proofs/recent'), () =>
+                envelope([
+                    { id: 'p1', campaign: { id: 'c1', title: 'New mattresses', slug: 'new-mattresses' }, organization: { id: 'o1', name: 'Rumah Kasih Ipoh' }, stage: { sequence: 0, title: 'Buy new mattresses' }, amount_spent_myr: '2680.00', thumbnail: null, record_tx_hash: null, reviewed_at: '2026-12-20T10:00:00+08:00' },
+                ]),
+            ),
+        );
+        renderRoute('/');
+        expect(await screen.findByText('RM 2,680.00 spent')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /RM 2,680.00 spent/ })).toHaveAttribute('href', '/campaigns/c1/new-mattresses');
+    });
+
     it('shows featured active campaigns from the API', async () => {
         const queries: string[] = [];
         server.use(

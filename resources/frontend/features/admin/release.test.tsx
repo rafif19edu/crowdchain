@@ -125,7 +125,7 @@ describe('Release dialog (Q117)', () => {
 
     it('approves an extension with extendDeadline() or rejects it with a 10-character reason', async () => {
         installFakeEthereum({ account: ADMIN });
-        const withRequest = { ...campaign, status: 'active' as const, extension_request: { status: 'pending' as const, reason: 'Donations slowed during the floods.', rejection_reason: null } };
+        const withRequest = { ...campaign, status: 'active' as const, extension_request: { status: 'pending' as const, reason: 'Donations slowed during the floods.', rejection_reason: null, requested_days: 14, proposed_deadline: 1_800_000_000 } };
         let reason: unknown;
         server.use(
             http.get(api(`admin/campaigns/${campaign.id}`), () => envelope(withRequest)),
@@ -144,6 +144,27 @@ describe('Release dialog (Q117)', () => {
         await userEvent.type(within(dialog).getByLabelText(/Reason/), ' to justify');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Reject' }));
         await waitFor(() => expect(reason).toBe('Too short to justify'));
+    });
+});
+
+describe('Extension approval (D-121)', () => {
+    it('signs extendDeadline() with the deadline the server proposes for the requested days', async () => {
+        installFakeEthereum({ account: ADMIN });
+        const withRequest = { ...campaign, status: 'active' as const, extension_request: { status: 'pending' as const, reason: 'Donations slowed during the floods.', rejection_reason: null, requested_days: 14, proposed_deadline: 1_800_000_000 } };
+        server.use(
+            http.get(api(`admin/campaigns/${campaign.id}`), () => envelope(withRequest)),
+            http.post(api(`admin/campaigns/${campaign.id}/extension/confirm`), () => envelope({}, 'Extension approved.')),
+        );
+        const send = vi.spyOn(escrow, 'sendEscrowCall').mockResolvedValue({ hash: TX } as Awaited<ReturnType<typeof escrow.sendEscrowCall>>);
+        vi.spyOn(escrow, 'waitForReceipt').mockResolvedValue({ hash: TX, blockNumber: 52 });
+        renderRoute(`/admin/campaigns/${campaign.id}`);
+        expect(await screen.findByText(/Asks for 14 more days/)).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Approve extension' }));
+        const dialog = await screen.findByRole('dialog');
+        await userEvent.click(await within(dialog).findByRole('button', { name: 'Connect the admin wallet' }));
+        await userEvent.click(await within(dialog).findByRole('button', { name: 'Extend in MetaMask' }));
+        expect(await within(dialog).findByText('Deadline extended by 14 days.')).toBeInTheDocument();
+        expect(send).toHaveBeenCalledWith(meta.chain.contract_address, { fn: 'extendDeadline', args: [7, 1_800_000_000] });
     });
 });
 
