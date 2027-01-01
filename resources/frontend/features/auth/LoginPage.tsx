@@ -13,15 +13,25 @@ import { useLogin } from "./hooks";
 import { type LoginValues, loginSchema } from "./schemas";
 
 /**
- * Local development only: donor01 from database/seeders/DevSeeder.php and the
- * first NGO from `php artisan seed:campaigns`. Only read inside
- * `import.meta.env.DEV` below, so a production build drops them. The admin is
- * left out on purpose.
+ * Local development only: the admin email from .env, donor01 from
+ * database/seeders/DevSeeder.php and the first NGO from
+ * `php artisan seed:campaigns`. Only read inside `import.meta.env.DEV` below,
+ * so a production build drops them. The admin password is never put here.
  */
 const DEV_PASSWORD = "Dev-Password-123";
-const DEV_ACCOUNTS = [
-    { label: "Donor 01", email: "donor01@crowdchain.test" },
-    { label: "NGO 01", email: "org01@crowdchain.test" },
+type DevAccount = { label: string; email: string; password?: string };
+const DEV_ACCOUNTS: DevAccount[] = [
+    { label: "Admin", email: import.meta.env.VITE_DEV_ADMIN_EMAIL ?? "" },
+    {
+        label: "Donor 01",
+        email: "donor01@crowdchain.test",
+        password: DEV_PASSWORD,
+    },
+    {
+        label: "NGO 01",
+        email: "org01@crowdchain.test",
+        password: DEV_PASSWORD,
+    },
 ];
 
 /** S05 Log in (FR-UM-02). */
@@ -46,10 +56,15 @@ export function LoginPage() {
     });
 
     // Quick log in: fill both fields and log in through the normal login call.
-    const quickFill = (email: string) => {
-        form.setValue("email", email);
-        form.setValue("password", DEV_PASSWORD);
-        void onSubmit();
+    // The admin gets only the email, then types the password.
+    const quickFill = (account: DevAccount) => {
+        form.setValue("email", account.email);
+        form.setValue("password", account.password ?? "");
+        if (account.password) {
+            void onSubmit();
+        } else {
+            form.setFocus("password");
+        }
     };
 
     return (
@@ -137,12 +152,12 @@ export function LoginPage() {
                         <div className="flex flex-wrap gap-2">
                             {DEV_ACCOUNTS.map((account) => (
                                 <Button
-                                    key={account.email}
+                                    key={account.label}
                                     type="button"
                                     variant="outline"
                                     size="sm"
                                     disabled={login.isPending}
-                                    onClick={() => quickFill(account.email)}
+                                    onClick={() => quickFill(account)}
                                 >
                                     {account.label}
                                 </Button>

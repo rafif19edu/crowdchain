@@ -51,11 +51,27 @@ describe('Log in', () => {
         await waitFor(() => expect(body).toEqual({ email, password: 'Dev-Password-123', remember: false }));
     });
 
-    it('offers only one donor and one NGO for quick log in', async () => {
+    it('offers the admin, one donor and one NGO for quick log in', async () => {
         renderRoute('/login');
         const group = await screen.findByRole('group', { name: /quick log in/i });
 
-        expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['Donor 01', 'NGO 01']);
+        expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['Admin', 'Donor 01', 'NGO 01']);
+    });
+
+    it('quick log in for the admin fills only the email', async () => {
+        let called = false;
+        server.use(
+            http.post(api('auth/login'), () => {
+                called = true;
+                return envelope(null);
+            }),
+        );
+        renderRoute('/login');
+        await userEvent.click(await screen.findByRole('button', { name: 'Admin' }));
+
+        await waitFor(() => expect(screen.getByLabelText('Password')).toHaveFocus());
+        expect(screen.getByLabelText('Password')).toHaveValue('');
+        expect(called).toBe(false);
     });
 
     it('never follows a redirect to another site', async () => {

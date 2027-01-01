@@ -184,7 +184,8 @@ php artisan seed:campaigns
 You get 19 active, 5 funded, 7 completed, 3 pending review and 1 draft campaign. Four proofs wait
 for the admin. The fundraisers log in as `org01@` to `org12@crowdchain.test` with the `DevSeeder`
 password. If anything fails, nothing is saved. Use `--path=` when the folder is somewhere else.
-With `npm run dev` the login page has quick log in buttons for `donor01@` and `org01@`.
+With `npm run dev` the login page has quick log in buttons for the admin
+(email only), `donor01@` and `org01@`.
 Run either this or `demo:campaigns`, not both: they use the same test wallets.
 
 After changing the contract, copy its ABI to the frontend:
