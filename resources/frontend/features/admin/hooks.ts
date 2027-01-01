@@ -5,6 +5,7 @@ import type { AuditLog } from '@/types/audit';
 import type { Campaign, CreationParams, DashboardStats, PendingAction, Proof, RecordProofParams, StageParams } from '@/types/campaign';
 import type { Organization } from '@/types/organization';
 import type { User } from '@/types/user';
+import type { Period, PlatformReport } from './reports/report';
 
 /** Drop empty filters so the URL and the cache key stay clean. */
 function clean(params: Record<string, string | number | undefined>) {
@@ -158,6 +159,11 @@ export function usePendingActions() {
 
 export function useDashboard() {
     return useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => apiGet<DashboardStats>('admin/dashboard'), refetchInterval: 60_000 });
+}
+
+/** Report for a period (FR-RP-01). Waits while the two dates do not make a valid period. */
+export function useReport({ from, to }: Period, enabled: boolean) {
+    return useQuery({ queryKey: ['admin', 'reports', from, to], queryFn: () => apiGet<PlatformReport>('admin/reports', { from, to }), enabled, placeholderData: keepPreviousData });
 }
 
 /** After any admin transaction: refresh everything that may have changed. */

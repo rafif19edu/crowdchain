@@ -33,6 +33,7 @@ module needs.
 | Registration expiry, 30-day reminder, certificate renewal | **Added** (from the JKM/MAIN scope) | FR-UM-10, -12 |
 | Admin user management (list, suspend/unsuspend) | Core | FR-UM-15–17 |
 | Private file storage (R2, signed URLs) | Infra | NFR-SEC-06 |
+| Admin reports: period, monthly chart, CSV and print (D-128) | **Added** | FR-RP-01, -02 |
 | Audit log (foundation, used by every later stage) | **Added** | FR-AU-01, -02 |
 
 ## S2 — Crowdfunding Campaign
@@ -94,7 +95,7 @@ module needs.
 ## Explicitly out of scope
 Mainnet deployment and contract audit · in-system ETH→RM off-ramp · fiat payment
 gateway · stablecoin · recurring donations · donor voting/DAO · multiple admins ·
-automatic JKM/MAIN lookup · native mobile app · analytics charts · dark mode ·
+automatic JKM/MAIN lookup · native mobile app · analytics beyond the admin reports · dark mode ·
 multi-language UI.
 
 These are listed as **future work** in the report (see Decision Log D-56).

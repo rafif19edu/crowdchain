@@ -1,6 +1,7 @@
 import {
     Bell,
     Building2,
+    ChartColumn,
     ClipboardCheck,
     FileCheck2,
     FileClock,
@@ -45,6 +46,7 @@ export const NAV: Record<Role, NavItem[]> = {
         { to: '/admin/organizations', label: 'Organisations', icon: Building2 },
         { to: '/admin/campaigns', label: 'Campaigns', icon: ClipboardCheck },
         { to: '/admin/proofs', label: 'Proofs', icon: FileCheck2 },
+        { to: '/admin/reports', label: 'Reports', icon: ChartColumn },
         { to: '/admin/users', label: 'Users', icon: Users },
         { to: '/admin/audit-logs', label: 'Audit log', icon: FileClock },
         { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },

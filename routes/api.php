@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\OrganizationController as AdminOrganizationController;
 use App\Http\Controllers\Api\V1\Admin\ProofController as AdminProofController;
 use App\Http\Controllers\Api\V1\Admin\ReleaseController;
+use App\Http\Controllers\Api\V1\Admin\ReportController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
@@ -138,6 +139,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('pending-actions', [DashboardController::class, 'pending'])->name('pending-actions');
             Route::get('dashboard', [DashboardController::class, 'stats'])->name('dashboard');
+            Route::get('reports', [ReportController::class, 'show'])->name('reports');
             Route::get('campaigns/{campaign}/stages/{sequence}/chain-params', [ReleaseController::class, 'stageParams'])->whereNumber('sequence')->name('stages.params');
             Route::post('campaigns/{campaign}/stages/{sequence}/release/confirm', [ReleaseController::class, 'confirmRelease'])->whereNumber('sequence')->name('stages.release');
             Route::post('campaigns/{campaign}/stages/{sequence}/unfunded/confirm', [ReleaseController::class, 'confirmUnfunded'])->whereNumber('sequence')->name('stages.unfunded');

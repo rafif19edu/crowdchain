@@ -121,6 +121,7 @@ export const routes: RouteObject[] = [
                     { path: 'campaigns/:id', ...page(() => import('@/features/admin/CampaignReviewPage'), (m) => m.CampaignReviewPage) },
                     { path: 'proofs', ...page(() => import('@/features/admin/ProofsPage'), (m) => m.ProofsPage) },
                     { path: 'proofs/:id', ...page(() => import('@/features/admin/ProofReviewPage'), (m) => m.ProofReviewPage) },
+                    { path: 'reports', ...page(() => import('@/features/admin/reports/ReportsPage'), (m) => m.ReportsPage) },
                     { path: 'users', ...page(() => import('@/features/admin/UsersPage'), (m) => m.UsersPage) },
                     { path: 'audit-logs', ...page(() => import('@/features/admin/AuditLogsPage'), (m) => m.AuditLogsPage) },
                 ],

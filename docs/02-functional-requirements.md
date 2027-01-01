@@ -99,6 +99,13 @@
 | FR-NT-01 | Store in-app notifications and show a bell with an unread count (loaded on page navigation, with no websockets). Allow marking notifications as read. | S | D-49 |
 | FR-NT-02 | Send email + in-app notifications for: verification result, campaign decision, stage released (to the fundraiser and the campaign's donors), refund available (to affected donors), proof overdue (to the fundraiser), and registration expiring. | S | D-49 |
 
+## FR-RP — Reports
+
+| ID | Requirement | Pri | Trace |
+|---|---|---|---|
+| FR-RP-01 | Show the admin a report for a chosen period (at most 24 months): money collected, released, refunded and held, by month, campaign, category and organisation, and whether released stages have their proof. | S | D-128 |
+| FR-RP-02 | Let the admin download the open table as CSV and print the report or save it as PDF. | S | D-128 |
+
 ## FR-AU — Audit and Transparency
 
 | ID | Requirement | Pri | Trace |

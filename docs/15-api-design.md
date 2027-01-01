@@ -134,6 +134,7 @@ Every on-chain action uses the same two steps:
 | Method | Path | Role | Purpose | FR |
 |---|---|---|---|---|
 | GET | `/admin/pending-actions` | ADM | Unified queue sorted by due date | FR-FR-12 |
+| GET | `/admin/reports?from=&to=` | ADM | Report for a period: totals, months, campaigns, categories, organisations, proofs (default: last six months; at most 24 months) | FR-RP-01 |
 | GET | `/admin/dashboard` | ADM | Stat cards (counts, ETH in escrow, releases this week) | — |
 | GET | `/admin/users` | ADM | List/search users by role and status | FR-UM-15 |
 | GET | `/admin/users/{user}` | ADM | Details | FR-UM-15 |

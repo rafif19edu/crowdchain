@@ -139,6 +139,14 @@ the ETH/RM rate in the mockups are sample values.
 | API | `GET /admin/users`, `POST /admin/users/:id/suspend|unsuspend`, `GET /admin/audit-logs` |
 | FR | FR-UM-15–16, FR-AU-01–02 |
 
+### S15 Reports — `AdminReports`
+| | |
+|---|---|
+| Route | `/admin/reports` · Admin |
+| Components | Period preset and two dates, four totals, monthly bars, tabs (money, campaigns, organisations, proof compliance), Download CSV, Print / Save as PDF |
+| API | `GET /admin/reports?from=&to=` |
+| FR | FR-RP-01, FR-RP-02 |
+
 ---
 
 ## Not mocked (same patterns, built directly in Phase 5)
