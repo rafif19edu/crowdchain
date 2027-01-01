@@ -66,6 +66,9 @@ php artisan migrate
 php artisan db:seed
 ```
 
+With `APP_ENV=local` this also creates three donors, `donor01@`, `donor02@` and
+`donor03@crowdchain.test`, with the password in `database/seeders/DevSeeder.php`.
+
 7. Start the API:
 
 ```bash
@@ -153,13 +156,37 @@ dated a few months back (donations, released milestones, recorded proofs and pro
 twelve active campaigns at different stages of funding (one with its first milestone released
 early), one funded with stage 1 released and its proof waiting for the admin, one waiting for
 admin review, one rejected and one draft. The fundraisers log in as `kasih@`, `harapan@` and `sejahtera@crowdchain.test`, the donors
-as `izzah@`, `daniel@` and `kavitha@crowdchain.test`, all with the `DevSeeder` password; with
-`npm run dev` the login page has a quick log in button for each. The donors' wallets are test
+as `izzah@`, `daniel@` and `kavitha@crowdchain.test`, all with the `DevSeeder` password. The donors' wallets are test
 accounts #2 to #4, so you can import those keys into MetaMask to donate as them. If anything
 fails, nothing is saved. To start again, restart the node with an empty chain, redeploy and run
 `php artisan migrate:fresh --seed`.
 The content lives in `database/seeders/Demo/DemoCampaignData.php`, and the photo credits in
 `database/seeders/assets/demo-campaigns/CREDITS.md`.
+
+### Seed campaigns (12 organisations, 35 campaigns)
+
+A larger data set with its own photos, quotations, invoices, transfer slips and exchange
+statements. The files include photos of real people, so they are **not in this repository**. Unzip
+`kempen-seed-35.zip` into `storage/app/` (Git ignores it), so that
+`storage/app/kempen-seed-35/data/kempen.json` exists.
+
+Start with an empty chain and a fresh database, as above (`migrate:fresh` deletes all local data).
+Then check the files and the setup, and seed:
+
+```bash
+php artisan seed:campaigns --check
+```
+
+```bash
+php artisan seed:campaigns
+```
+
+You get 19 active, 5 funded, 7 completed, 3 pending review and 1 draft campaign. Four proofs wait
+for the admin. The fundraisers log in as `org01@` to `org12@crowdchain.test` with the `DevSeeder`
+password. If anything fails, nothing is saved. Use `--path=` when the folder is somewhere else.
+With `npm run dev` the login page has quick log in buttons for the admin
+(email only), `donor01@` and `org01@`.
+Run either this or `demo:campaigns`, not both: they use the same test wallets.
 
 After changing the contract, copy its ABI to the frontend:
 

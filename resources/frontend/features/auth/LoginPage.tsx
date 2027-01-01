@@ -13,73 +13,24 @@ import { useLogin } from "./hooks";
 import { type LoginValues, loginSchema } from "./schemas";
 
 /**
- * Local development only: accounts from database/seeders/DevSeeder.php, the demo
- * donors and fundraisers from `php artisan demo:campaigns`
- * (database/seeders/Demo/DemoCampaignData.php), and the admin email from .env.
- * Only read inside `import.meta.env.DEV` below, so a production build drops
- * them. The admin password is never put here.
+ * Local development only: the admin email from .env, donor01 from
+ * database/seeders/DevSeeder.php and the first NGO from
+ * `php artisan seed:campaigns`. Only read inside `import.meta.env.DEV` below,
+ * so a production build drops them. The admin password is never put here.
  */
 const DEV_PASSWORD = "Dev-Password-123";
 type DevAccount = { label: string; email: string; password?: string };
-const DEV_ACCOUNT_GROUPS: { title: string; accounts: DevAccount[] }[] = [
+const DEV_ACCOUNTS: DevAccount[] = [
+    { label: "Admin", email: import.meta.env.VITE_DEV_ADMIN_EMAIL ?? "" },
     {
-        title: "Admin",
-        accounts: [
-            {
-                label: "Admin",
-                email: import.meta.env.VITE_DEV_ADMIN_EMAIL ?? "",
-            },
-        ],
+        label: "Donor 01",
+        email: "donor01@crowdchain.test",
+        password: DEV_PASSWORD,
     },
     {
-        title: "Donors",
-        accounts: [
-            {
-                label: "Nurul Izzah",
-                email: "izzah@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Daniel Wong",
-                email: "daniel@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Kavitha Raman",
-                email: "kavitha@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Dev donor",
-                email: "donor@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-        ],
-    },
-    {
-        title: "Fundraisers",
-        accounts: [
-            {
-                label: "Rumah Kasih",
-                email: "kasih@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Pusat Harapan",
-                email: "harapan@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Rumah Sejahtera",
-                email: "sejahtera@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Dev NGO",
-                email: "ngo@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-        ],
+        label: "NGO 01",
+        email: "org01@crowdchain.test",
+        password: DEV_PASSWORD,
     },
 ];
 
@@ -104,13 +55,12 @@ export function LoginPage() {
         });
     });
 
-    // Dev quick fill: fill the form and log in through the normal login call.
+    // Quick log in: only fills the form; the user presses Log in.
+    // The admin gets only the email, then types the password.
     const quickFill = (account: DevAccount) => {
         form.setValue("email", account.email);
         form.setValue("password", account.password ?? "");
-        if (account.password) {
-            void onSubmit();
-        } else {
+        if (!account.password) {
             form.setFocus("password");
         }
     };
@@ -186,31 +136,31 @@ export function LoginPage() {
                     {login.isPending ? "Logging in…" : "Log in"}
                 </Button>
                 {import.meta.env.DEV && (
-                    <div className="grid gap-3 rounded-md border border-dashed p-3">
-                        <p className="text-xs text-muted-foreground">
+                    <div
+                        role="group"
+                        aria-labelledby="quick-log-in"
+                        className="grid gap-3 rounded-md border border-dashed p-3"
+                    >
+                        <p
+                            id="quick-log-in"
+                            className="text-xs text-muted-foreground"
+                        >
                             Quick log in (local only)
                         </p>
-                        {DEV_ACCOUNT_GROUPS.map((group) => (
-                            <div key={group.title} className="grid gap-1.5">
-                                <p className="text-xs font-medium">
-                                    {group.title}
-                                </p>
-                                <div className="flex flex-wrap gap-2">
-                                    {group.accounts.map((account) => (
-                                        <Button
-                                            key={account.email || account.label}
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            disabled={login.isPending}
-                                            onClick={() => quickFill(account)}
-                                        >
-                                            {account.label}
-                                        </Button>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
+                        <div className="flex flex-wrap gap-2">
+                            {DEV_ACCOUNTS.map((account) => (
+                                <Button
+                                    key={account.label}
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={login.isPending}
+                                    onClick={() => quickFill(account)}
+                                >
+                                    {account.label}
+                                </Button>
+                            ))}
+                        </div>
                     </div>
                 )}
             </form>

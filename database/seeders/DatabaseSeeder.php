@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(AdminSeeder::class);
 
-        // Ready-made donor and NGO accounts for local development only.
+        // Ready-made donor accounts for local development only.
         if (app()->environment('local')) {
             $this->call(DevSeeder::class);
         }
