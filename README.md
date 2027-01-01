@@ -161,6 +161,29 @@ fails, nothing is saved. To start again, restart the node with an empty chain, r
 The content lives in `database/seeders/Demo/DemoCampaignData.php`, and the photo credits in
 `database/seeders/assets/demo-campaigns/CREDITS.md`.
 
+### Seed campaigns (12 organisations, 35 campaigns)
+
+A larger data set with its own photos, quotations, invoices, transfer slips and exchange
+statements. The files include photos of real people, so they are **not in this repository**. Unzip
+`kempen-seed-35.zip` into `storage/app/` (Git ignores it), so that
+`storage/app/kempen-seed-35/data/kempen.json` exists.
+
+Start with an empty chain and a fresh database, as above (`migrate:fresh` deletes all local data).
+Then check the files and the setup, and seed:
+
+```bash
+php artisan seed:campaigns --check
+```
+
+```bash
+php artisan seed:campaigns
+```
+
+You get 19 active, 5 funded, 7 completed, 3 pending review and 1 draft campaign. Four proofs wait
+for the admin. The fundraisers log in as `org01@` to `org12@crowdchain.test` with the `DevSeeder`
+password. If anything fails, nothing is saved. Use `--path=` when the folder is somewhere else.
+Run either this or `demo:campaigns`, not both: they use the same test wallets.
+
 After changing the contract, copy its ABI to the frontend:
 
 ```bash
