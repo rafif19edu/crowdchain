@@ -141,18 +141,23 @@ and run `php artisan migrate:fresh --seed` afterwards.
 ### Demo campaigns
 
 With the local node running, the contract deployed and the database seeded, fill the app with
-three verified NGOs and eight campaigns:
+three verified NGOs, three donors and twenty campaigns:
 
 ```bash
 php artisan demo:campaigns
 ```
 
 It goes through the real services and creates the live campaigns on the local chain, so donating
-and releasing work as normal. You get four active campaigns at different stages of funding, one
-funded with stage 1 released and its proof waiting for the admin, one completed, one waiting
-for admin review and one draft. The fundraisers log in with the `DevSeeder` password as
-`kasih@`, `harapan@` and `sejahtera@crowdchain.test`. If anything fails, nothing is saved. To
-start again, restart the node with an empty chain, redeploy and run `php artisan migrate:fresh --seed`.
+and releasing work as normal. The campaign content is in Malay. You get four completed campaigns
+dated a few months back (donations, released milestones, recorded proofs and progress updates),
+twelve active campaigns at different stages of funding (one with its first milestone released
+early), one funded with stage 1 released and its proof waiting for the admin, one waiting for
+admin review, one rejected and one draft. The fundraisers log in as `kasih@`, `harapan@` and `sejahtera@crowdchain.test`, the donors
+as `izzah@`, `daniel@` and `kavitha@crowdchain.test`, all with the `DevSeeder` password; with
+`npm run dev` the login page has a quick log in button for each. The donors' wallets are test
+accounts #2 to #4, so you can import those keys into MetaMask to donate as them. If anything
+fails, nothing is saved. To start again, restart the node with an empty chain, redeploy and run
+`php artisan migrate:fresh --seed`.
 The content lives in `database/seeders/Demo/DemoCampaignData.php`, and the photo credits in
 `database/seeders/assets/demo-campaigns/CREDITS.md`.
 

@@ -87,6 +87,29 @@ it('hides anonymous donor names in the public feed but not in their own history'
         ->assertJsonPath('data.0.campaign.id', $campaign->ulid);
 });
 
+it('shows a donor name only for wallets linked to a CrowdChain account', function () {
+    $campaign = Campaign::factory()->live()->create();
+    $donor = User::factory()->create(['name' => 'Nur Aisyah', 'wallet_address' => '0x'.str_repeat('a', 40)]);
+    $row = fn (string $wallet, string $tx, int $minutesAgo) => Donation::query()->forceCreate([
+        'campaign_id' => $campaign->id,
+        'donor_id' => User::where('wallet_address', $wallet)->value('id'),
+        'wallet_address' => $wallet,
+        'amount_wei' => '1000',
+        'amount_myr' => '10.00',
+        'rate_myr_per_eth' => '10800.00',
+        'tx_hash' => '0x'.str_repeat($tx, 64),
+        'log_index' => 0,
+        'block_number' => 1,
+        'confirmed_at' => now()->subMinutes($minutesAgo),
+    ]);
+    $row($donor->wallet_address, '1', 1);
+    $row('0x'.str_repeat('b', 40), '2', 2);
+
+    $this->getJson("/api/v1/campaigns/{$campaign->ulid}/donations")->assertOk()
+        ->assertJsonPath('data.0.donor_name', 'Nur Aisyah')
+        ->assertJsonPath('data.1.donor_name', 'Anonymous');
+});
+
 it('requires a linked wallet and the donor role', function () {
     $f = fakeChain();
     $campaign = liveFixtureCampaign($f);

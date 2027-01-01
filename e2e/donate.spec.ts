@@ -30,7 +30,7 @@ test('a donor donates RM 50 through the escrow contract', async ({ page }) => {
     await donate.getByLabel(/Donate anonymously/).click();
     await donate.getByRole('button', { name: 'Donate now' }).click();
 
-    await expect(donate.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
+    await expect(donate.getByText(/Thank you, |You're amazing, |you just brought this campaign closer/)).toBeVisible({ timeout: 20_000 });
     await expect(donate.getByText(/block \d+/)).toBeVisible();
 
     // D-122: the receipt opens from the thank-you panel.
@@ -66,7 +66,7 @@ test('the final donation sends exactly the wei left, so the goal is reached (D-1
     await expect(donate.getByText('Only ≈ RM 0.00 is left. We will send exactly that amount to complete the goal.')).toBeVisible();
     await donate.getByRole('button', { name: 'Donate now and complete the goal' }).click();
 
-    await expect(donate.getByText('Thank you for your donation!')).toBeVisible({ timeout: 20_000 });
+    await expect(donate.getByText(/Thank you, |You're amazing, |you just brought this campaign closer/)).toBeVisible({ timeout: 20_000 });
     await page.reload();
     await expect(fundingBar(page)).toHaveAttribute('aria-valuenow', '100');
     await expect(page.getByText(/This campaign is not accepting donations: the goal has been reached/)).toBeVisible();

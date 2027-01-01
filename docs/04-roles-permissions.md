@@ -65,7 +65,7 @@
 
 **Notes**
 1. Requires a verified email. Replacing a wallet is allowed only with no active campaign (fundraiser) or no unclaimed refund (donor).
-2. Requires a **verified** organisation, a valid (not expired) registration, a linked wallet, and fewer than the active-campaign limit (1 Weekly + 2 Project).
+2. Requires a **verified** organisation, a valid (not expired) registration, a linked wallet, and fewer than the active-campaign limit (5 Weekly + 5 Project, D-125).
 3. Only once per campaign, before the deadline, and only while the goal has not been reached.
 4. Requires a verified email and a linked wallet. The campaign must be Active and accepting donations. The amount must be within the minimum and remaining limits.
 5. Project: after the deadline or once the goal is reached; previous proof approved. Weekly: generated automatically on the scheduled day when the conditions are met.

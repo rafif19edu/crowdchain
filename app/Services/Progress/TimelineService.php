@@ -65,7 +65,7 @@ class TimelineService
             'donation',
             $d->confirmed_at,
             'Donation ≈ '.Wei::rm((string) $d->amount_myr),
-            $d->is_anonymous ? 'Anonymous' : ($d->donor?->name ?? 'Wallet '.substr($d->wallet_address, 0, 8).'…'),
+            $d->is_anonymous ? 'Anonymous' : ($d->donor?->name ?? 'Anonymous'),
             $d->tx_hash,
         ));
     }

@@ -37,7 +37,7 @@
 | FR-CC-01 | Allow a verified fundraiser with a linked wallet to create a **Project Campaign** draft: title, description, campaign category, cover image + up to 5 gallery images, goal (RM 100–100,000), duration (7–90 days), 1–5 milestones (title, description, amount in RM, expected date), and supporting documents. | M | D-18, D-20, D-22 |
 | FR-CC-02 | Validate that the milestone amounts sum exactly to the goal and that expected dates fall after the campaign deadline and are in order. | M | D-20 |
 | FR-CC-03 | Allow a verified fundraiser to create a **Weekly Operational** draft: title, description, campaign category, images, weekly amount (RM 100–5,000), number of weeks (4–12), release weekday, start date, an item list (item name, quantity, unit, estimated price) totalling the weekly amount, and supporting documents. | M | D-18, D-21, D-22 |
-| FR-CC-04 | Enforce at most **1 active Weekly Operational and 2 active Project Campaigns** per fundraiser. | M | D-22 |
+| FR-CC-04 | Enforce at most **5 active Weekly Operational and 5 active Project Campaigns** per fundraiser. | M | D-22, D-125 |
 | FR-CC-05 | Allow a fundraiser to edit, delete or **submit for review** a draft. Status flow: `draft → pending_review → approved (active) / rejected`. | M | D-19 |
 | FR-CC-06 | Allow the admin to review a pending campaign and its documents, then **reject** it with a reason or **approve** it. | M | P2, D-19 |
 | FR-CC-07 | On approval, convert the RM amounts to wei at the current cached rate (the last stage absorbs rounding), prompt the admin's MetaMask to call `createCampaign`, then send the `txHash` to the backend. The campaign becomes **Active** only after the backend has verified the transaction receipt. | M | D-06, D-40 |

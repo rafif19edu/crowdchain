@@ -43,9 +43,9 @@ describe('Log in', () => {
             }),
         );
         renderRoute('/login');
-        await userEvent.click(await screen.findByRole('button', { name: 'NGO' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Rumah Kasih' }));
 
-        await waitFor(() => expect(body).toEqual({ email: 'ngo@crowdchain.test', password: 'Dev-Password-123', remember: false }));
+        await waitFor(() => expect(body).toEqual({ email: 'kasih@crowdchain.test', password: 'Dev-Password-123', remember: false }));
     });
 
     it('dev quick fill for the admin fills only the email', async () => {

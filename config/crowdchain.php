@@ -42,7 +42,7 @@ return [
         'weekly_amount_myr' => ['min' => 100, 'max' => 5000],
         'weekly_weeks' => ['min' => 4, 'max' => 12],
         'min_donation_myr' => 5,
-        'active_campaigns' => ['project' => 2, 'weekly' => 1],
+        'active_campaigns' => ['project' => 5, 'weekly' => 5], // D-125
         // D-24, D-31, D-34, D-16
         'extension_days' => 30,
         'late_cancel_days' => 30,
