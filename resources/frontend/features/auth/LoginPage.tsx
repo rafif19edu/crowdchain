@@ -50,8 +50,18 @@ const DEV_ACCOUNT_GROUPS: { title: string; accounts: DevAccount[] }[] = [
                 password: DEV_PASSWORD,
             },
             {
-                label: "Dev donor",
-                email: "donor@crowdchain.test",
+                label: "Donor 01",
+                email: "donor01@crowdchain.test",
+                password: DEV_PASSWORD,
+            },
+            {
+                label: "Donor 02",
+                email: "donor02@crowdchain.test",
+                password: DEV_PASSWORD,
+            },
+            {
+                label: "Donor 03",
+                email: "donor03@crowdchain.test",
                 password: DEV_PASSWORD,
             },
         ],
@@ -72,11 +82,6 @@ const DEV_ACCOUNT_GROUPS: { title: string; accounts: DevAccount[] }[] = [
             {
                 label: "Rumah Sejahtera",
                 email: "sejahtera@crowdchain.test",
-                password: DEV_PASSWORD,
-            },
-            {
-                label: "Dev NGO",
-                email: "ngo@crowdchain.test",
                 password: DEV_PASSWORD,
             },
         ],

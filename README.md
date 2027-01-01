@@ -66,6 +66,9 @@ php artisan migrate
 php artisan db:seed
 ```
 
+With `APP_ENV=local` this also creates three donors, `donor01@`, `donor02@` and
+`donor03@crowdchain.test`, with the password in `database/seeders/DevSeeder.php`.
+
 7. Start the API:
 
 ```bash
