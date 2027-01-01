@@ -35,7 +35,7 @@ describe('Log in', () => {
     it.each([
         ['Donor 01', 'donor01@crowdchain.test', 'donor'],
         ['NGO 01', 'org01@crowdchain.test', 'fundraiser'],
-    ] as const)('quick log in as %s fills the email and password and logs in', async (label, email, role) => {
+    ] as const)('quick log in as %s fills the form and waits for Log in', async (label, email, role) => {
         let body: unknown;
         server.use(
             http.post(api('auth/login'), async ({ request }) => {
@@ -48,6 +48,11 @@ describe('Log in', () => {
         renderRoute('/login');
         await userEvent.click(await screen.findByRole('button', { name: label }));
 
+        expect(screen.getByLabelText('Email')).toHaveValue(email);
+        expect(screen.getByLabelText('Password')).toHaveValue('Dev-Password-123');
+        expect(body).toBeUndefined();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
         await waitFor(() => expect(body).toEqual({ email, password: 'Dev-Password-123', remember: false }));
     });
 

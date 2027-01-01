@@ -55,14 +55,12 @@ export function LoginPage() {
         });
     });
 
-    // Quick log in: fill both fields and log in through the normal login call.
+    // Quick log in: only fills the form; the user presses Log in.
     // The admin gets only the email, then types the password.
     const quickFill = (account: DevAccount) => {
         form.setValue("email", account.email);
         form.setValue("password", account.password ?? "");
-        if (account.password) {
-            void onSubmit();
-        } else {
+        if (!account.password) {
             form.setFocus("password");
         }
     };
