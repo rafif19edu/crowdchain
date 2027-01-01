@@ -183,7 +183,9 @@ php artisan seed:campaigns
 
 You get 19 active, 5 funded, 7 completed, 3 pending review and 1 draft campaign. Four proofs wait
 for the admin. The fundraisers log in as `org01@` to `org12@crowdchain.test` with the `DevSeeder`
-password. If anything fails, nothing is saved. Use `--path=` when the folder is somewhere else.
+password. The dates in the database follow the ones printed on the documents (September to December
+2026), so the admin reports show several months; the chain and the audit log keep the real times. For
+a database seeded before this was added, run `php artisan seed:campaigns --dates`. If anything fails, nothing is saved. Use `--path=` when the folder is somewhere else.
 With `npm run dev` the login page has quick log in buttons for the admin
 (email only), `donor01@` and `org01@`.
 Run either this or `demo:campaigns`, not both: they use the same test wallets.
