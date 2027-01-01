@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -32,36 +32,30 @@ describe('Log in', () => {
         expect(body).toEqual({ email: 'aisyah@example.test', password: 'secret123', remember: true });
     });
 
-    it('dev quick fill logs in a seeded account through the normal login call', async () => {
+    it.each([
+        ['Donor 01', 'donor01@crowdchain.test', 'donor'],
+        ['NGO 01', 'org01@crowdchain.test', 'fundraiser'],
+    ] as const)('quick log in as %s fills the email and password and logs in', async (label, email, role) => {
         let body: unknown;
         server.use(
             http.post(api('auth/login'), async ({ request }) => {
                 body = await request.json();
-                const user = makeUser({ role: 'fundraiser' });
+                const user = makeUser({ role });
                 loginAs(user);
                 return envelope(user, 'Logged in.');
             }),
         );
         renderRoute('/login');
-        await userEvent.click(await screen.findByRole('button', { name: 'Rumah Kasih' }));
+        await userEvent.click(await screen.findByRole('button', { name: label }));
 
-        await waitFor(() => expect(body).toEqual({ email: 'kasih@crowdchain.test', password: 'Dev-Password-123', remember: false }));
+        await waitFor(() => expect(body).toEqual({ email, password: 'Dev-Password-123', remember: false }));
     });
 
-    it('dev quick fill for the admin fills only the email', async () => {
-        let called = false;
-        server.use(
-            http.post(api('auth/login'), () => {
-                called = true;
-                return envelope(null);
-            }),
-        );
+    it('offers only one donor and one NGO for quick log in', async () => {
         renderRoute('/login');
-        await userEvent.click(await screen.findByRole('button', { name: 'Admin' }));
+        const group = await screen.findByRole('group', { name: /quick log in/i });
 
-        await waitFor(() => expect(screen.getByLabelText('Password')).toHaveFocus());
-        expect(screen.getByLabelText('Password')).toHaveValue('');
-        expect(called).toBe(false);
+        expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['Donor 01', 'NGO 01']);
     });
 
     it('never follows a redirect to another site', async () => {
