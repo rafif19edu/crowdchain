@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useMe } from '@/features/auth/hooks';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { DonorOverview } from './DonorOverview';
 
 interface Task {
     done: boolean;
@@ -75,6 +76,20 @@ export function OverviewPage() {
 
     const remaining = tasks.filter((t) => !t.done).length;
 
+    const checklist = (
+        <Card>
+            <CardHeader>
+                <CardTitle>Finish setting up</CardTitle>
+                <CardDescription>{`${remaining} of ${tasks.length} steps left before you can donate.`}</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <TaskList tasks={tasks} />
+            </CardContent>
+        </Card>
+    );
+
+    if (!isFundraiser) return <DonorOverview user={user} setup={remaining > 0 ? checklist : null} />;
+
     return (
         <div className="space-y-6">
             <PageHeader title={`Hello, ${user.name.split(' ')[0]}`} description={isFundraiser ? 'Fundraiser account' : 'Donor account'} />
@@ -90,34 +105,40 @@ export function OverviewPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <ol className="grid gap-3">
-                        {tasks.map((t) => (
-                            <li key={t.title} className={cn('flex flex-wrap items-center gap-3 rounded-xl border p-4', !t.done && 'bg-card')}>
-                                {t.done ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
-                                <div className="min-w-0 flex-1">
-                                    <p className="flex flex-wrap items-center gap-2 font-semibold">
-                                        {t.title}
-                                        <span className="sr-only">{t.done ? '(done)' : '(to do)'}</span>
-                                        {t.extra}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">{t.done ? 'Done.' : t.text}</p>
-                                </div>
-                                {!t.done && (
-                                    <Button asChild variant="soft" size="sm">
-                                        <Link to={t.to}>
-                                            {t.action}
-                                            <ArrowRight aria-hidden />
-                                        </Link>
-                                    </Button>
-                                )}
-                            </li>
-                        ))}
-                    </ol>
+                    <TaskList tasks={tasks} />
                 </CardContent>
             </Card>
             <Button asChild variant="outline">
                 <Link to="/campaigns">Browse campaigns</Link>
             </Button>
         </div>
+    );
+}
+
+function TaskList({ tasks }: { tasks: Task[] }) {
+    return (
+        <ol className="grid gap-3">
+            {tasks.map((t) => (
+                <li key={t.title} className={cn('flex flex-wrap items-center gap-3 rounded-xl border p-4', !t.done && 'bg-card')}>
+                    {t.done ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+                    <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-center gap-2 font-semibold">
+                            {t.title}
+                            <span className="sr-only">{t.done ? '(done)' : '(to do)'}</span>
+                            {t.extra}
+                        </p>
+                        <p className="text-sm text-muted-foreground">{t.done ? 'Done.' : t.text}</p>
+                    </div>
+                    {!t.done && (
+                        <Button asChild variant="soft" size="sm">
+                            <Link to={t.to}>
+                                {t.action}
+                                <ArrowRight aria-hidden />
+                            </Link>
+                        </Button>
+                    )}
+                </li>
+            ))}
+        </ol>
     );
 }

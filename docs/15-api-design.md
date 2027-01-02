@@ -127,6 +127,7 @@ Every on-chain action uses the same two steps:
 |---|---|---|---|---|
 | POST | `/campaigns/{campaign}/donations/confirm` | D | `{tx_hash, is_anonymous}` → verify `DonationReceived` | FR-CC-12, -13 |
 | GET | `/my/donations` | D | History with refund eligibility (`refundable_wei` read from the contract view) | FR-CC-16 |
+| GET | `/my/donations/summary` | D | Overview page: total RM, donation count, campaigns backed (with progress and the donor's own total, newest donation first, up to 10), completed count, RM released from those campaigns, last 5 donations | D-129 |
 | GET | `/my/donations/{donation}` | D own | Receipt: donor, wallet, RM amount and rate, campaign, organisation registration, tx hash, block, explorer link; 404 for someone else's | D-122 |
 | POST | `/campaigns/{campaign}/refunds/confirm` | D | `{tx_hash}` → verify `RefundClaimed` | FR-FR-08 |
 

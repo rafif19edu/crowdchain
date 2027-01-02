@@ -107,6 +107,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::post('campaigns/{campaign}/donations/confirm', [DonationController::class, 'confirm'])
                     ->middleware('throttle:30,1')->name('donations.confirm');
                 Route::get('my/donations', [DonationController::class, 'mine'])->name('my.donations');
+                Route::get('my/donations/summary', [DonationController::class, 'summary'])->name('my.donations.summary');
                 Route::get('my/donations/{donation}', [DonationController::class, 'receipt'])->name('my.donations.receipt');
                 Route::get('my/refunds', [RefundController::class, 'index'])->name('my.refunds');
                 Route::get('campaigns/{campaign}/refundable', [RefundController::class, 'onChain'])->name('refunds.refundable');
