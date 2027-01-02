@@ -163,6 +163,19 @@ fails, nothing is saved. To start again, restart the node with an empty chain, r
 The content lives in `database/seeders/Demo/DemoCampaignData.php`, and the photo credits in
 `database/seeders/assets/demo-campaigns/CREDITS.md`.
 
+### Demo donor Overview
+
+After `demo:campaigns` or `seed:campaigns`, log in as `donor01@crowdchain.test` and link MetaMask
+(Hardhat account #1), then fill that donor's Overview page:
+
+```bash
+php artisan demo:donor
+```
+
+It attaches the earlier gifts the seeders sent from that wallet, sends three new donations from it on
+the local chain and adds the notices the donor would have had for released stages and completed
+campaigns. Pass another donor's email or `--campaigns=5` to change who and how many.
+
 ### Seed campaigns (12 organisations, 35 campaigns)
 
 A larger data set with its own photos, quotations, invoices, transfer slips and exchange
