@@ -151,12 +151,15 @@ export function DonorOverview({ user, setup }: { user: User; setup: React.ReactN
                         <Card className="min-w-0">
                             <CardHeader className="flex flex-row items-center justify-between gap-2">
                                 <CardTitle role="heading" aria-level={2}>Latest updates</CardTitle>
-                                <Link to="/dashboard/notifications" className="text-sm font-semibold text-link hover:underline">
+                                <Link to="/notifications" className="text-sm font-semibold text-link hover:underline">
                                     All
                                 </Link>
                             </CardHeader>
                             <CardContent>
-                                <ol className="relative space-y-4 border-l border-border pl-5">
+                                {(notes.data?.items ?? []).length === 0 && (
+                                    <p className="text-sm text-muted-foreground">No updates yet. You will see here when a campaign you back releases a milestone or finishes.</p>
+                                )}
+                                <ol className="relative space-y-4 border-l border-border pl-5 empty:hidden">
                                     {(notes.data?.items ?? []).slice(0, 5).map((n) => {
                                         const d = describeNotification(n, 'donor');
                                         return (

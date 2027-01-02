@@ -46,6 +46,8 @@ describe('Donor overview (D-129)', () => {
         expect(within(backedCard).getByText('RM 150.00')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Receipt' })).toHaveAttribute('href', '/dashboard/donations/d1/receipt');
         expect(screen.getByRole('link', { name: /Donate now/ })).toHaveAttribute('href', '/campaigns');
+        expect(screen.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/notifications');
+        expect(screen.getByText(/No updates yet/)).toBeInTheDocument();
         expect(screen.queryByText('Finish setting up')).not.toBeInTheDocument();
         expect(screen.queryByText(/ETH/)).not.toBeInTheDocument();
     });
