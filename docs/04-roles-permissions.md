@@ -61,6 +61,7 @@
 | Pause/unpause contract | — | — | — | ✅ |
 | View Pending Actions queue | — | — | own campaigns | ✅ |
 | View audit log | — | — | — | ✅ |
+| View, download and print reports | — | — | — | ✅ |
 | Receive notifications | — | ✅ | ✅ | ✅ |
 
 **Notes**

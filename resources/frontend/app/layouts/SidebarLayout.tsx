@@ -67,11 +67,13 @@ export function SidebarLayout({ items, tone, subtitle, badges }: SidebarLayoutPr
 
     return (
         <div className="flex min-h-dvh">
-            <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 border-r lg:block">{sidebar}</aside>
+            <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 border-r lg:block print:hidden">{sidebar}</aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <PausedBanner />
-                <header className={cn('flex h-14 items-center gap-3 border-b px-4 lg:hidden', dark ? 'bg-admin-sidebar' : 'bg-sidebar')}>
+                <div className="print:hidden">
+                    <PausedBanner />
+                </div>
+                <header className={cn('flex h-14 items-center gap-3 border-b px-4 lg:hidden print:hidden', dark ? 'bg-admin-sidebar' : 'bg-sidebar')}>
                     <Sheet open={open} onOpenChange={setOpen}>
                         <SheetTrigger asChild>
                             <Button variant="ghost" size="icon" aria-label="Open menu" className="text-foreground">

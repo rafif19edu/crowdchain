@@ -162,7 +162,7 @@ Detailed permissions: [04 Roles & Permissions](04-roles-permissions.md).
 - Multiple admins.
 - Native mobile apps.
 - Automatic verification against JKM/MAIN databases (verification is manual).
-- Charts/analytics dashboards, dark mode, and multi-language UI.
+- Analytics beyond the admin reports (D-128), and multi-language UI.
 
 ### 2.7 Assumptions and dependencies
 | ID | Assumption / dependency |

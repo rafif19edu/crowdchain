@@ -44,10 +44,16 @@ use Throwable;
  * active campaigns at once than D-22 and D-125 allow. Campaigns that end as Completed
  * go first, because completing one frees its place.
  *
+ * The dates in the database are then moved to match the ones printed on the
+ * quotations, invoices and exchange statements (September to December 2026),
+ * so the admin reports show several months. The chain, the audit log and the
+ * proof deadlines keep their real times. `--dates` does only this step, for a
+ * database seeded earlier.
+ *
  * Local only. Needs the local node running with the contract deployed, and
  * `php artisan migrate:fresh --seed` run first.
  */
-#[Signature('seed:campaigns {--path= : Folder with data/, organisasi/ and kempen/ (default: storage/app/kempen-seed-35)} {--check : Validate the files and the setup, then stop}')]
+#[Signature('seed:campaigns {--path= : Folder with data/, organisasi/ and kempen/ (default: storage/app/kempen-seed-35)} {--check : Validate the files and the setup, then stop} {--dates : Only move the dates of campaigns seeded earlier}')]
 #[Description('Seed 12 organisations and 35 campaigns with photos and proofs (APP_ENV=local only)')]
 class SeedCampaigns extends Command
 {
@@ -56,6 +62,16 @@ class SeedCampaigns extends Command
 
     /** The rate printed on the exchange statements. */
     private const DOCUMENT_RATE = 10800;
+
+    /** Approval dates the documents were written around, by the status a campaign ends in. */
+    private const APPROVED = ['Completed' => '2026-10-05', 'Funded' => '2026-11-02', 'Active' => '2026-12-24'];
+
+    /** Days before a stage's printed due date: release, progress update and proof, proof recorded. */
+    private const RELEASE_BEFORE_DUE = 10;
+
+    private const PROOF_BEFORE_DUE = 4;
+
+    private const RECORD_BEFORE_DUE = 3;
 
     private string $root;
 
@@ -82,6 +98,10 @@ class SeedCampaigns extends Command
 
     public function handle(): int
     {
+        if ($this->option('dates')) {
+            return $this->datesOnly();
+        }
+
         try {
             $this->preflight();
         } catch (RuntimeException $e) {
@@ -175,7 +195,159 @@ class SeedCampaigns extends Command
         $this->chain([['op' => 'mine', 'blocks' => 2]]);
         $this->sync();
 
+        $this->info('Moving the dates to match the documents…');
+        $this->redate($seeded);
+
         return $seeded;
+    }
+
+    /** --dates: finds the campaigns of an earlier seed and moves only their dates. */
+    private function datesOnly(): int
+    {
+        try {
+            $this->localOnly();
+            $this->loadFiles();
+            $emails = array_column($this->orgData, 'email', 'key');
+            $seeded = [];
+            foreach ($this->campaignData as $data) {
+                $campaign = Campaign::query()->where('title', $data['plan']['title'])
+                    ->whereHas('organization.user', fn ($q) => $q->where('email', $emails[$data['org']]))->first();
+                if ($campaign) {
+                    $seeded[] = ['data' => $data, 'campaign' => $campaign, 'fundraiser' => $campaign->organization->user];
+                }
+            }
+            if (! $seeded) {
+                throw new RuntimeException('No seeded campaigns found. Run php artisan seed:campaigns first.');
+            }
+            DB::transaction(fn () => $this->redate($seeded));
+        } catch (RuntimeException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+        $this->info('Moved the dates of '.count($seeded).' campaigns to match their documents.');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Rewrites when the seeded events happened, in the database only. It touches
+     * just what the seed itself made (the first donations and stages of each
+     * campaign), so anything done by hand afterwards keeps its real time, and
+     * running it twice gives the same result.
+     *
+     * @param  array<int, array{data: array<string, mixed>, campaign: Campaign, fundraiser: User}>  $seeded
+     */
+    private function redate(array $seeded): void
+    {
+        $organizations = collect($seeded)->map(fn ($s) => $s['campaign']->organization_id)->unique();
+        foreach (Organization::with('user')->findMany($organizations) as $o) {
+            $verified = $this->local('2026-09-07', 10)->addDays($o->id % 8);
+            $this->stamp('organizations', $o->id, ['created_at' => $verified->copy()->subDays(4), 'submitted_at' => $verified->copy()->subDays(3), 'verified_at' => $verified]);
+            $this->stamp('users', $o->user_id, ['created_at' => $verified->copy()->subDays(5), 'email_verified_at' => $verified->copy()->subDays(5)]);
+            $this->stampDocuments('organization', $o->id, $verified->copy()->subDays(3));
+        }
+
+        foreach ($seeded as $s) {
+            $this->redateCampaign($s['campaign']->fresh(), $s['data']);
+        }
+        Artisan::call('trust:recalculate');
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function redateCampaign(Campaign $campaign, array $data): void
+    {
+        $no = $data['no'];
+        $approved = match ($data['target_status']) {
+            // A few days apart, still after the date of the quotation.
+            'Completed', 'Funded' => $this->local(self::APPROVED[$data['target_status']], 9 + $no % 8)->subDays($no % 6),
+            // Recent enough to look current whenever the seed runs.
+            'Active' => $this->local(self::APPROVED['Active'], 9 + $no % 8)->subDays($no * 3 % 11)
+                ->max($this->localToday(9)->subDays(25))->min($this->localToday(9)->subDays(6)),
+            default => null,
+        };
+        if ($approved === null) {
+            $submitted = $this->localToday(11)->subDays(2 + $no % 3);
+            $this->stamp('campaigns', $campaign->id, ['created_at' => $submitted->copy()->subDays(2)] + ($campaign->submitted_at ? ['submitted_at' => $submitted] : []));
+            $this->stampDocuments('campaign', $campaign->id, $submitted->copy()->subDays(2));
+
+            return;
+        }
+
+        $this->stamp('campaigns', $campaign->id, ['created_at' => $approved->copy()->subDays(4), 'submitted_at' => $approved->copy()->subDays(2), 'approved_at' => $approved]);
+        $this->stampDocuments('campaign', $campaign->id, $approved->copy()->subDays(4));
+
+        $released = $data['scenario']['release'] ?? 0;
+        $closes = $data['target_status'] === 'Active' ? null : $this->local(self::APPROVED[$data['target_status']], 23)->addDays($data['plan']['duration_days']);
+        $due = fn (int $n) => $closes->copy()->addDays($data['plan']['stages'][$n]['after_deadline_days']);
+
+        // Donations: spread evenly, all before the collection closes or the first release.
+        $until = match (true) {
+            $closes === null => now(config('crowdchain.timezone'))->subDay(),
+            $released > 0 => $closes->copy()->min($due(0)->subDays(self::RELEASE_BEFORE_DUE + 1)),
+            default => $closes->copy()->subDay(),
+        };
+        $gifts = $data['scenario']['donations'] ?? [];
+        $ids = DB::table('donations')->where('campaign_id', $campaign->id)->orderBy('id')->limit(count($gifts))->pluck('id');
+        $hours = max(1, (int) $approved->diffInHours($until));
+        foreach ($ids as $i => $id) {
+            $at = $approved->copy()->addHours(intdiv($hours * ($i + 1), count($gifts)))->subMinutes(crc32("{$no}-{$i}") % 50);
+            $this->stamp('donations', $id, ['confirmed_at' => $at, 'created_at' => $at, 'updated_at' => $at]);
+        }
+        if (array_sum($gifts) === 100 && $campaign->funded_at) {
+            $this->stamp('campaigns', $campaign->id, ['funded_at' => $at]);
+        }
+
+        // Released stages: request and release, then the update and the proof, then the admin's approval.
+        $stages = DB::table('campaign_stages')->where('campaign_id', $campaign->id)->orderBy('sequence')->get();
+        $completed = $data['target_status'] === 'Completed';
+        for ($n = 0; $n < $released; $n++) {
+            $stage = $stages[$n];
+            $release = $due($n)->subDays(self::RELEASE_BEFORE_DUE)->setTime(15, 0);
+            $proofAt = $due($n)->subDays(self::PROOF_BEFORE_DUE)->setTime(16, 0);
+            // A proof the seed left waiting may have been approved by hand since: that time is real.
+            $recorded = $n < $released - 1 || $data['scenario']['proof'] === 'recorded' ? $due($n)->subDays(self::RECORD_BEFORE_DUE)->setTime(10, 0) : null;
+
+            $this->stamp('campaign_stages', $stage->id, ['release_requested_at' => $release->copy()->subHours(5), 'released_at' => $release] + ($recorded ? ['proof_recorded_at' => $recorded] : []));
+            if ($update = DB::table('progress_updates')->where('campaign_stage_id', $stage->id)->min('id')) {
+                $at = $proofAt->copy()->subHours(4);
+                $this->stamp('progress_updates', $update, ['created_at' => $at, 'updated_at' => $at]);
+                $this->stampDocuments('progress_update', $update, $at);
+            }
+            if ($proof = DB::table('proofs')->where('campaign_stage_id', $stage->id)->min('id')) {
+                $this->stamp('proofs', $proof, ['created_at' => $proofAt] + ($recorded ? ['reviewed_at' => $recorded] : []));
+                $this->stampDocuments('proof', $proof, $proofAt);
+            }
+        }
+
+        // Nothing can happen on-chain to a completed campaign any more, so its schedule can move too.
+        if ($completed) {
+            $this->stamp('campaigns', $campaign->id, ['deadline_at' => $closes, 'completed_at' => $recorded->copy()->addMinutes(5)]);
+            foreach ($stages as $n => $stage) {
+                DB::table('campaign_stages')->where('id', $stage->id)->update(['due_date' => $due($n)->toDateString()]);
+            }
+        }
+    }
+
+    private function local(string $date, int $hour): Carbon
+    {
+        return Carbon::parse($date, config('crowdchain.timezone'))->setTime($hour, 0);
+    }
+
+    private function localToday(int $hour): Carbon
+    {
+        return Carbon::today(config('crowdchain.timezone'))->setTime($hour, 0);
+    }
+
+    /** @param  array<string, Carbon>  $times  Malaysian times, stored in UTC */
+    private function stamp(string $table, int $id, array $times): void
+    {
+        DB::table($table)->where('id', $id)->update(array_map(fn (Carbon $t) => $t->copy()->utc(), $times));
+    }
+
+    private function stampDocuments(string $type, int $id, Carbon $at): void
+    {
+        DB::table('documents')->where('documentable_type', $type)->where('documentable_id', $id)->update(['created_at' => $at->copy()->utc(), 'updated_at' => $at->copy()->utc()]);
     }
 
     /**
@@ -328,11 +500,17 @@ class SeedCampaigns extends Command
     }
 
     /** @throws RuntimeException */
-    private function preflight(): void
+    private function localOnly(): void
     {
         if (! app()->environment('local')) {
             throw new RuntimeException('seed:campaigns only runs with APP_ENV=local.');
         }
+    }
+
+    /** @throws RuntimeException */
+    private function preflight(): void
+    {
+        $this->localOnly();
         if ((int) config('crowdchain.chain.chain_id') !== 31337) {
             throw new RuntimeException('seed:campaigns only runs on the local Hardhat node (CHAIN_ID=31337).');
         }
